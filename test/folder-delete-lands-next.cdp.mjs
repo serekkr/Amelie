@@ -1,0 +1,89 @@
+// Deleting a folder that holds the note on screen lands on the next note below the folder
+// (the next note in the next folder), not on whatever tab was left — e.g. a drawing in the
+// root (serekkr 10/12/2026). Throwaway vault under /tmp.
+//
+//   run: node test/folder-delete-lands-next.cdp.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn, execSync } from 'node:child_process';
+const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const HOME = '/tmp/amelie-folderdel'; const VAULT = `${HOME}/vault`; const PORT = 9413;
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let xvfb = true;
+try { execSync('command -v xvfb-run', { stdio: 'ignore' }); }
+catch { xvfb = false; if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) { console.log('SKIP: no display'); process.exit(0); } }
+let child = null; process.on('exit', () => { try { if (child) process.kill(-child.pid, 'SIGKILL'); } catch (_) {} });
+setTimeout(() => { console.error('TIMEOUT'); process.exit(2); }, 90000);
+fs.rmSync(HOME, { recursive: true, force: true });
+fs.mkdirSync(`${HOME}/.local/share/amelie`, { recursive: true });
+fs.mkdirSync(`${VAULT}/notes`, { recursive: true });
+fs.mkdirSync(`${VAULT}/todo/today`, { recursive: true }); fs.mkdirSync(`${VAULT}/todo/upcoming`, { recursive: true });
+const z = n => String(n).padStart(2, '0'), loc = d => `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+const now = new Date(), past = new Date(now - 2*3600e3), dueSoon = new Date(+now + 20*3600e3), dueFar = new Date(+now + 3*86400e3);
+// rang 2h ago, due in 20h (the user's case, 09/12/2026)
+fs.mkdirSync(`${VAULT}/notes/A`, { recursive: true }); fs.mkdirSync(`${VAULT}/notes/B`, { recursive: true });
+fs.writeFileSync(`${VAULT}/notes/A/a1.md`, '---\ncreated: 2026-08-27 10:00\n---\n\na1\n');
+fs.writeFileSync(`${VAULT}/notes/A/a2.md`, '---\ncreated: 2026-08-27 10:00\n---\n\na2\n');
+fs.writeFileSync(`${VAULT}/notes/B/b1.md`, '---\ncreated: 2026-08-27 10:00\n---\n\nb1\n');
+fs.writeFileSync(`${VAULT}/notes/zz-disegno.draw`, '{"strokes":[]}');
+fs.writeFileSync(`${VAULT}/notes/zz-root.md`, '---\ncreated: 2026-08-27 10:00\n---\n\nroot\n');
+fs.writeFileSync(`${HOME}/.local/share/amelie/amelie.json`, JSON.stringify({ vaultPath: VAULT, encryption: { enabled: false } }));
+fs.writeFileSync(`${HOME}/.local/share/amelie/settings.json`, JSON.stringify({ autoSaveSeconds: 30, sync: { enabled: false } }));
+const ELECTRON = `${REPO}/node_modules/electron/dist/electron`;
+const eargs = ['.', `--remote-debugging-port=${PORT}`, '--no-sandbox', '--password-store=basic'];
+child = xvfb
+  ? spawn('xvfb-run', ['-a', '-s', '-screen 0 1400x900x24', ELECTRON, ...eargs, '--ozone-platform=x11', '--disable-gpu'],
+      { cwd: REPO, env: { ...process.env, HOME, XDG_SESSION_TYPE: 'x11', WAYLAND_DISPLAY: '', ELECTRON_RUN_AS_NODE: undefined, DBUS_SESSION_BUS_ADDRESS: 'unix:path=/nonexistent' }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
+  : spawn(ELECTRON, eargs, { cwd: REPO, env: { ...process.env, HOME, ELECTRON_RUN_AS_NODE: undefined, DBUS_SESSION_BUS_ADDRESS: 'unix:path=/nonexistent' }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+let target = null;
+for (let i = 0; i < 40 && !target; i++) { await sleep(500); try { target = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find(t => t.type === 'page' && /index\.html/.test(t.url)); } catch (_) {} }
+if (!target) { console.error('no app'); process.exit(1); }
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+let id = 0; const pending = new Map();
+ws.onmessage = e => { const m = JSON.parse(e.data); if (pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
+const send = (m, p) => new Promise(res => { const my = ++id; pending.set(my, r => res(r.result)); ws.send(JSON.stringify({ id: my, method: m, params: p })); setTimeout(() => { if (pending.delete(my)) res(null); }, 15000); });
+const ev = x => send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }).then(r => r?.result?.value);
+await sleep(3000);
+
+await sleep(3000);
+const ok = []; const say = (n, p, d = '') => { ok.push(p); console.log(`${p ? 'ok  ' : 'FAIL'}  ${n}${p ? '' : '  — ' + d}`); };
+const cur = () => ev(`state.currentPath`);
+// open a drawing in the root (as a stray tab), then a note inside folder A
+await ev(`_openByPath('zz-disegno.draw')`); await sleep(800);
+await ev(`_openByPath('A/a1.md')`); await sleep(800);
+say('setup: viewing A/a1.md with a drawing tab open', (await cur()) === 'A/a1.md', await cur());
+// a single NOTE delete folds its row away (not gone in one frame) and lands on the next note
+const mid = await ev(`(async () => {
+  const row = () => document.querySelector('#file-tree [data-path="A/a1.md"], [data-path="A/a1.md"]');
+  state.openFolders.add('A'); renderTree(); await new Promise(r => setTimeout(r, 300));
+  if (!row()) return { noRowBefore: true, reduced: _reducedMotion() };
+  const p = deleteNote(_findNode('A/a1.md'));
+  await new Promise(r => setTimeout(r, 70));
+  const r = row(); const op = r ? +getComputedStyle(r).opacity : null;
+  await p; await new Promise(r => setTimeout(r, 300));
+  return { midOpacity: op, goneAfter: !row(), cur: state.currentPath };
+})()`);
+say('deleting a note: its row is still fading out after 70 ms (not removed in one frame)', mid && mid.midOpacity != null && mid.midOpacity > 0 && mid.midOpacity < 1, JSON.stringify(mid));
+say('and is gone afterwards, with the view on the next note (A/a2.md)', mid && mid.goneAfter && mid.cur === 'A/a2.md', JSON.stringify(mid));
+// delete folder A (confirm answered yes)
+await ev(`(async () => { showConfirmModal = async () => true; await deleteNote(_findNode('A')); })()`); await sleep(1500);
+let c = await cur();
+say('deleting the folder holding the open note lands on the next note below it (B/b1.md), not on the drawing', c === 'B/b1.md', c);
+// a folder NOT holding the open note: the view stays put
+fs.mkdirSync(`${VAULT}/notes/C`); fs.writeFileSync(`${VAULT}/notes/C/c1.md`, 'c1\n'); await sleep(1200);
+await ev(`(async () => { await loadTree(); await deleteNote(_findNode('C')); })()`); await sleep(1500);
+c = await cur();
+say('deleting another folder leaves the view on B/b1.md', c === 'B/b1.md', c);
+// last folder: B is the only folder; delete it → next note below is the root note, not the drawing
+await ev(`(async () => { await deleteNote(_findNode('B')); })()`); await sleep(1500);
+c = await cur();
+say('deleting the last folder lands on a note (zz-root.md), skipping the drawing', c === 'zz-root.md', c);
+// the confirm text no longer talks about the trash
+const msg = await ev(`window.i18n.t('tree.delete_folder_n_confirm', { name: 'X', n: 2 })`);
+say('the folder confirm does not mention the trash', !/trash|cestino/i.test(msg), msg);
+const pass = ok.filter(Boolean).length;
+console.log(`\n${pass}/${ok.length} ${pass === ok.length ? 'passed' : ''}`);
+process.exit(pass === ok.length ? 0 : 1);

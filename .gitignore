@@ -1,0 +1,27 @@
+# Dependencies (reinstall with `npm install`)
+node_modules/
+
+# Build output
+dist/
+
+# Local security scanner tools — not part of Amelie
+security-tools/
+
+# Local editor/session data
+.claude/
+
+# Maintainer-only tooling (kept local, not published)
+install-amelie/
+release/
+RELEASE_NOTES.md
+
+# OS / editor cruft
+.DS_Store
+*.log
+
+# Stray screenshots dropped in the project root
+/*.png
+/*.jpg
+
+# Generated at build time (npm run build:notices / prebuild), shipped inside the app only
+THIRD-PARTY-NOTICES.md

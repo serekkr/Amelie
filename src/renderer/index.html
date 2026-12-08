@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline';
+    style-src 'self' 'unsafe-inline';
+    font-src 'self' data:;
+    img-src 'self' data: blob: inkwell:;
+    media-src 'self' blob: inkwell: http://127.0.0.1:*;
+  " />
+  <title>Amelie</title>
+  <!-- Fonts vendored locally (was Google Fonts CDN): the app must work fully
+       offline and never phone home. See src/renderer/fonts/ + fonts.css. -->
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- On macOS the native inset traffic-lights are shown, so hide our custom
+       titlebar buttons (see WINDOW_CHROME in main.js). Set early to avoid a flash. -->
+  <script>try{ if (window.inkwell && window.inkwell.platform === 'darwin') document.documentElement.classList.add('is-mac'); }catch(_){}</script>
+  <!-- Mark the app as booting so the empty-state ("create a new note") stays hidden until
+       the saved tabs are restored — otherwise it flashes for a few ms on startup. Removed
+       at the end of init() once we know whether there really are no tabs. -->
+  <script>try{ document.documentElement.setAttribute('data-booting',''); setTimeout(function(){ try{ document.documentElement.removeAttribute('data-booting'); }catch(_){} }, 10000); }catch(_){}</script>
+</head>
+<body>
+  <!-- Boot splash: the Amelie logo shown while the app loads (tree + session restore),
+       instead of the half-built UI. Removed (fade) at the end of init(); hidden earlier
+       if the vault is locked so it never covers the unlock prompt. -->
+  <div id="boot-splash"><img src="../../assets/icon.png" alt="Amelie" /></div>
+  <!-- Custom in-theme tooltip (replaces the native grey title="" bubble) -->
+  <div id="app-tooltip" role="tooltip"></div>
+  <div id="app">
+    <!-- Title bar -->
+    <div id="titlebar">
+      <!-- Sidebar view icons: Files · Recent · Bookmarks · Tags · ToDo -->
+      <div id="sidebar-section-tabs">
+        <button class="sst active" id="view-files" title="File" data-i18n-title="section.files" aria-label="File">
+          <span class="sst-default-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+          <span class="sst-check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>
+        </button>
+        <button class="sst" id="view-recent" title="Recenti" data-i18n-title="section.recent" aria-label="Recenti">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+        <button class="sst" id="view-bookmarks" title="Bookmark" data-i18n-title="section.bookmarks" aria-label="Bookmark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button class="sst" id="view-tags" title="Tag" data-i18n-title="section.tags" aria-label="Tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        </button>
+        <button id="btn-notifications" class="sst sst-notif" title="Notifiche" data-i18n-title="titlebar.notifications" aria-label="Notifiche">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notif-badge" style="display:none">0</span>
+        </button>
+      </div>
+      <!-- Open note tabs -->
+      <div id="tab-bar">
+        <!-- Title is set from JS (updateFocusTitle): it names what the click will do,
+             so it has to change with the state. No data-i18n-title, or switching
+             language would put the fixed string back. -->
+        <button id="btn-focus-mode">
+          <!-- A window with a left column and an arrow pushing it out of the way; the
+               arrow turns round once the column is hidden. -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><g class="chev-collapse"><path d="M17.6 12h-4.9"/><path d="M14.9 9.8L12.7 12l2.2 2.2"/></g><g class="chev-expand"><path d="M12.7 12h4.9"/><path d="M15.4 9.8l2.2 2.2-2.2 2.2"/></g></svg>
+        </button>
+        <div id="tab-list"></div>
+        <!-- Always-draggable strip. Every tab is app-region:no-drag, so once the
+             tabs filled the bar there was nothing left to grab and the window
+             could no longer be moved. This keeps a grab area reserved. -->
+        <div id="tab-drag-space" aria-hidden="true"></div>
+        <!-- Same short hairline as the one on the + button's other side: the two sides of
+             the button match instead of one being a full-height rule. -->
+        <span class="titlebar-sep" aria-hidden="true"></span>
+        <button id="tab-new-btn" title="Nuova tab" data-i18n-title="tab.new">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v16m8-8H4"/></svg>
+        </button>
+      </div>
+      <div id="titlebar-actions">
+        <!-- Divider: the + belongs to the tabs, the gear to the app — side by side they
+             read as one row of buttons. -->
+        <span class="titlebar-sep" aria-hidden="true"></span>
+        <!-- Settings stays here, in the title bar: it is the ONLY way into Settings (there
+             is no keyboard shortcut), and the title bar is the one strip visible in every
+             view. In the status bar it vanished with the note column — on the ToDo board,
+             the graph, a canvas or a PDF there was no way in at all. -->
+        <button id="btn-settings" class="icon-btn" title="Settings" data-i18n-title="titlebar.settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+        <!-- And one after the gear, so Settings is fenced off from the window buttons the
+             same way it is from the tabs. -->
+        <span class="titlebar-sep" aria-hidden="true"></span>
+      </div>
+      <div id="titlebar-controls">
+        <button class="tb-btn min" onclick="window.inkwell.minimize()" title="Minimizza" data-i18n-title="win.minimize">−</button>
+        <button class="tb-btn max" onclick="window.inkwell.maximize()" title="Massimizza" data-i18n-title="win.maximize">□</button>
+        <button class="tb-btn close" onclick="window.inkwell.close()" title="Chiudi" data-i18n-title="win.close">×</button>
+      </div>
+    </div>
+
+    <!-- Main layout -->
+    <div id="layout">
+
+      <!-- Sidebar -->
+      <aside id="sidebar">
+
+        <!-- NOTES section -->
+        <div id="section-notes">
+          <div id="search-wrap">
+            <input id="search-input" type="text" placeholder="Search notes…" data-i18n-placeholder="sidebar.search" autocomplete="off" />
+            <button id="search-clear" type="button" aria-label="Clear">✕</button>
+            <div id="search-results" class="empty"></div>
+          </div>
+          <div id="sidebar-views">
+            <button id="btn-new-note" class="sidebar-view-btn" title="Nuova nota" data-i18n-title="sidebar.new_note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button id="btn-new-folder" class="sidebar-view-btn" title="Nuova cartella" data-i18n-title="sidebar.new_folder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+            </button>
+            <!-- Close / open every folder at once, the button a file explorer
+                 has. Two chevrons that come together to close the tree and spread apart
+                 to open it (CSS swaps the second group in once nothing is open). Third
+                 of the six, right after "new folder": it acts on the tree below, like
+                 the two before it, and the three that follow open other views.
+                 No data-i18n-title — the tooltip names what the NEXT click will do, so
+                 it is set from JS (updateCollapseAllBtn) and a fixed one would come back
+                 on every language change. -->
+            <button id="btn-collapse-all" class="sidebar-view-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <g class="chev-collapse-all"><path d="M7 20l5-5 5 5"/><path d="M7 4l5 5 5-5"/></g>
+                <g class="chev-expand-all"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></g>
+              </svg>
+            </button>
+            <!-- Sort order for the whole tree, the way a file explorer offers it,
+                 next to the collapse button. Amelie has one extra choice —
+                 Manual, the drag order — and it stays the default: everything that was
+                 arranged by hand before this button existed must still be where it was
+                 put. The tooltip names the sort in force, so it is set from JS
+                 (updateSortBtn); the menu itself is #sort-menu, below. -->
+            <button id="btn-sort" class="sidebar-view-btn" aria-haspopup="true" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l3.5-3.5L11 8"/><path d="M7.5 4.5v15"/><path d="M14 10h3"/><path d="M14 14h5"/><path d="M14 18h7"/></svg>
+            </button>
+            <button id="btn-canvas" class="sidebar-view-btn" title="Draw (Excalidraw)" data-i18n-title="sidebar.draw">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3.5a2.121 2.121 0 0 1 3 3L7 18l-4 1 1-4L15.5 3.5z"/><path d="M13 6l3 3"/></svg>
+            </button>
+            <button id="btn-new-todo" class="sidebar-view-btn" title="Nuovo todo" data-i18n-title="sidebar.new_todo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+            </button>
+          </div>
+          <div id="file-tree"></div>
+        </div>
+
+        <!-- TODO section -->
+        <div id="section-todo" style="display:none">
+          <div class="todo-header">
+            <button id="btn-add-task" class="todo-add-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v16m8-8H4"/></svg>
+              <span data-i18n="todo.new_task">Nuovo task</span>
+            </button>
+          </div>
+          <div id="todo-filters">
+            <button class="todo-filter active" data-filter="all" data-i18n="todo.filter_all">Tutti</button>
+            <button class="todo-filter" data-filter="today" data-i18n="todo.filter_today">Oggi</button>
+            <button class="todo-filter" data-filter="upcoming" data-i18n="todo.filter_upcoming">In arrivo</button>
+            <button class="todo-filter" data-filter="done" data-i18n="todo.filter_done">Completati</button>
+          </div>
+          <div id="todo-list"></div>
+        </div>
+
+        <!-- RECENT -->
+        <div id="section-recent" style="display:none">
+          <div class="view-title" data-i18n="section.recent">Recenti</div>
+          <div id="recent-list" class="simple-list"></div>
+        </div>
+
+        <!-- BOOKMARKS -->
+        <div id="section-bookmarks" style="display:none">
+          <div class="view-title" data-i18n="section.bookmarks">Bookmark</div>
+          <div id="bookmarks-search-wrap">
+            <input id="bookmarks-search-input" type="text" placeholder="Cerca bookmark…" data-i18n-placeholder="bookmarks.search" autocomplete="off" spellcheck="false" />
+          </div>
+          <div id="bookmarks-list" class="simple-list"></div>
+        </div>
+
+        <!-- TAGS -->
+        <div id="section-tags" style="display:none">
+          <div class="view-title" data-i18n="section.tags">Tag</div>
+          <div id="tags-search-wrap">
+            <input id="tags-search-input" type="text" placeholder="Cerca tag…" data-i18n-placeholder="tags.search" autocomplete="off" spellcheck="false" />
+          </div>
+          <div id="tags-list" class="simple-list"></div>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <div id="section-notifications" style="display:none">
+          <!-- "Clear all" sits ON the title line: as a bar of its own above the list it
+               cost a whole row of a narrow sidebar to hold one small button. -->
+          <div class="view-title view-title-bar">
+            <span data-i18n="titlebar.notifications">Notifiche</span>
+            <button id="notif-clear-all-btn" class="notif-clear-all" data-i18n="notif.clear_all" style="display:none">Svuota tutto</button>
+          </div>
+          <div id="notifications-list" class="simple-list"></div>
+        </div>
+
+        <!-- Sync / backup progress: what is running, which file, how many are left.
+             Hidden while idle; see renderSyncProgress. -->
+        <div id="sync-progress" style="display:none" aria-live="polite">
+          <div id="sync-progress-text"></div>
+          <div id="sync-progress-file"></div>
+          <div id="sync-progress-bar"><div id="sync-progress-fill"></div></div>
+        </div>
+
+      </aside>
+
+      <!-- Resize handle -->
+      <div id="resize-handle"></div>
+
+      <!-- Editor area -->
+      <main id="editor-area">
+
+        <!-- ToDo view (agenda/list) -->
+        <div id="todo-view" style="display:none">
+          <div id="todo-view-inner">
+            <div id="todo-view-head">
+              <h1 class="todo-view-title">ToDo</h1>
+              <div id="todo-filters-bar">
+                <button class="tv-filter active" data-f="all" data-i18n="todo.filter_all">Tutti</button>
+                <button class="tv-filter" data-f="today" data-i18n="todo.filter_today">Oggi</button>
+                <button class="tv-filter" data-f="upcoming" data-i18n="todo.filter_upcoming">In arrivo</button>
+                <button class="tv-filter" data-f="done" data-i18n="todo.filter_done">Completati</button>
+                <!-- List view / Board view (serekkr 08/12/2026): the board shows Today | Tomorrow |
+                     Upcoming | Done side by side; drag a card from one column to another. -->
+                <div id="todo-layout-seg">
+                  <button class="tv-layout active" data-layout="board" data-i18n-title="todo.view_board" title="Board view">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>
+                  </button>
+                  <button class="tv-layout" data-layout="list" data-i18n-title="todo.view_list" title="List view">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+                  </button>
+                </div>
+                <!-- Archive (serekkr 09/12/2026): after the List icon; deleted tasks land here, restore or delete forever. -->
+                <button id="tv-archive-btn" class="tv-archive" data-i18n="todo.archive" style="display:none">Archive</button>
+              </div>
+            </div>
+            <div id="todo-add-row"></div>
+            <div id="todo-view-list"></div>
+          </div>
+        </div>
+
+        <div id="empty-state">
+          <img class="empty-logo" src="../../assets/icon.png" alt="Amelie"/>
+          <p data-i18n="empty.select_note">Select a note or</p>
+          <div id="empty-actions">
+            <button id="empty-new-note-btn" type="button" data-i18n="empty.create_note">Create a new note</button>
+            <button id="empty-new-draw-btn" type="button" data-i18n="empty.create_draw">Create a new draw</button>
+            <button id="empty-new-todo-btn" type="button" data-i18n="empty.create_todo">Create a new todo</button>
+          </div>
+        </div>
+
+        <div id="editor-container" style="display:none">
+
+          <div id="editor-toc-row">
+            <div id="editor-column">
+
+              <!-- Note header: title + Edit/View right + meta rows -->
+              <div id="note-header">
+                <!-- Row 1: title + Edit/View pills top-right -->
+                <div id="note-header-top">
+                  <button id="btn-prev-note" class="note-nav-btn" title="Nota precedente" aria-label="Nota precedente" data-i18n-title="note.prev">
+                    <!-- viewBox cropped to the chevron (it is drawn at x 9→15, and the
+                         2-wide stroke reaches 8→16): the old 0 0 24 24 wrapped the sign
+                         in three times its own width of empty space, which is what held
+                         the two arrows apart. Same drawing, same size — smaller box. -->
+                    <svg viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button id="btn-next-note" class="note-nav-btn" title="Nota successiva" aria-label="Nota successiva" data-i18n-title="note.next">
+                    <svg viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                  <!-- Title input hidden: the clickable breadcrumb takes its place.
+                       Kept in the DOM (display:none) so existing JS that reads/sets
+                       its value for new-note creation keeps working. -->
+                  <input id="note-title" type="text" placeholder="Untitled" data-i18n-placeholder="note.untitled" spellcheck="false" style="display:none" />
+                  <!-- Clickable breadcrumb path, now in the title row. -->
+                  <div id="note-breadcrumb" class="note-breadcrumb"></div>
+                  <div id="mode-toggle">
+                    <!-- Single Edit/View toggle: shows the icon+label of the mode
+                         you'll switch TO. Populated by updateModeToggle() in JS. -->
+                    <button class="mode-btn" id="btn-mode-toggle">
+                      <span class="mode-toggle-icon"></span>
+                      <span class="mode-toggle-label"></span>
+                    </button>
+                    <button class="mode-btn" id="btn-audio-rec" title="Registra una nota vocale" data-i18n-title="toolbar.record_tip" style="display:none">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                      <span id="audio-rec-label" data-i18n="toolbar.record">Rec</span>
+                    </button>
+                    <button class="mode-btn" id="btn-sync" title="Clicca per sincronizzare" data-i18n-title="toolbar.sync_tip" style="display:none">
+                      <span id="sync-status" class="sync-idle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></span>
+                      <span data-i18n="toolbar.sync">Sync</span>
+                    </button>
+                    <button class="mode-btn" id="btn-backup-global" title="Esegui backup ora" data-i18n-title="toolbar.backup_tip" style="display:none">
+                      <span id="backup-status" class="sync-idle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></span>
+                      <span data-i18n="toolbar.backup">Backup</span>
+                    </button>
+                    <button class="mode-btn" id="btn-export-pdf" title="Click to export to PDF" data-i18n-title="toolbar.export_tip">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
+                      <span data-i18n="toolbar.export">Export</span>
+                    </button>
+                    <button class="mode-btn panel-toggle" id="btn-toc" title="Mostra/nascondi indice" data-i18n-title="toolbar.index">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 10h10M4 14h12M4 18h8"/></svg>
+                      <span data-i18n="toc.title">Index</span>
+                    </button>
+                  </div>
+                </div>
+                <!-- Row 2: dates -->
+                <div id="note-header-meta">
+                  <span class="meta-label" data-i18n="meta.created">created</span>
+                  <span id="meta-created-line">—</span>
+                  <span class="meta-sep">·</span>
+                  <span class="meta-label" data-i18n="meta.last_edited">last edited</span>
+                  <span id="meta-edited-line">—</span>
+                  <!-- In-note search lives on this row now, pinned to the right edge
+                       (#note-search-cluster, margin-left:auto) in the empty space the
+                       dates leave. The lens is ALWAYS shown, so clicking it only reveals
+                       the field to its left — the row's height never changes, nothing
+                       shifts. -->
+                  <div id="note-search-cluster">
+                    <div id="note-search-bar" style="display:none">
+                      <input id="note-search-input" type="text" placeholder="Cerca nella nota…" data-i18n-placeholder="note_search.placeholder" autocomplete="off" spellcheck="false"/>
+                      <span id="note-search-count"></span>
+                      <button id="note-search-prev" title="Precedente" data-i18n-title="note_search.prev" aria-label="Precedente">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                      </button>
+                      <button id="note-search-next" title="Successivo (Enter)" data-i18n-title="note_search.next" aria-label="Successivo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                      </button>
+                      <button id="note-search-close">✕</button>
+                    </div>
+                    <button class="tool-btn panel-toggle" id="btn-note-search" title="Cerca nella nota (Ctrl+F)" data-i18n-title="toolbar.note_search">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:middle"><path d="M21 21l-4.3-4.3"/><circle cx="11" cy="11" r="7"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <!-- Row 3: tags (hidden if empty, edit mode only) -->
+                <div class="note-meta-row" id="meta-row-tags" style="display:none">
+                  <span class="meta-field-label" data-i18n="meta.tags">tags</span>
+                  <input class="meta-field-input" id="fm-tags" type="text" placeholder="tag1, tag2, tag3" spellcheck="false"/>
+                </div>
+                <!-- Row 4: source (hidden if empty, edit mode only) -->
+                <div class="note-meta-row" id="meta-row-source" style="display:none">
+                  <span class="meta-field-label" data-i18n="meta.source">source</span>
+                  <input class="meta-field-input" id="fm-source" type="text" placeholder="URL o riferimento" data-i18n-placeholder="meta.source_ph" spellcheck="false"/>
+                </div>
+                <input type="hidden" id="fm-title"/>
+              </div>
+
+              <!-- Toolbar: one compact row -->
+              <div id="editor-toolbar">
+                <div id="toolbar-buttons">
+                  <button class="tool-btn" id="btn-heading" title="Heading" data-i18n-title="toolbar.heading">H</button>
+                  <div id="heading-popup" style="display:none">
+                    <div class="hp-title" data-i18n="toolbar.heading">Heading</div>
+                    <div class="hp-list">
+                      <button class="hp-btn" data-level="1" style="font-size:21px">H1</button>
+                      <button class="hp-btn" data-level="2" style="font-size:18px">H2</button>
+                      <button class="hp-btn" data-level="3" style="font-size:15px">H3</button>
+                      <button class="hp-btn" data-level="4" style="font-size:13px">H4</button>
+                    </div>
+                  </div>
+                  <button class="tool-btn" data-cmd="bullet" title="Lista puntata" data-i18n-title="toolbar.bullet">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;vertical-align:middle">
+                      <circle cx="5" cy="6" r="1.2" fill="currentColor"/>
+                      <line x1="9" y1="6" x2="20" y2="6" stroke-linecap="round"/>
+                      <circle cx="5" cy="12" r="1.2" fill="currentColor"/>
+                      <line x1="9" y1="12" x2="20" y2="12" stroke-linecap="round"/>
+                      <circle cx="5" cy="18" r="1.2" fill="currentColor"/>
+                      <line x1="9" y1="18" x2="20" y2="18" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button class="tool-btn" data-cmd="checklist" title="Checklist" data-i18n-title="toolbar.checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:middle"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12.3l2.7 2.7L16.5 9"/></svg></button>
+                  <button class="tool-btn" data-cmd="bold" title="Bold" data-i18n-title="toolbar.bold"><strong>B</strong></button>
+                  <button class="tool-btn" data-cmd="italic" title="Italic" data-i18n-title="toolbar.italic"><em>I</em></button>
+                  <button class="tool-btn" id="btn-color" title="Colore testo" data-i18n-title="toolbar.text_color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;vertical-align:middle"><path d="M5 16L10 5l5 11M7 12h6"/><path d="M4 20h16"/></svg></button>
+                  <button class="tool-btn" data-cmd="code" title="Code" data-i18n-title="toolbar.code">{}</button>
+                  <button class="tool-btn" id="btn-table" title="Inserisci tabella" data-i18n-title="toolbar.table">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;vertical-align:middle"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                  </button>
+                  <div id="table-popup" style="display:none">
+                    <div class="tp-title" data-i18n="table.insert">Inserisci tabella</div>
+                    <div class="tp-grid" id="tp-grid"></div>
+                    <div class="tp-hint" id="tp-hint">1 × 1</div>
+                  </div>
+                  <button class="tool-btn" data-cmd="emoji" title="Emoji" data-i18n-title="toolbar.emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9.2" x2="9.01" y2="9.2"/><line x1="15" y1="9.2" x2="15.01" y2="9.2"/></svg></button>
+                  <button class="tool-btn" data-cmd="image" title="Insert image" data-i18n-title="toolbar.image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:middle"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 16l-4.5-4.5L7 21"/></svg></button>
+                  <button class="tool-btn" data-cmd="link" title="Link" data-i18n-title="toolbar.link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:middle"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-2.83 2.83a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg></button>
+                  <button class="tool-btn" id="btn-undo" title="Annulla" data-i18n-title="toolbar.undo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:middle"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                  </button>
+                  <div class="toolbar-spacer" style="flex:1"></div>
+                </div>
+              </div>
+
+              <!-- Editor / Preview -->
+              <div id="content-split">
+                <div id="editor-pane">
+                  <div id="editor-code-bg" aria-hidden="true"></div>
+                  <div id="editor-highlight" aria-hidden="true"></div>
+                  <textarea id="markdown-editor" spellcheck="true" placeholder="Start writing your thoughts…" data-i18n-placeholder="editor.placeholder"></textarea>
+                  <div id="cm-mount" style="display:none"></div>
+                  <div id="editor-code-actions" aria-hidden="true"></div>
+                  <div id="editor-gutter" aria-hidden="true"></div>
+                </div>
+                <div id="preview-pane" style="display:none">
+                  <div id="preview-content"></div>
+                </div>
+                <!-- Drag handle to resize the split panes -->
+                <div id="split-resizer" style="display:none"></div>
+                <!-- Secondary split pane: its own note, mode toggle and close -->
+                <div id="editor-pane-b" style="display:none">
+                  <!-- Only ✕ here: edit/view is the note's own toggle in the header, which now
+                       applies to both halves at once. -->
+                  <div id="split-b-actions">
+                    <button id="split-b-close" title="Chiudi vista affiancata" data-i18n-title="split.close">✕</button>
+                  </div>
+                  <textarea id="markdown-editor-b" spellcheck="true"></textarea>
+                  <div id="preview-pane-b" style="display:none">
+                    <div id="preview-content-b"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="editor-statusbar">
+                <span id="status-selection" style="margin-right:auto;display:none"></span>
+                <span id="status-path" class="status-path"></span>
+                <span id="status-words">0 words</span>
+                <span id="status-saved" data-i18n="status.saved" style="display:none">saved</span>
+              </div>
+
+            </div><!-- editor-column -->
+
+            <!-- Drag handle to resize the Index panel -->
+            <div id="toc-resizer" style="display:none"></div>
+            <!-- TOC right sidebar -->
+            <div id="toc-panel" style="display:none">
+              <div id="toc-list"></div>
+            </div>
+
+          </div><!-- editor-toc-row -->
+
+        </div>
+
+        <!-- Canvas overlay — Excalidraw -->
+        <div id="canvas-overlay" style="display:none">
+          <div id="canvas-header">
+            <span id="canvas-title" data-i18n="canvas.draw_title">Draw</span>
+            <div id="canvas-header-actions">
+              <!-- Import/export of drawing FILES lives in Excalidraw's ☰ menu
+                   ("Open" / "Save to…"), which uses the File System Access API. -->
+              <!-- Image export lives in Excalidraw's own ☰ menu now ("Export
+                   image…", with background and dark-mode options). The selector
+                   and PNG/SVG buttons that used to be here existed only because
+                   tldraw's native export ignored them. -->
+            </div>
+            <!-- No ✕: closed from its tab, like a note and a photo (2026-09-30). -->
+          </div>
+          <!-- src set lazily in app.js on first Draw open (the Excalidraw bundle is not loaded at startup) -->
+          <iframe id="canvas-iframe" frameborder="0" allow="pointer-lock" allowfullscreen></iframe>
+        </div>
+
+        <!-- PDF overlay -->
+        <div id="pdf-overlay" style="display:none">
+          <div id="pdf-header">
+            <span id="pdf-title">PDF</span>
+            <div id="pdf-crumb" class="note-breadcrumb viewer-crumb" style="display:none"></div>
+            <div id="pdf-meta" class="viewer-meta" style="display:none">
+              <span class="meta-label" data-i18n="meta.created">created</span>
+              <span class="vmeta-date" id="pdf-meta-created">—</span>
+              <span class="meta-sep">·</span>
+              <span class="meta-label" data-i18n="meta.last_edited">last edited</span>
+              <span class="vmeta-date" id="pdf-meta-edited">—</span>
+            </div>
+            <div id="pdf-tools">
+              <button id="pdf-zoom-out" class="pdf-tool-btn" title="Zoom indietro" data-i18n-title="pdf.zoom_out" aria-label="Zoom indietro">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>
+              </button>
+              <span id="pdf-zoom-label">100%</span>
+              <button id="pdf-zoom-in" class="pdf-tool-btn" title="Zoom avanti" data-i18n-title="pdf.zoom_in" aria-label="Zoom avanti">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button id="pdf-zoom-reset" class="pdf-tool-btn" title="Reimposta zoom (100%)" data-i18n-title="pdf.zoom_reset" aria-label="Reimposta zoom">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v4h4"/></svg>
+              </button>
+              <button id="pdf-tool-pen" class="pdf-tool-btn" title="Penna" data-i18n-title="pdf.tool_pen" aria-label="Penna">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+              </button>
+              <button id="pdf-tool-hl" class="pdf-tool-btn" title="Evidenziatore" data-i18n-title="pdf.tool_highlight" aria-label="Evidenziatore">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l-4 4v3h3l4-4"/><path d="M13 7l4 4"/><path d="M8 16l-3 3"/><path d="M15 5l4 4-7 7-4-4z"/></svg>
+              </button>
+              <button id="pdf-tool-redact" class="pdf-tool-btn" title="Oscura (casella)" data-i18n-title="pdf.tool_redact" aria-label="Oscura">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="9" rx="1.5" fill="currentColor" stroke="none"/></svg>
+              </button>
+              <button id="pdf-tool-image" class="pdf-tool-btn" title="Inserisci immagine" data-i18n-title="pdf.tool_image" aria-label="Inserisci immagine">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              </button>
+              <button id="pdf-color" class="pdf-tool-btn pdf-color-btn" title="Colore" data-i18n-title="pdf.tool_color" aria-label="Colore">
+                <span class="pdf-color-dot" style="background:#e5484d"></span>
+              </button>
+              <button id="pdf-tool-text" class="pdf-tool-btn" title="Casella di testo" data-i18n-title="pdf.tool_text" aria-label="Casella di testo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2"/><path d="M9 19h6"/><path d="M12 5v14"/></svg>
+              </button>
+              <select id="pdf-font" class="pdf-font-select" title="Font del testo" data-i18n-title="pdf.tool_font" aria-label="Font del testo"></select>
+              <select id="pdf-fontsize" class="pdf-font-select pdf-size-select" title="Dimensione testo" data-i18n-title="pdf.tool_fontsize" aria-label="Dimensione testo"></select>
+              <span class="pdf-tool-sep"></span>
+              <button id="pdf-pages" class="pdf-tool-btn" title="Pagine" data-i18n-title="pdf.pages_panel" aria-label="Pagine">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+              </button>
+              <button id="pdf-compress" class="pdf-tool-btn" title="Comprimi PDF" data-i18n-title="pdf.compress" aria-label="Comprimi PDF">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 0-1 1h-4"/><path d="M7 12h10"/></svg>
+              </button>
+              <button id="pdf-undo" class="pdf-tool-btn" title="Annulla" data-i18n-title="pdf.undo" aria-label="Annulla">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+              </button>
+              <button id="pdf-save" class="pdf-tool-btn" title="Salva" data-i18n-title="pdf.save" aria-label="Salva" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+              </button>
+              <button id="pdf-save-as" class="pdf-tool-btn" title="Salva come nuovo file" data-i18n-title="pdf.save_as" aria-label="Salva come nuovo file" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9l7 7v9a2 2 0 0 1-2 2z"/><path d="M9 21v-6h4v6"/><path d="M17 4v4M19 6h-4"/></svg>
+              </button>
+            </div>
+            <!-- No ✕: closed from its tab, like a note and a photo (2026-09-30). -->
+          </div>
+          <div id="pdf-color-pop" class="pdf-color-pop" style="display:none">
+            <div class="pdf-color-swatches"></div>
+            <label class="pdf-color-custom">
+              <input type="color" id="pdf-color-input" value="#e5484d">
+              <span data-i18n="pdf.color_custom">Personalizzato</span>
+            </label>
+          </div>
+          <div id="pdf-compress-pop" class="pdf-compress-pop" style="display:none">
+            <button type="button" class="pdf-cmp-item" data-level="screen">
+              <b data-i18n="pdf.compress_max">Massima</b><span data-i18n="pdf.compress_max_sub">~72 DPI · più piccolo</span>
+            </button>
+            <button type="button" class="pdf-cmp-item" data-level="ebook">
+              <b data-i18n="pdf.compress_balanced">Bilanciato</b><span data-i18n="pdf.compress_balanced_sub">~150 DPI · consigliato</span>
+            </button>
+            <button type="button" class="pdf-cmp-item" data-level="printer">
+              <b data-i18n="pdf.compress_high">Alta qualità</b><span data-i18n="pdf.compress_high_sub">~300 DPI · qualità alta</span>
+            </button>
+          </div>
+          <div id="pdf-body">
+            <div id="pdf-page-panel" style="display:none"></div>
+            <div id="pdf-embed" style="flex:1;width:100%;overflow:auto;background:#1a1a1a"></div>
+          </div>
+        </div>
+
+        <!-- Image viewer: photos dropped on the sidebar open here, like PDFs -->
+        <div id="img-view-overlay" style="display:none">
+          <div id="img-view-header">
+            <div class="viewer-headinfo">
+              <span id="img-view-title">Image</span>
+              <div id="img-view-crumb" class="note-breadcrumb viewer-crumb" style="display:none"></div>
+              <div id="img-view-meta" class="viewer-meta" style="display:none">
+                <span class="meta-label" data-i18n="meta.created">created</span>
+                <span class="vmeta-date" id="img-view-meta-created">—</span>
+                <span class="meta-sep">·</span>
+                <span class="meta-label" data-i18n="meta.last_edited">last edited</span>
+                <span class="vmeta-date" id="img-view-meta-edited">—</span>
+              </div>
+            </div>
+            <div id="img-view-tools">
+              <button id="img-zoom-out" class="pdf-tool-btn" title="Zoom indietro" data-i18n-title="pdf.zoom_out" aria-label="Zoom out">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>
+              </button>
+              <span id="img-zoom-label">100%</span>
+              <button id="img-zoom-in" class="pdf-tool-btn" title="Zoom avanti" data-i18n-title="pdf.zoom_in" aria-label="Zoom in">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button id="img-zoom-reset" class="pdf-tool-btn" title="Reimposta zoom (100%)" data-i18n-title="pdf.zoom_reset" aria-label="Reimposta zoom">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v4h4"/></svg>
+              </button>
+            </div>
+            <!-- No ✕ here: the photo is closed from its tab, like a note — a second close
+                 button beside − 100% + read as one more zoom control (2026-09-30). -->
+          </div>
+          <div id="img-view-embed"><img id="img-view-content" alt=""/></div>
+        </div>
+
+        <!-- Media player: audio and video files in the vault open here, like photos.
+             Both elements exist; only the one matching the file is shown. -->
+        <div id="media-view-overlay" style="display:none">
+          <div id="media-view-header">
+            <div class="viewer-headinfo">
+              <span id="media-view-title">Media</span>
+              <div id="media-view-crumb" class="note-breadcrumb viewer-crumb" style="display:none"></div>
+              <div id="media-view-meta" class="viewer-meta" style="display:none">
+                <span class="meta-label" data-i18n="meta.created">created</span>
+                <span class="vmeta-date" id="media-view-meta-created">—</span>
+                <span class="meta-sep">·</span>
+                <span class="meta-label" data-i18n="meta.last_edited">last edited</span>
+                <span class="vmeta-date" id="media-view-meta-edited">—</span>
+              </div>
+            </div>
+            <!-- No ✕: closed from its tab, like a note, a photo, a drawing or a PDF (2026-09-30). -->
+          </div>
+          <div id="media-view-embed">
+            <audio id="audio-view-content" controls preload="metadata" style="display:none"></audio>
+            <video id="video-view-content" controls preload="metadata" style="display:none"></video>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- Settings modal -->
+    <div id="settings-modal" class="modal" style="display:none">
+      <div class="modal-backdrop" id="settings-backdrop"></div>
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 data-i18n="settings.header">Impostazioni</h2>
+          <button class="icon-btn" id="settings-close">✕</button>
+        </div>
+        <div class="modal-tabs">
+          <button class="tab-btn active" data-tab="security" data-i18n="settings.tab_vault">Vault</button>
+          <button class="tab-btn" data-tab="general" data-i18n="settings.tab_general">General</button>
+          <button class="tab-btn" data-tab="ui" data-i18n="settings.tab_ui">User Interface</button>
+          <button class="tab-btn" data-tab="sync" data-i18n="settings.tab_sync">Backup</button>
+          <button class="tab-btn" data-tab="theme" data-i18n="settings.tab_theme">Tema</button>
+          <button class="tab-btn" data-tab="shortcuts" data-i18n="settings.tab_shortcuts">Scorciatoie</button>
+          <button class="tab-btn" data-tab="about">About</button>
+        </div>
+        <div class="modal-body">
+
+          <!-- ── Sync ────────────────────────────────────────── -->
+          <div class="tab-panel" id="tab-sync">
+
+            <!-- Legacy enable toggles kept as HIDDEN inputs: driven from the unified
+                 controls so the existing save/guard/badge code keeps resolving them.
+                 saveSettings builds the config from the unified controls, not these. -->
+            <input type="checkbox" id="cfg-vpn-enabled" style="display:none" />
+            <input type="checkbox" id="cfg-samba-enabled" style="display:none" />
+            <input type="checkbox" id="cfg-webdav-enabled" style="display:none" />
+            <input type="hidden" id="cfg-autosave" value="3" />
+
+            <!-- ══════════ SECTION 1 — Remote destination (set up ONCE) ══════════ -->
+            <div class="sync-section" id="bksec-remote">
+              <div class="sync-section-body" id="ssb-remote" style="display:flex;flex-direction:column;gap:12px">
+
+                <!-- Kind selector (Local / Samba / WebDAV) on the left, "Restore vault" on
+                     the RIGHT of the same line — moved up here from the bottom so it is clearly
+                     visible (serekkr, 20/10/2026). -->
+                <!-- Destination type (Local/Samba/WebDAV) with "Restore vault" right after WebDAV,
+                     same button size, separated by a thin | (serekkr, 21/10/2026). Restore sits
+                     OUTSIDE #remote-kind-seg so the kind-switch click handler never catches it. -->
+                <div id="remote-kind-row" style="display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap">
+                  <div class="field-group" style="margin:0">
+                    <label data-i18n="sync.remote_kind">Tipo destinazione</label>
+                    <div class="vpn-type-seg" id="remote-kind-seg">
+                      <button type="button" class="vpn-type-btn" data-remote="local">Local</button>
+                      <button type="button" class="vpn-type-btn active" data-remote="samba">Samba (VPN)</button>
+                      <button type="button" class="vpn-type-btn" data-remote="webdav">WebDAV</button>
+                    </div>
+                    <input type="hidden" id="cfg-remote-kind" value="samba" />
+                  </div>
+                  <span id="remote-kind-divider" aria-hidden="true"></span>
+                  <button type="button" class="vpn-type-btn" id="btn-restore-vault" style="align-self:flex-end" data-i18n="sync.restore_title" title="Load a .tar.gz archive or a backup folder. Your current vault is kept aside." data-i18n-title="sync.restore_hint">Ripristina vault</button>
+                </div>
+                <div id="restore-result" class="test-result" style="display:none;margin-top:6px"></div>
+
+                <!-- The three destinations share ONE grid cell: the panel is as tall as the tallest
+                     of them whichever is showing, so switching never moves the buttons or the cards
+                     below, and the switch is a cross-fade (serekkr 10/12/2026). -->
+                <div id="remote-kind-stack">
+                <!-- ── LOCAL block (backup only) — shown when kind=local ── -->
+                <div id="remote-local-block" style="display:none">
+                  <div class="field-group" id="local-path-wrap">
+                    <label data-i18n="sync.local_path">Percorso cartella locale</label>
+                    <div class="path-input-row">
+                      <input type="text" id="cfg-local-path" placeholder="/mnt/backup/amelie" />
+                      <button type="button" class="path-browse-btn" id="btn-browse-local" title="Sfoglia…" data-i18n-title="sync.browse" aria-label="Sfoglia cartella">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                      </button>
+                      <button type="button" class="path-browse-btn" id="btn-open-local" title="Apri cartella" data-i18n-title="sync.open_folder" aria-label="Apri cartella backup">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h5a2 2 0 0 1 2 2v1"/><path d="M3 9h16.5a1.5 1.5 0 0 1 1.46 1.84l-1.4 6A1.5 1.5 0 0 1 18.1 18H4.5A1.5 1.5 0 0 1 3 16.5z"/></svg>
+                      </button>
+                    </div>
+                    <!-- Local: Test path next to Clear config, both right-aligned (serekkr, 21/10). -->
+                    <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:8px">
+                      <div class="eq-btns">
+                        <button class="btn-test" id="btn-save-local" data-i18n="common.save">Salva</button>
+                        <button class="btn-test" id="btn-test-local" data-i18n="sync.test_path_btn">Testa percorso</button>
+                        <button class="btn-test" id="btn-clear-local" data-i18n="sync.clear_config">Cancella configurazione</button>
+                      </div>
+                    </div>
+                    <div id="local-test-result" class="test-result"></div>
+                  </div>
+                </div>
+
+                <!-- ── SAMBA block ── -->
+                <div id="remote-samba-block">
+                  <!-- VPN is used AUTOMATICALLY as a fallback only if one is loaded
+                       (the app tries the direct route first, tunnels only if the share
+                       isn't reachable). No manual toggle — this hidden flag is derived
+                       from whether a VPN profile is loaded. -->
+                  <input type="checkbox" id="cfg-remote-vpn" style="display:none" />
+
+                  <!-- Samba server (shared connection) -->
+                  <div class="field-group two-col">
+                    <div><label data-i18n="sync.smb_ip">Indirizzo server</label><input type="text" id="cfg-smb-ip" autocomplete="off" /></div>
+                    <div><label data-i18n="sync.smb_share_name">Nome share</label><input type="text" id="cfg-smb-share" /></div>
+                  </div>
+                  <div class="field-group two-col" style="margin-top:10px">
+                    <div><label data-i18n="sync.username">Username</label><input type="text" id="cfg-smb-user" autocomplete="off" /></div>
+                    <div><label data-i18n="sync.password">Password</label><div style="position:relative"><input type="text" id="cfg-smb-pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;padding-right:32px;-webkit-text-security:disc" /><button type="button" id="cfg-smb-pass-eye" class="pass-eye" tabindex="-1" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;display:flex;align-items:center;line-height:0"></button></div></div>
+                  </div>
+                  <!-- Backup folder mirror (hidden): fed from the Backup section's folder. -->
+                  <input type="hidden" id="cfg-smb-path" />
+
+                  <!-- ── VPN sub-wizard (shown only when "Connetti tramite VPN" is on) ── -->
+                  <!-- VPN as its own framed card — same look as the Backup/Sync sections
+                       (.sync-section + .sync-section-body, no header strip), a clean rounded
+                       window set apart from the Samba fields above. -->
+                  <div class="sync-section" id="remote-vpn-wizard" style="display:none;margin-top:16px">
+                    <div class="sync-section-body" id="remote-vpn-body" style="display:flex;flex-direction:column;gap:12px">
+                    <!-- "Use the VPN only for sync" (sync.vpn.syncOnly): ON by default and
+                         hidden — the tunnel never takes over routes/DNS/IPv6, which is what
+                         you always want for a backup/sync VPN. -->
+                    <div class="field-group toggle-row" style="display:none">
+                      <label for="cfg-vpn-synconly" data-i18n="sync.vpn_sync_only">Usa la VPN solo per il sync (priorità più bassa)</label>
+                      <label class="toggle"><input type="checkbox" id="cfg-vpn-synconly" class="vpn-sync-only" checked /><span class="slider"></span></label>
+                    </div>
+
+                    <!-- Configured/active summary — shown once setup is complete -->
+                    <div id="wg-configured" style="display:none;flex-direction:column;gap:10px">
+                      <div style="display:flex;align-items:center;gap:8px">
+                        <span id="wg-cfg-badge" style="width:9px;height:9px;border-radius:50%;background:var(--accent-dim);flex-shrink:0"></span>
+                        <span id="wg-cfg-state" data-i18n="sync.wg_inactive">Configurato (tunnel non attivo)</span>
+                      </div>
+                      <div id="wg-cfg-parsed" class="wg-parsed" style="display:none;flex-direction:column;gap:5px">
+                        <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_endpoint">Peer endpoint</span><span id="wg-cfg-endpoint" class="wg-val">—</span></div>
+                        <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.samba_share">Samba share</span><span id="wg-cfg-share" class="wg-val">—</span></div>
+                      </div>
+                      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+                        <button class="wiz-btn secondary" id="wg-reconfigure" data-i18n="sync.wg_reconfigure">Riconfigura</button>
+                        <button class="wiz-btn secondary" id="wg-test-quick" data-i18n="sync.run_smbtest">Test connessione Samba</button>
+                        <button class="wiz-btn secondary" id="wg-remove" data-i18n="sync.wg_remove">Rimuovi</button>
+                      </div>
+                    </div>
+
+                    <!-- Full setup wizard (hidden once configured) -->
+                    <div id="wg-wizard">
+                      <!-- VPN type selector removed (serekkr, 21/10/2026): ONE drag zone below
+                           auto-detects .conf (WireGuard) vs .ovpn (OpenVPN). The buttons are kept
+                           in the DOM (display:none) so the existing lock/active wiring stays valid. -->
+                      <!-- Hidden until a VPN is loaded (updateWgConfiguredView): only then does it
+                           carry the "X loaded" badge + actions. Empty otherwise, so hiding it removes
+                           the thin strip above the drop zone (serekkr, 21/10/2026). -->
+                      <div class="field-group" id="vpn-top-row" style="margin-bottom:4px;display:none">
+                        <label data-i18n="sync.vpn_type" style="display:none">Tipo VPN</label>
+                        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">
+                          <div class="vpn-type-seg" style="display:none">
+                            <button type="button" class="vpn-type-btn active" data-vpn="wireguard">WireGuard</button>
+                            <button type="button" class="vpn-type-btn" data-vpn="openvpn">OpenVPN</button>
+                          </div>
+                          <span id="vpn-configured-badge" style="display:none;align-items:center;gap:5px;color:var(--green);font-size:12px;white-space:nowrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:12px;height:12px;flex-shrink:0"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span></span>
+                          </span>
+                          <!-- Action buttons moved BELOW the loaded config (#vpn-actions-row,
+                               just above "Stato connessione"), right-aligned, so Rimuovi clearly
+                               removes the VPN shown above it (serekkr, 07/12/2026). -->
+                        </div>
+                      </div>
+
+                      <!-- ── Import WireGuard .conf ── -->
+                      <div class="wizard-panel" id="wstep-1">
+                        <div class="wstep-title wg-import-btn" id="wg-import-title" role="button" tabindex="0" data-i18n-title="sync.vpn_import_hint">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                          <span data-i18n="sync.vpn_import_title">Importa configurazione VPN</span>
+                        </div>
+                        <!-- Actions moved to the VPN type row (#vpn-actions); this stays
+                             only as a hook for the loaded-state logic. -->
+                        <div id="wg-already" style="display:none"></div>
+                        <!-- THE single VPN drop zone: accepts .conf (WireGuard) or .ovpn (OpenVPN);
+                             the handler auto-detects the type from the extension. -->
+                        <div class="wg-drop-zone" id="wg-drop-zone">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                          <span id="wg-drop-label" data-i18n-html="sync.vpn_drop_label">Trascina il file <strong>.conf</strong> o <strong>.ovpn</strong><br/><small>oppure clicca per sfogliare</small></span>
+                          <input type="file" id="wg-file-input" accept=".conf,.ovpn" style="display:none" />
+                        </div>
+                        <div id="wg-parsed" class="wg-parsed" style="display:none">
+                          <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_iface">Interfaccia</span><span id="wg-iface" class="wg-val">—</span></div>
+                          <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_local_ip">IP locale</span><span id="wg-local-ip" class="wg-val">—</span></div>
+                          <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_endpoint">Peer endpoint</span><span id="wg-endpoint" class="wg-val">—</span></div>
+                          <div class="wg-parsed-row"><span class="wg-key">Allowed IPs</span><span id="wg-allowed" class="wg-val">—</span></div>
+                          <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_protocol">Protocollo</span><span class="wg-val" style="color:var(--accent-dim)" data-i18n="sync.wg_udp_fixed">UDP (fisso)</span></div>
+                        </div>
+                      </div>
+
+                      <!-- ── Samba write test (reach + write; WG row shown only with VPN) ── -->
+                      <div class="wizard-panel" id="wstep-4">
+                        <div class="wstep-title">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                          <!-- Title = the loaded VPN ("WireGuard caricato" / "OpenVPN caricato"), set by
+                               updateWgConfiguredView — no data-i18n: the text has a {vpn} parameter
+                               (serekkr, 07/12/2026). -->
+                          <span id="wstep4-title">Stato connessione</span>
+                          <!-- The tunnel hint on the SAME line, right after "… loaded" (serekkr 08/12/2026). -->
+                          <span class="wstep-desc wstep4-hint" id="wstep4-desc" data-i18n="sync.vpn_tunnel_hint">Il tunnel verrà attivato se la share non è raggiungibile direttamente.</span>
+                        </div>
+                        <!-- OpenVPN credentials live UNDER the "Stato connessione" heading: they belong
+                             to the VPN, not to the Samba server fields above (serekkr, 07/12/2026). -->
+                        <!-- ── Import OpenVPN .ovpn (shown only when OpenVPN selected) ── -->
+                        <div class="wizard-panel" id="ovpn-step" style="display:none">
+                          <!-- Title + own drop zone hidden: the single drop in wstep-1 handles .ovpn too
+                               (serekkr, 21/10/2026). This panel now only carries the OpenVPN credentials,
+                               shown after an .ovpn is loaded. -->
+                          <div class="wstep-title" style="display:none">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <span data-i18n="sync.ovpn_import_title">Importa configurazione OpenVPN</span>
+                          </div>
+                          <div id="ovpn-already" style="display:none"></div>
+                          <div class="wg-drop-zone" id="ovpn-drop-zone" style="display:none">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <span id="ovpn-drop-label" data-i18n-html="sync.ovpn_drop_label">Trascina il file <strong>.ovpn</strong><br/><small>oppure clicca per sfogliare</small></span>
+                            <input type="file" id="ovpn-file-input" accept=".ovpn" style="display:none" />
+                          </div>
+                          <div class="field-group two-col" id="ovpn-creds" style="margin-top:0">
+                            <div><label data-i18n="sync.username">Username</label><input type="text" id="cfg-ovpn-user" autocomplete="off" placeholder="(se richiesto)" data-i18n-placeholder="sync.if_required" /></div>
+                            <div><label data-i18n="sync.password">Password</label><input type="text" id="cfg-ovpn-pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="(se richiesto)" data-i18n-placeholder="sync.if_required" style="-webkit-text-security:disc" /></div>
+                          </div>
+                          <p class="wstep-desc" style="margin-top:6px" data-i18n="sync.ovpn_note">Se il tuo sistema non autorizza la gestione VPN per l'utente, NetworkManager potrebbe chiedere la password una volta.</p>
+                          <div id="ovpn-parsed" class="wg-parsed" style="display:none;margin-top:8px">
+                            <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_endpoint">Peer endpoint</span><span id="ovpn-endpoint" class="wg-val">—</span></div>
+                            <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_protocol">Protocollo</span><span id="ovpn-proto" class="wg-val">—</span></div>
+                          </div>
+                        </div>
+                        <!-- VPN actions at the BOTTOM of the VPN block, right-aligned: under the OpenVPN
+                             credentials (right under the description for WireGuard), above the test
+                             results they produce (serekkr, 07/12/2026, foto con la freccia). -->
+                        <div id="vpn-actions-row" style="display:none;justify-content:flex-end">
+                          <span id="vpn-actions" style="display:inline-flex;align-items:center;gap:8px">
+                            <button type="button" class="wiz-btn secondary vpn-edit-config" id="vpn-act-modify" data-target="wg-parsed" data-kind="wg" data-i18n="sync.modify_config" style="white-space:nowrap">Modifica configurazione</button>
+                            <button type="button" class="wiz-btn secondary vpn-already-test" data-i18n="sync.test_connection_btn" style="white-space:nowrap">Testa connessione</button>
+                            <button type="button" class="wiz-btn secondary vpn-remove-btn" data-i18n="sync.wg_remove" style="white-space:nowrap">Rimuovi</button>
+                          </span>
+                        </div>
+                        <!-- Duplicate test button hidden: the test is triggered from the
+                             "Testa connessione" between Modifica and Rimuovi (vpn-already-test)
+                             or from the configured summary. Kept in DOM (display:none) so the
+                             existing click wiring stays valid; the checklist below shows results. -->
+                        <div style="display:none">
+                          <button class="btn-test-run tc-disabled" id="btn-run-test">
+                            <span data-i18n="sync.test_connection_btn">Testa connessione</span>
+                          </button>
+                        </div>
+                        <div class="test-checklist" id="test-checklist" style="display:none;margin-top:8px">
+                          <div class="tc-row" id="tc-wg"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_wg_conn">Connesso via WireGuard</span><span class="tc-result" id="tc-wg-res"></span></div>
+                          <div class="tc-row" id="tc-reach"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_reach">Samba share raggiungibile</span><span class="tc-result" id="tc-reach-res"></span></div>
+                          <div class="tc-row" id="tc-write"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_write_folder">Scrittura nella cartella</span><span class="tc-result" id="tc-write-res"></span></div>
+                        </div>
+                        <div id="test-summary" class="test-summary" style="display:none;margin-top:8px"></div>
+                      </div>
+
+                    </div><!-- wg-wizard -->
+                    </div><!-- sync-section-body -->
+                  </div><!-- remote-vpn-wizard -->
+
+                  <!-- Samba write test WITHOUT VPN (reach + write only). Button first;
+                       the checklist rows appear only after the test runs. -->
+                  <div id="remote-samba-lantest">
+                    <!-- The trigger moved to the bottom row (btn-sb-test-bottom); this one is kept
+                         hidden so its wiring stays valid and the lights below still render here. -->
+                    <div style="display:none">
+                      <button class="btn-test-run" id="btn-sb-run-test"><span data-i18n="sync.test_connection_btn">Testa connessione</span></button>
+                    </div>
+                    <div class="test-checklist" id="sb-test-checklist" style="display:none;margin-top:8px">
+                      <div class="tc-row" id="sb-tc-reach"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_reach">Samba share raggiungibile</span><span class="tc-result"></span></div>
+                      <div class="tc-row" id="sb-tc-write"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_write_folder">Scrittura nella cartella</span><span class="tc-result"></span></div>
+                    </div>
+                    <div id="sb-test-summary" class="test-summary" style="display:none;margin-top:8px"></div>
+                  </div>
+                </div><!-- remote-samba-block -->
+
+                <!-- ── WEBDAV block ── -->
+                <div id="remote-webdav-block" style="display:none">
+                  <div class="field-group">
+                    <label data-i18n="sync.webdav_url">URL server</label>
+                    <!-- Largo come la colonna Username sotto (metà card), non tutta la larghezza:
+                         la finestra era troppo lunga (serekkr, 01/12/2026). -->
+                    <input type="url" id="cfg-webdav-url" placeholder="https://…" style="width:calc(50% - 6px)" />
+                  </div>
+                  <div class="field-group two-col" style="margin-top:10px">
+                    <div><label data-i18n="sync.username">Username</label><input type="text" id="cfg-webdav-user" autocomplete="off" /></div>
+                    <div><label data-i18n="sync.webdav_pass">Password / App token</label><div style="position:relative"><input type="text" id="cfg-webdav-pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;padding-right:32px;-webkit-text-security:disc" /><button type="button" id="cfg-webdav-pass-eye" class="pass-eye" tabindex="-1" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;display:flex;align-items:center;line-height:0"></button></div></div>
+                  </div>
+                  <input type="hidden" id="cfg-webdav-path" />
+                  <!-- Same checklist as the Samba test: reachable (latency) + write (time) + result
+                       (serekkr 08/12/2026). Filled by the bottom "Test connection" button. -->
+                  <div class="test-checklist" id="wd-test-checklist" style="display:none;margin-top:12px">
+                    <div class="tc-row" id="wd-tc-reach"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_webdav_reach">Server WebDAV raggiungibile</span><span class="tc-result"></span></div>
+                    <div class="tc-row" id="wd-tc-write"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_write_folder">Scrittura nella cartella</span><span class="tc-result"></span></div>
+                  </div>
+                  <div id="wd-test-summary" class="test-summary" style="display:none;margin-top:8px"></div>
+                </div><!-- remote-webdav-block -->
+                </div><!-- remote-kind-stack -->
+                <!-- Save / Test / Clear moved INSIDE the destination card, under the server fields they act on (serekkr 08/12/2026). -->
+                <!-- For LOCAL the same buttons sit next to "Test path" (#btn-clear-local), so this row is hidden then. -->
+                <div id="clear-remote-row" style="margin-top:10px">
+                  <!-- Test connection on the LEFT with its result message right UNDER it (success
+                       or fail), Clear config on the right. Before, the message sat at the far
+                       bottom-right and ran off the edge (serekkr, 11/11/2026). -->
+                  <!-- Test connection + Clear config affiancati (gap 8px), non più ai due estremi
+                       con space-between (serekkr 12/11/2026, "troppo distanti, vicini come nelle altre
+                       sezioni"). Il risultato del test resta SOTTO i pulsanti. -->
+                  <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0">
+                    <div class="eq-btns">
+                      <!-- WebDAV: its own test button. Samba: a trigger that runs the existing test (the
+                           status lights stay in the VPN card so the import wizard isn't disturbed). Each is
+                           shown only for its kind (applyRemoteUiVisibility). -->
+                      <!-- Save BEFORE Test connection: the connection fields no longer auto-save (serekkr 08/12/2026). -->
+                      <button class="btn-test" id="btn-save-remote" data-i18n="common.save">Salva</button>
+                      <button class="btn-test" id="btn-test-webdav" data-i18n="sync.test_connection_btn" style="display:none">Testa connessione</button>
+                      <button class="btn-test" id="btn-sb-test-bottom" data-i18n="sync.test_connection_btn" style="display:none">Testa connessione</button>
+                      <button class="btn-test" id="btn-clear-remote" data-i18n="sync.clear_config">Cancella configurazione</button>
+                    </div>
+                    <div id="webdav-test-result" class="test-result" style="text-align:left;max-width:520px"></div>
+                  </div>
+                </div>
+              </div>
+            </div><!-- bksec-remote -->
+
+            <!-- ══════════ SECTIONS 2+3 — Sync | Backup, side by side ══════════
+                 Split screen: they sit next to each other when the window is wide
+                 enough and stack by themselves when it's narrow (auto-fit grid). -->
+            <div class="bk-split">
+            <!-- ══════════ SECTION 2 — Sincronizzazione ══════════ -->
+            <div class="sync-section" id="bksec-sync">
+              <div class="sync-section-body" id="ssb-sync" style="display:flex;flex-direction:column;gap:14px">
+                <!-- Toggle moved onto the folder-label row (serekkr, 21/10/2026): no separate
+                     "Enable two-way sync" line — the on/off sits next to "Sync folder (remote)". -->
+                <div class="field-group">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">
+                    <label for="cfg-sync-folder" data-i18n="sync.sync_folder">Cartella sync (remota)</label>
+                    <label class="toggle"><input type="checkbox" id="cfg-sync-on" /><span class="slider"></span></label>
+                  </div>
+                  <input type="text" id="cfg-sync-folder" placeholder="amelie/sync" />
+                </div>
+                <!-- Divider before Frequency, to match the Backup panel's line between the
+                     folder and Backup frequency (serekkr, 21/10/2026). -->
+                <div class="field-group" style="border-top:1px solid var(--border);padding-top:12px">
+                  <label data-i18n="sync.twoway_freq">Frequenza</label>
+                  <select id="cfg-twoway-interval" class="export-select">
+                    <option value="5">5 min</option>
+                    <option value="15" selected>15 min</option>
+                    <option value="60" data-i18n="settings.freq_hourly">Ogni ora</option>
+                    <option value="1440" data-i18n="settings.freq_daily">Giornaliero</option>
+                  </select>
+                  <div class="sip-custom-wrap" id="twoway-dailytime-wrap" style="display:none;margin-top:8px;align-items:center;gap:6px">
+                    <input type="time" id="cfg-twoway-dailytime" value="12:00" />
+                  </div>
+                </div>
+                <div id="sync-now-block" style="display:none;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:12px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                    <div style="display:flex;flex-direction:column;gap:2px">
+                      <!-- Like the Backup card: when the last sync ran, or "Never synced" (serekkr 08/12/2026). -->
+                      <div id="sync-last-line">
+                        <span class="lastsync-has"><span data-i18n="settings.last_sync">Ultima sincronizzazione</span>: <span class="lastsync-when">—</span></span>
+                        <span class="lastsync-none" data-i18n="settings.never_synced" style="display:none">Mai sincronizzato</span>
+                      </div>
+                    </div>
+                    <button class="btn-save" id="btn-test-twoway" data-i18n="sync.twoway_run">Sincronizza ora</button>
+                  </div>
+                  <!-- Spazio SEMPRE riservato (min-height in CSS): il messaggio appare/sparisce
+                       senza spostare la card a destra né i pulsanti sotto (serekkr, 01/12/2026). -->
+                  <div id="twoway-test-result" class="test-result"></div>
+                </div>
+                <!-- Under "Last sync", not above it, so "Last sync" lines up with "Last backup" in
+                     the card beside it (serekkr 10/12/2026: "spostalo sotto la voce last sync
+                     così li vedo uguali a occhio"). -->
+                <div class="field-group toggle-row" id="conflict-copies-row" style="border-top:1px solid var(--border);padding-top:12px">
+                  <label><span data-i18n="sync.conflict_copies">Copie-conflitto</span> <small data-i18n="sync.conflict_copies_desc">(On = tiene entrambe le versioni in conflitto · Off = tiene la versione più recente)</small></label>
+                  <label class="toggle"><input type="checkbox" id="cfg-twoway-fullsync" checked /><span class="slider"></span></label>
+                </div>
+              </div>
+            </div><!-- bksec-sync -->
+
+            <!-- ══════════ SECTION 3 — Backup ══════════ -->
+            <div class="sync-section" id="bksec-backup">
+              <div class="sync-section-body" id="ssb-backup" style="display:flex;flex-direction:column;gap:14px">
+                <!-- Toggle moved onto the folder-label row (serekkr, 21/10/2026): no separate
+                     "Back up to the remote destination" line. For Local the folder input is hidden
+                     and the label becomes "Enable backup" (set in applyRemoteUiVisibility). -->
+                <div class="field-group" id="backup-folder-wrap">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">
+                    <label id="backup-folder-label" for="cfg-backup-folder" data-i18n="sync.backup_folder">Cartella backup (remota)</label>
+                    <label class="toggle"><input type="checkbox" id="cfg-backup-remote-on" /><span class="slider"></span></label>
+                  </div>
+                  <input type="text" id="cfg-backup-folder" placeholder="amelie/backup" />
+                </div>
+
+                <!-- Local is now a destination KIND (selector above); this hidden flag
+                     is driven by the kind so existing handlers keep working. -->
+                <input type="checkbox" id="cfg-local-enabled" style="display:none" />
+
+                <!-- Frequency + keep + time on ONE row (3 cols). Putting the time-of-day on
+                     the right, level with the two selects, narrows the selects (which were
+                     too wide) and uses the space that sat empty under "keep" (serekkr,
+                     11/11/2026). Backup is always a .tar.gz archive now. -->
+                <div class="field-group three-col" style="border-top:1px solid var(--border);padding-top:12px">
+                  <div>
+                    <label data-i18n="sync.twoway_freq">Frequenza</label>   <!-- "Frequency" like the Sync card: the card title already says Backup, and the longer label no longer fit at 805px (serekkr 08/12/2026) -->
+                    <select id="cfg-local-interval" class="export-select">
+                      <option value="60" data-i18n="settings.freq_hourly">Ogni ora</option>
+                      <option value="1440" selected data-i18n="settings.freq_daily">Giornaliero</option>
+                      <option value="10080" data-i18n="settings.freq_weekly">Settimanale</option>
+                      <option value="custom" data-i18n="settings.interval_custom">Custom</option>
+                    </select>
+                    <div class="sip-custom-wrap" id="local-interval-custom-wrap" style="display:none;margin-top:8px">
+                      <input type="number" id="cfg-local-interval-custom" min="1" max="60" value="2" />
+                      <span data-i18n="settings.days">giorni</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label data-i18n="settings.backup_keep">Conserva archivi</label>
+                    <select id="cfg-backup-keep" class="export-select">
+                      <option value="3" data-i18n="settings.keep_3">Ultimi 3</option>
+                      <option value="5" selected data-i18n="settings.keep_5">Ultimi 5</option>
+                      <option value="10" data-i18n="settings.keep_10">Ultimi 10</option>
+                      <option value="0" data-i18n="settings.keep_all">Tutti</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label data-i18n="settings.backup_time">Orario</label>
+                    <!-- JS (updateDailyTimeWraps) shows the right one for daily/weekly/custom; both hidden for hourly. -->
+                    <div class="sip-custom-wrap" id="local-dailytime-wrap" style="display:none;align-items:center;gap:6px">
+                      <input type="time" id="cfg-local-dailytime" value="12:00" />
+                      <span class="dailytime-saved last-backup-saved" style="display:none" data-i18n="settings.backup_saved">✓ Salvato</span>
+                    </div>
+                    <div class="sip-custom-wrap" id="remote-dailytime-wrap" style="display:none;align-items:center;gap:6px">
+                      <input type="time" id="cfg-remote-dailytime" value="12:00" />
+                      <span class="dailytime-saved last-backup-saved" style="display:none" data-i18n="settings.backup_saved">✓ Salvato</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Manual backup — shown when a backup destination is active+saved. -->
+                <div id="manual-backup-block" style="display:none;flex-direction:column;gap:14px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding-top:12px">
+                    <div style="display:flex;flex-direction:column;gap:2px">
+                      <!-- Instead of a "Manual backup" title: WHEN the last backup was, next to the
+                           button (serekkr 08/12/2026) — "Last backup: 08/12/2026 12:00:25", or "No
+                           backups yet" when there is none / the destination is off. -->
+                      <div class="backup-dest-status" id="backup-last-line">
+                        <span class="lastbk-has"><span data-i18n="settings.last_backup">Ultimo backup</span>: <span class="lastbk-when">—</span></span>
+                        <span class="lastbk-none" data-i18n="settings.no_backups" style="display:none">Nessun backup ancora</span>
+                        <span class="lastbk-saved last-backup-saved" style="display:none" data-i18n="settings.backup_saved">✓ Salvato</span>
+                      </div>
+                    </div>
+                    <button class="btn-save" id="btn-backup-now-top" data-i18n="sync.backup_now">Esegui backup ora</button>
+                  </div>
+                  <!-- Spazio sempre riservato (min-height CSS): appare/sparisce senza spostare la card. -->
+                  <div id="backup-now-top-result" class="test-result"></div>
+                </div>
+              </div>
+            </div><!-- bksec-backup -->
+            </div><!-- bk-split -->
+
+            <!-- (Ripristina vault moved up to the Destination-type line, top-right.) -->
+
+          </div><!-- tab-sync -->
+
+
+          <!-- ── Sync (two-way) ───────────────────────────────── -->
+          <div class="tab-panel" id="tab-twoway">
+
+
+            <!-- The three methods are LISTED, like the Backup tab's destinations
+                 (2026-09-20): a row of pills used to pick which one section was on
+                 screen, and the other two vanished. Here the list is NOT four
+                 independent destinations, though — two-way sync has a single source of
+                 truth (_syncTwoway picks one transport), so the methods stay mutually
+                 exclusive and exactly one body is open at a time: the method you
+                 switched on, or the one whose header you clicked to fill in first.
+                 The heading reuses sync.transport, the label the pills carried — it was
+                 used nowhere else and is already translated into seven languages. -->
+
+            <div id="tw-method-error" class="test-result fail" style="display:none;margin-top:6px" data-i18n="sync.twoway_one_only">Puoi attivare un solo metodo di sync alla volta: WebDAV, Samba oppure VPN.</div>
+
+            <!-- Hidden: derived master enable (driven by the section toggles). -->
+            <input type="checkbox" id="cfg-twoway-enabled" style="display:none" />
+
+            <!-- The destinations are ONE list, so the tab panel's 20px flex gap applies to the
+                 list as a whole instead of once between every pair. Stacked as direct children
+                 they sat 28px apart (20 of gap PLUS an 8px margin — in flexbox the two add up)
+                 on rows only 49px tall, which is what "troppo spazio" was. -->
+            <div class="sync-section-list">
+            <div class="bk-group-title" data-i18n="sync.transport">Connection Type</div>
+
+            <div class="sync-section" id="twsec-webdav">
+              <div class="sync-section-header" id="twsh-webdav">
+                <div class="sync-section-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                  <span data-i18n="sync.transport_webdav">WebDAV</span>
+                </div>
+                <div class="sync-section-right">
+                  <label class="toggle"><input type="checkbox" id="cfg-tw-webdav-enabled" /><span class="slider"></span></label>
+                  <span class="sync-section-chevron" id="twchevron-webdav">›</span>
+                </div>
+              </div>
+              <div class="sync-section-body" id="twsb-webdav" style="display:none">
+            <!-- WebDAV two-way panel (shown when transport = webdav) -->
+            <div class="wizard-panel" id="tw-webdav-panel" style="display:none">
+              <div class="field-group">
+                <label data-i18n="sync.webdav_url">URL server</label>
+                <input type="text" id="tw-webdav-url" placeholder="https://nextcloud.example.com/remote.php/dav/files/utente" />
+              </div>
+              <div class="field-group two-col">
+                <div><label data-i18n="sync.username">Username</label><input type="text" id="tw-webdav-user" autocomplete="off" /></div>
+                <div><label data-i18n="sync.webdav_pass">Password / App token</label><div style="position:relative"><input type="text" id="tw-webdav-pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;padding-right:32px;-webkit-text-security:disc" /><button type="button" id="tw-webdav-pass-eye" class="pass-eye" tabindex="-1" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;display:flex;align-items:center;line-height:0"></button></div></div>
+              </div>
+              <div class="field-group">
+                <label data-i18n="sync.remote_folder">Cartella remota</label>
+                <input type="text" id="tw-webdav-path" placeholder="amelie/sync" />
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button class="btn-test" id="tw-webdav-test" data-i18n="sync.test_connection_btn">Testa connessione</button>
+                <button class="wiz-btn secondary" id="tw-webdav-save" data-i18n="sync.wg_remove">Rimuovi</button>
+              </div>
+              <div id="tw-webdav-result" class="test-result" style="display:none"></div>
+            </div>
+
+              </div>
+            </div><!-- sync-section webdav -->
+
+            <div class="sync-section" id="twsec-samba">
+              <div class="sync-section-header" id="twsh-samba">
+                <div class="sync-section-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                  <span data-i18n="sync.transport_samba_only">Samba</span>
+                </div>
+                <div class="sync-section-right">
+                  <label class="toggle"><input type="checkbox" id="cfg-tw-lan-enabled" /><span class="slider"></span></label>
+                  <span class="sync-section-chevron" id="twchevron-samba">›</span>
+                </div>
+              </div>
+              <div class="sync-section-body" id="twsb-samba" style="display:none">
+            <!-- Samba two-way panel (shown when transport = samba): the share
+                 fields and nothing else. No VPN to import — the server is on a
+                 network this machine already reaches. Its own fields rather than
+                 the VPN wizard's, so neither method can disturb the other. -->
+            <div class="wizard-panel" id="tw-samba-panel" style="display:none">
+              <div class="wstep-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                <span data-i18n="sync.samba_share">Samba share</span>
+              </div>
+              <p class="wstep-desc" data-i18n="sync.samba_lan_desc">Share Samba raggiungibile direttamente sulla rete, senza VPN.</p>
+              <div class="field-group three-col">
+                <div><label data-i18n="sync.smb_ip">Indirizzo server</label><input type="text" id="tw-sb-ip" autocomplete="off" /></div>
+                <div><label data-i18n="sync.smb_share_name">Nome share</label><input type="text" id="tw-sb-share" /></div>
+                <div><label data-i18n="sync.remote_folder">Cartella remota</label><input type="text" id="tw-sb-path" placeholder="amelie/sync" /></div>
+              </div>
+              <div class="field-group two-col" style="margin-top:10px">
+                <div><label data-i18n="sync.username">Username</label><input type="text" id="tw-sb-user" autocomplete="off" /></div>
+                <div><label data-i18n="sync.password">Password</label><div style="position:relative"><input type="text" id="tw-sb-pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;padding-right:32px;-webkit-text-security:disc" /><button type="button" id="tw-sb-pass-eye" class="pass-eye" tabindex="-1" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;display:flex;align-items:center;line-height:0"></button></div></div>
+              </div>
+              <div class="test-checklist" id="tw-sb-checklist" style="margin-top:12px">
+                <div class="tc-row" id="tw-sb-tc-reach"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_reach">Samba share raggiungibile</span><span class="tc-result"></span></div>
+                <div class="tc-row" id="tw-sb-tc-write"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_write_folder">Scrittura nella cartella</span><span class="tc-result"></span></div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px">
+                <button type="button" class="wiz-btn secondary" id="tw-sb-remove" data-i18n="sync.wg_remove">Rimuovi</button>
+                <button class="btn-test-run" id="tw-sb-test"><span data-i18n="sync.test_connection_btn">Testa connessione</span></button>
+              </div>
+              <div id="tw-sb-result" class="test-summary" style="display:none;margin-top:8px"></div>
+            </div>
+
+              </div>
+            </div><!-- sync-section samba -->
+
+            <div class="sync-section" id="twsec-vpn">
+              <div class="sync-section-header" id="twsh-vpn">
+                <div class="sync-section-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                  <span data-i18n="sync.transport_vpn">VPN</span>
+                </div>
+                <div class="sync-section-right">
+                  <label class="toggle"><input type="checkbox" id="cfg-tw-samba-enabled" /><span class="slider"></span></label>
+                  <span class="sync-section-chevron" id="twchevron-vpn">›</span>
+                </div>
+              </div>
+              <div class="sync-section-body" id="twsb-vpn" style="display:none">
+                <!-- "Use the VPN only for sync": ONE setting (sync.vpn.syncOnly) for WireGuard
+                     and OpenVPN, shown in Backup and in Sync — the two boxes mirror each other. -->
+                <div class="field-group toggle-row" style="display:none">
+                  <label for="cfg-tw-vpn-synconly" data-i18n="sync.vpn_sync_only">Usa la VPN solo per il sync (priorità più bassa)</label>
+                  <label class="toggle"><input type="checkbox" id="cfg-tw-vpn-synconly" class="vpn-sync-only" checked /><span class="slider"></span></label>
+                </div>
+            <!-- IDENTICAL view to Backup: configured summary + wizard. -->
+            <!-- Configured/active summary — shown once setup is complete -->
+            <div id="twoway-conn-ok" style="display:none;flex-direction:column;gap:10px">
+              <!-- Status header hidden in Sync: the VPN is shared with Backup, so
+                   "WireGuard configured" here is redundant (managed from Backup). -->
+              <div style="display:none">
+                <span id="tw-wg-badge" style="width:9px;height:9px;border-radius:50%;background:var(--accent-dim);flex-shrink:0"></span>
+                <span id="tw-wg-state" data-i18n="sync.wg_inactive">Configurato (tunnel non attivo)</span>
+              </div>
+              <div id="tw-cfg-parsed" class="wg-parsed" style="display:none;flex-direction:column;gap:5px">
+                <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_endpoint">Peer endpoint</span><span id="tw-cfg-endpoint" class="wg-val">—</span></div>
+                <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.samba_share">Samba share</span><span id="twoway-conn-share" class="wg-val">—</span></div>
+              </div>
+              <div id="tw-conn-test-result" class="test-result" style="display:none"></div>
+              <!-- Connection actions on one row, sized to their text, right-aligned -->
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px">
+                <button class="wiz-btn secondary" id="tw-reconfigure" data-i18n="sync.modify_config">Modifica</button>
+                <button class="wiz-btn secondary" id="tw-test-conn" data-i18n="sync.test_connection_btn">Testa connessione</button>
+                <button class="wiz-btn secondary" id="twoway-remove" data-i18n="sync.wg_remove">Rimuovi</button>
+              </div>
+            </div>
+
+            <!-- Full setup wizard (hidden once configured) — same as Backup -->
+            <div id="twoway-conn-missing" style="display:none">
+
+              <!-- VPN type selector: WireGuard or OpenVPN (shared with Backup). -->
+              <div class="field-group" style="margin-bottom:4px">
+                <label data-i18n="sync.vpn_type">Tipo VPN</label>
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">
+                  <div class="vpn-type-seg">
+                    <button type="button" class="vpn-type-btn active" data-vpn="wireguard">WireGuard</button>
+                    <button type="button" class="vpn-type-btn" data-vpn="openvpn">OpenVPN</button>
+                  </div>
+                  <span id="tw-vpn-configured-badge" style="display:none;align-items:center;gap:5px;color:var(--green);font-size:12px;white-space:nowrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:12px;height:12px;flex-shrink:0"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span></span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- ── Import OpenVPN .ovpn (shown only when OpenVPN selected) ── -->
+              <div class="wizard-panel ovpn-first-panel" id="tw-ovpn-step" style="display:none">
+                <div class="wstep-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span data-i18n="sync.ovpn_import_title">Importa configurazione OpenVPN</span>
+                </div>
+                <div class="smb-preview" id="tw-ovpn-already" style="display:none;color:var(--green);align-items:center;gap:8px">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:12px;height:12px;flex-shrink:0"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span data-i18n="sync.ovpn_already" style="flex:1">Configurazione OpenVPN già caricata — verrà riusata.</span>
+                  <button type="button" class="wiz-btn secondary vpn-show-config" data-target="tw-ovpn-parsed" data-i18n="sync.show_config" style="white-space:nowrap">Mostra configurazione</button>
+                  <button type="button" class="wiz-btn secondary vpn-edit-config" data-target="tw-ovpn-parsed" data-kind="ovpn" data-i18n="sync.modify_config" style="white-space:nowrap">Modifica configurazione</button>
+                  <button type="button" class="wiz-btn secondary vpn-remove-btn" data-i18n="sync.wg_remove" style="white-space:nowrap">Rimuovi</button>
+                  <button type="button" class="wiz-btn secondary" id="tw-ovpn-reconfigure" data-i18n="sync.wg_reconfigure" style="white-space:nowrap">Riconfigura</button>
+                </div>
+                <div class="wg-drop-zone" id="tw-ovpn-drop-zone">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span id="tw-ovpn-drop-label" data-i18n-html="sync.ovpn_drop_label">Trascina il file <strong>.ovpn</strong><br/><small>oppure clicca per sfogliare</small></span>
+                  <input type="file" id="tw-ovpn-file-input" accept=".ovpn" style="display:none" />
+                </div>
+                <div class="field-group two-col" id="tw-ovpn-creds" style="margin-top:10px">
+                  <div><label data-i18n="sync.username">Username</label><input type="text" id="tw-ovpn-user" autocomplete="off" placeholder="(se richiesto)" data-i18n-placeholder="sync.if_required" /></div>
+                  <div><label data-i18n="sync.password">Password</label><input type="text" id="tw-ovpn-pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="(se richiesto)" data-i18n-placeholder="sync.if_required" style="-webkit-text-security:disc" /></div>
+                </div>
+                <p class="wstep-desc" style="margin-top:6px" data-i18n="sync.ovpn_note">Se il tuo sistema non autorizza la gestione VPN per l'utente, NetworkManager potrebbe chiedere la password una volta.</p>
+                <div id="tw-ovpn-parsed" class="wg-parsed" style="display:none;margin-top:8px">
+                  <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_endpoint">Peer endpoint</span><span id="tw-ovpn-endpoint" class="wg-val">—</span></div>
+                  <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_protocol">Protocollo</span><span id="tw-ovpn-proto" class="wg-val">—</span></div>
+                </div>
+              </div>
+
+              <!-- ── Import WireGuard .conf ── -->
+              <div class="wizard-panel" id="tw-wstep-1">
+                <div class="wstep-title wg-import-btn" id="tw-wg-import-title" role="button" tabindex="0" data-i18n-title="sync.wg_import_hint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span data-i18n="sync.wg_import_title">Importa configurazione WireGuard</span>
+                </div>
+                <div class="smb-preview" id="tw-wg-already" style="display:none;color:var(--green);align-items:center;gap:8px">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:12px;height:12px;flex-shrink:0"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span data-i18n="sync.tw_wg_already" style="flex:1">Configurazione WireGuard già caricata — verrà riusata.</span>
+                  <button type="button" class="wiz-btn secondary vpn-show-config" data-target="tw-wg-parsed" data-i18n="sync.show_config" style="white-space:nowrap">Mostra configurazione</button>
+                  <button type="button" class="wiz-btn secondary vpn-edit-config" data-target="tw-wg-parsed" data-kind="wg" data-i18n="sync.modify_config" style="white-space:nowrap">Modifica configurazione</button>
+                  <button type="button" class="wiz-btn secondary vpn-remove-btn" data-i18n="sync.wg_remove" style="white-space:nowrap">Rimuovi</button>
+                </div>
+                <div class="wg-drop-zone" id="tw-wg-drop-zone">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  <span id="tw-wg-drop-label" data-i18n-html="sync.wg_drop_label">Trascina il file <strong>.conf</strong><br/><small>oppure clicca per sfogliare</small></span>
+                  <input type="file" id="tw-wg-file-input" accept=".conf" style="display:none" />
+                </div>
+                <div id="tw-wg-parsed" class="wg-parsed" style="display:none">
+                  <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_iface">Interfaccia</span><span id="tw-iface" class="wg-val">—</span></div>
+                  <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_local_ip">IP locale</span><span id="tw-local-ip" class="wg-val">—</span></div>
+                  <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_endpoint">Peer endpoint</span><span id="tw-endpoint" class="wg-val">—</span></div>
+                  <div class="wg-parsed-row"><span class="wg-key">Allowed IPs</span><span id="tw-allowed" class="wg-val">—</span></div>
+                  <div class="wg-parsed-row"><span class="wg-key" data-i18n="sync.wg_protocol">Protocollo</span><span class="wg-val" style="color:var(--accent-dim)" data-i18n="sync.wg_udp_fixed">UDP (fisso)</span></div>
+                </div>
+              </div>
+
+              <!-- ── Samba share ── -->
+              <div class="wizard-panel" id="tw-smb-panel">
+                <div class="wstep-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                  <span data-i18n="sync.samba_share">Samba share</span>
+                </div>
+                <p class="wstep-desc" data-i18n="sync.samba_desc">Configura la share Samba sull'IP del peer WireGuard.</p>
+                <!-- Collapsed summary once configured — fields appear only via the buttons. -->
+                <div class="smb-preview" id="smb-preview-sync" style="display:none;color:var(--green);align-items:center;gap:8px;flex-wrap:wrap">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                  <span id="smb-summary-sync" style="color:var(--text-1)"></span>
+                  <span style="flex:1"></span>
+                  <button type="button" class="wiz-btn secondary smb-reconfigure" data-target="sync" data-i18n="sync.smb_modify" style="white-space:nowrap">Modifica</button>
+                </div>
+                <div id="smb-form-sync">
+                <div class="field-group three-col">
+                  <div><label data-i18n="sync.smb_ip">Indirizzo server</label><input type="text" id="tw-smb-ip" autocomplete="off" /></div>
+                  <div><label data-i18n="sync.smb_share_name">Nome share</label><input type="text" id="tw-smb-share" /></div>
+                  <div><label data-i18n="sync.remote_folder">Cartella remota</label><input type="text" id="tw-smb-path" placeholder="amelie/sync" /></div>
+                </div>
+                <div class="field-group two-col" style="margin-top:10px">
+                  <div><label data-i18n="sync.username">Username</label><input type="text" id="tw-smb-user" autocomplete="off" /></div>
+                  <div><label data-i18n="sync.password">Password</label><div style="position:relative"><input type="text" id="tw-smb-pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;padding-right:32px;-webkit-text-security:disc" /><button type="button" id="tw-smb-pass-eye" class="pass-eye" tabindex="-1" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;display:flex;align-items:center;line-height:0"></button></div></div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-top:8px">
+                  <button type="button" class="wiz-btn secondary samba-remove-btn" data-scope="sync" data-i18n="sync.wg_remove">Rimuovi</button>
+                </div>
+                </div>
+              </div>
+
+              <!-- ── Connection test ── -->
+              <div class="wizard-panel">
+                <div class="wstep-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span data-i18n="sync.smbtest_title">Stato connessione</span>
+                </div>
+                <p class="wstep-desc" data-i18n="sync.smbtest_desc">Verifica la connessione WireGuard e la scrittura sulla share Samba.</p>
+                <div class="test-checklist">
+                  <div class="tc-row" id="tw-tc-wg"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_wg_conn">Connesso via WireGuard</span><span class="tc-result" id="tw-tc-wg-res"></span></div>
+                  <div class="tc-row" id="tw-tc-reach"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_reach">Samba share raggiungibile</span><span class="tc-result" id="tw-tc-reach-res"></span></div>
+                  <div class="tc-row" id="tw-tc-write"><span class="tc-dot idle"></span><span class="tc-label" data-i18n="sync.tc_write_folder">Scrittura nella cartella</span><span class="tc-result" id="tw-tc-write-res"></span></div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end">
+                  <button class="btn-test-run tc-disabled" id="tw-setup-test">
+                    <span data-i18n="sync.test_connection_btn">Testa connessione</span>
+                  </button>
+                </div>
+                <div id="tw-setup-result" class="test-summary" style="display:none"></div>
+              </div>
+              </div>
+            </div><!-- sync-section vpn -->
+
+            </div>
+            </div><!-- /sync-section-list -->
+
+          </div><!-- tab-twoway -->
+
+          <!-- ── Tema ───────────────────────────────────────────── -->
+          <div class="tab-panel" id="tab-theme">
+
+            <div class="theme-grid">
+
+              <!-- Colours here are only the pre-JS fallback: paintAllThemePreviews()
+                   repaints every card from the real palette in style.css. -->
+              <div class="theme-card active" data-theme="serekkr" title="Cyan Dark (default)">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#0e171c"></div>
+                  <div class="tp-editor" style="background:#0a1014">
+                    <div class="tp-line accent" style="background:#57d68a"></div>
+                    <div class="tp-line dim" style="background:#a3b6b4"></div>
+                    <div class="tp-line short" style="background:#3ec9a0"></div>
+                    <div class="tp-line dim" style="background:#a3b6b4"></div>
+                    <div class="tp-line short" style="background:#5fa8e0"></div>
+                  </div>
+                </div>
+                <div class="theme-name">Cyan Dark</div>
+              </div>
+
+              <div class="theme-card" data-theme="graphite" title="Graphite">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#2c2c2c"></div>
+                  <div class="tp-editor" style="background:#212121">
+                    <div class="tp-line accent" style="background:#3fb950"></div>
+                    <div class="tp-line dim" style="background:#d8d8d8"></div>
+                    <div class="tp-line short" style="background:#d8d8d8"></div>
+                    <div class="tp-line dim" style="background:#d8d8d8"></div>
+                    <div class="tp-line short" style="background:#7ec0f5"></div>
+                  </div>
+                </div>
+                <div class="theme-name">Graphite</div>
+              </div>
+
+              <div class="theme-card" data-theme="github-dark" title="Green Dark">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#161616"></div>
+                  <div class="tp-editor" style="background:#111111">
+                    <div class="tp-line accent" style="background:#3fb950"></div>
+                    <div class="tp-line dim" style="background:#8b949e"></div>
+                    <div class="tp-line short" style="background:#8b949e"></div>
+                    <div class="tp-line dim" style="background:#8b949e"></div>
+                    <div class="tp-line short" style="background:#3fb950"></div>
+                  </div>
+                </div>
+                <div class="theme-name">Green Dark</div>
+              </div>
+
+              <div class="theme-card" data-theme="navy" title="Navy">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#0e1520"></div>
+                  <div class="tp-editor" style="background:#0a0e17">
+                    <div class="tp-line accent" style="background:#3d9970"></div>
+                    <div class="tp-line dim" style="background:#9aacbe"></div>
+                    <div class="tp-line short" style="background:#9aacbe"></div>
+                    <div class="tp-line dim" style="background:#9aacbe"></div>
+                    <div class="tp-line short" style="background:#3d9970"></div>
+                  </div>
+                </div>
+                <div class="theme-name">Navy</div>
+              </div>
+
+              <div class="theme-card" data-theme="amber" title="Amber Dark">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#111114"></div>
+                  <div class="tp-editor" style="background:#0b0b0d">
+                    <div class="tp-line accent" style="background:#c9a96e"></div>
+                    <div class="tp-line dim" style="background:#b8b5ad"></div>
+                    <div class="tp-line short" style="background:#b8b5ad"></div>
+                    <div class="tp-line dim" style="background:#b8b5ad"></div>
+                    <div class="tp-line short" style="background:#c9a96e"></div>
+                  </div>
+                </div>
+                <div class="theme-name">Amber Dark</div>
+              </div>
+
+              <div class="theme-card" data-theme="solarized" title="Solarized Dark">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#073642"></div>
+                  <div class="tp-editor" style="background:#002b36">
+                    <div class="tp-line accent" style="background:#2aa198"></div>
+                    <div class="tp-line dim" style="background:#eee8d5"></div>
+                    <div class="tp-line short" style="background:#eee8d5"></div>
+                    <div class="tp-line dim" style="background:#eee8d5"></div>
+                    <div class="tp-line short" style="background:#2aa198"></div>
+                  </div>
+                </div>
+                <div class="theme-name">Solarized</div>
+              </div>
+
+              <div class="theme-card" data-theme="light" title="Light Paper">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#ede8df"></div>
+                  <div class="tp-editor" style="background:#f5f0e8">
+                    <div class="tp-line accent" style="background:#2e6e45"></div>
+                    <div class="tp-line dim" style="background:#4a4540"></div>
+                    <div class="tp-line short" style="background:#4a4540"></div>
+                    <div class="tp-line dim" style="background:#4a4540"></div>
+                    <div class="tp-line short" style="background:#2e6e45"></div>
+                  </div>
+                </div>
+                <div class="theme-name">Light Paper</div>
+              </div>
+
+              <div class="theme-card" data-theme="rose" title="Rosé Pine">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#1f1d2e"></div>
+                  <div class="tp-editor" style="background:#191724">
+                    <div class="tp-line accent" style="background:#c4a7e7"></div>
+                    <div class="tp-line dim" style="background:#e0def4"></div>
+                    <div class="tp-line short" style="background:#e0def4"></div>
+                    <div class="tp-line dim" style="background:#e0def4"></div>
+                    <div class="tp-line short" style="background:#c4a7e7"></div>
+                  </div>
+                </div>
+                <div class="theme-name">Rosé Pine</div>
+              </div>
+
+
+              <div class="theme-card" data-theme="onedark" title="One Dark">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#21252b"></div>
+                  <div class="tp-editor" style="background:#282c34">
+                    <div class="tp-line accent" style="background:#61afef"></div>
+                    <div class="tp-line dim" style="background:#abb2bf"></div>
+                    <div class="tp-line short" style="background:#abb2bf"></div>
+                    <div class="tp-line dim" style="background:#abb2bf"></div>
+                    <div class="tp-line short" style="background:#98c379"></div>
+                  </div>
+                </div>
+                <div class="theme-name">One Dark</div>
+              </div>
+
+              <div class="theme-card" data-theme="dracula" title="Dracula">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#21222c"></div>
+                  <div class="tp-editor" style="background:#282a36">
+                    <div class="tp-line accent" style="background:#50fa7b"></div>
+                    <div class="tp-line dim" style="background:#f8f8f2"></div>
+                    <div class="tp-line short" style="background:#f8f8f2"></div>
+                    <div class="tp-line dim" style="background:#f8f8f2"></div>
+                    <div class="tp-line short" style="background:#ff79c6"></div>
+                  </div>
+                </div>
+                <div class="theme-name">Dracula</div>
+              </div>
+
+              <div class="theme-card" data-theme="darkgit" title="Dark Git">
+                <div class="theme-preview">
+                  <div class="tp-sidebar" style="background:#1c2127"></div>
+                  <div class="tp-editor" style="background:#15181d">
+                    <div class="tp-line accent" style="background:#7de686"></div>
+                    <div class="tp-line dim" style="background:#ccd3da"></div>
+                    <div class="tp-line short" style="background:#ccd3da"></div>
+                    <div class="tp-line dim" style="background:#5786cc"></div>
+                    <div class="tp-line short" style="background:#7de686"></div>
+                  </div>
+                </div>
+                <div class="theme-name">Dark Git</div>
+              </div>
+
+            </div>
+
+            <!-- Custom themes: created in ~/.amelie/themes by the Add-theme button -->
+            <div class="field-group" style="margin-top:14px">
+              <button class="btn-test btn-svg" id="btn-add-theme" style="align-self:flex-start">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span data-i18n="theme.add_theme">Nuovo tema</span>
+              </button>
+            </div>
+
+          </div>
+          <div class="tab-panel active" id="tab-security">
+
+            <!-- Change the vault path (browse with the file manager) -->
+            <div class="field-group">
+              <label data-i18n="vault_settings.change_path">Percorso vault <small data-i18n="vault_settings.change_path_desc">(cartella delle note)</small></label>
+              <div class="path-input-row">
+                <input type="text" id="cfg-vault-path" placeholder="/home/…/Vault" />
+                <button type="button" class="path-browse-btn" id="btn-browse-vault" title="Sfoglia…" data-i18n-title="sync.browse" aria-label="Sfoglia cartella vault">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                </button>
+              </div>
+              <div id="vault-path-result" class="test-result"></div>
+            </div>
+
+            <!-- Vault status card. The active vault path is already shown/edited
+                 in the "Percorso vault" field above, so the redundant "Vault attivo"
+                 card was removed — the Content card now spans the full width
+                 (.sec-cards uses auto-fit grid). -->
+            <div class="sec-cards" id="vault-info-box">
+              <div class="sec-card">
+                <div class="sec-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                  <span data-i18n="vault_settings.card_content">Contenuto</span>
+                </div>
+                <div class="sec-card-value" id="sec-content-stats" style="font-size:var(--settings-fs);line-height:1.8">—</div>
+              </div>
+            </div>
+
+            <!-- Encryption: status + passphrase controls grouped in ONE box -->
+            <div class="enc-box" style="margin-top:14px">
+              <div class="enc-box-head">
+                <span class="sec-card-ico" id="sec-enc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.83-1.2"/></svg></span>
+                <span class="enc-box-title" data-i18n="vault_settings.card_encryption">Crittografia</span>
+                <span class="enc-box-status" id="sec-enc-status" data-i18n="vault_settings.enc_off">Disabilitata</span>
+              </div>
+
+              <!-- Master toggle (like the other settings toggles): ON reveals the
+                   algorithm + passphrase to enable; OFF (when active) reveals the
+                   passphrase to decrypt/disable. -->
+              <div class="field-group toggle-row" style="margin-top:6px">
+                <label data-i18n="vault_settings.enable_enc">Abilita crittografia</label>
+                <label class="toggle"><input type="checkbox" id="cfg-encryption-toggle" /><span class="slider"></span></label>
+              </div>
+
+            <!-- Enable encryption (revealed by the toggle when OFF→ON) -->
+            <div id="sec-enable-enc" style="display:none">
+              <div class="field-group two-col">
+                <div>
+                  <label data-i18n-html="vault_settings.enable_pass_label">Passphrase <small>(non recuperabile)</small></label>
+                  <div style="position:relative">
+                    <input type="text" id="sec-new-pass" placeholder="*****" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;font-family:'AmelieMask',monospace;letter-spacing:3px;padding-right:32px"/>
+                    <button type="button" id="sec-new-pass-eye" class="pass-eye" tabindex="-1" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;display:flex;align-items:center;line-height:0"></button>
+                  </div>
+                </div>
+                <div>
+                  <label data-i18n="vault_settings.confirm_pass">Conferma</label>
+                  <div style="position:relative">
+                    <input type="text" id="sec-new-pass2" placeholder="*****" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;font-family:'AmelieMask',monospace;letter-spacing:3px;padding-right:32px"/>
+                    <button type="button" id="sec-new-pass2-eye" class="pass-eye" tabindex="-1" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;display:flex;align-items:center;line-height:0"></button>
+                  </div>
+                </div>
+              </div>
+              <button class="btn-test btn-svg" id="sec-btn-enable-enc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="vault_settings.btn_enable">Abilita crittografia</span></button>
+              <div id="sec-enc-result" class="test-result"></div>
+            </div>
+
+            <!-- Disable encryption (revealed by the toggle when ON→OFF) -->
+            <div id="sec-disable-enc" style="display:none">
+              <div class="field-group">
+                <label data-i18n-html="vault_settings.disable_pass_label">Passphrase corrente <small>(per decifrare i file)</small></label>
+                <div style="position:relative">
+                  <input type="text" id="sec-disable-pass" placeholder="*****" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;font-family:'AmelieMask',monospace;letter-spacing:3px;padding-right:32px"/>
+                  <button type="button" id="sec-disable-pass-eye" class="pass-eye" tabindex="-1" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;display:flex;align-items:center;line-height:0"></button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:stretch;max-width:420px">
+                <button class="btn-test btn-svg" id="sec-btn-disable-enc" style="flex:1;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.83-1.2"/></svg><span data-i18n="vault_settings.btn_disable">Disabilita crittografia</span></button>
+                <button class="btn-test" id="sec-btn-cancel-disable" data-i18n="common.cancel" style="flex:1;text-align:center">Annulla</button>
+              </div>
+              <div id="sec-disable-result" class="test-result"></div>
+            </div>
+
+            </div><!-- /.enc-box -->
+
+            <!-- Clear data: maintenance actions, boxed like the Content/Encryption cards -->
+            <div class="enc-box" style="margin-top:14px">
+              <div class="enc-box-head">
+                <span class="sec-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></span>
+                <span class="enc-box-title" data-i18n="vault_settings.clear_data">Cleanup</span>
+              </div>
+              <!-- toggle-row = label (grey) on the left, button on the right, one line.
+                   ONE sweep for media AND PDFs: keep if a note references it or it sits in
+                   the sidebar root; a folder does not protect (serekkr 06/12/2026). -->
+              <div class="field-group toggle-row" style="margin-top:6px">
+                <label data-i18n="vault_settings.unused_desc">Remove photos, videos, audio or PDFs not referenced in any note</label>
+                <button class="btn-test" id="btn-remove-unused" data-i18n="vault_settings.remove_unused">Remove</button>
+              </div>
+            </div>
+
+            <!-- Only the logo at the bottom of the Vault tab: the version lives in About, next to
+                 "Check for updates". Same spot as the About logo (serekkr 08/12/2026). -->
+            <img src="../../assets/icon.png" alt="Amelie" class="tab-bottom-logo vault-logo" />
+
+          </div>
+
+          <!-- ── General ──────────────────────────────────────── -->
+          <div class="tab-panel" id="tab-general">
+
+            <!-- Readable line length (first option): ON = centered column, OFF = full width -->
+            <div class="field-group toggle-row">
+              <label data-i18n-html="settings.view_width">Lunghezza riga leggibile <small>(On = colonna centrata · Off = larghezza piena)</small></label>
+              <label class="toggle"><input type="checkbox" id="cfg-readable-width" /><span class="slider"></span></label>
+            </div>
+
+            <!-- Line numbers: shown in the editor (edit view only) -->
+            <div class="field-group toggle-row">
+              <label data-i18n-html="settings.line_numbers">Numeri di riga <small>(On = numeri di riga nel pannello di modifica · solo in edit)</small></label>
+              <label class="toggle"><input type="checkbox" id="cfg-line-numbers" /><span class="slider"></span></label>
+            </div>
+
+            <!-- Editor toolbar row (formatting buttons + search/undo) -->
+            <div class="field-group toggle-row">
+              <label>Barra strumenti <small>(On = mostra la barra degli strumenti dell'editor · Off = nascosta)</small></label>
+              <label class="toggle"><input type="checkbox" id="cfg-editor-toolbar" /><span class="slider"></span></label>
+            </div>
+
+            <!-- Hide the toolbar manual Backup / Sync icons (local UI preference) -->
+            <div class="field-group toggle-row">
+              <label data-i18n-html="settings.hide_syncbackup">Nascondi icone Backup/Sync <small>(On = nascondi le icone di backup e sync manuale nella barra)</small></label>
+              <label class="toggle"><input type="checkbox" id="cfg-hide-syncbackup" /><span class="slider"></span></label>
+            </div>
+
+            <!-- Notifications: hides the bell in the sidebar strip AND stops
+                 recording notifications behind it. Off means off — a hidden bell
+                 that kept a backlog would hand it all over the moment it came
+                 back. Stored with the appearance prefs, like the rows below. -->
+            <div class="field-group toggle-row">
+              <label><span data-i18n="theme.hide_notif_name">Nascondi notifiche</span> <small data-i18n="theme.hide_notif_desc">(On = nasconde l'icona nella barra e non mostra nessuna notifica)</small></label>
+              <label class="toggle"><input type="checkbox" id="cfg-hide-notif" /><span class="slider"></span></label>
+            </div>
+
+            <!-- Where new items are created — same toggle-row layout as below -->
+            <div class="field-group toggle-row">
+              <label><span data-i18n="theme.note_loc_name">Nuove note</span> <small>(On = cartella corrente · Off = radice del vault)</small></label>
+              <label class="toggle"><input type="checkbox" id="cfg-note-loc" /><span class="slider"></span></label>
+            </div>
+
+            <!-- Indent guide lines for nested folders in the sidebar (3rd item, after "Nuove note") -->
+            <div class="field-group toggle-row">
+              <label data-i18n-html="settings.folder_guides">Linee guida cartelle <small>(On = linee verticali di rientro nelle cartelle annidate · Off = vista pulita)</small></label>
+              <label class="toggle"><input type="checkbox" id="cfg-folder-guides" /><span class="slider"></span></label>
+            </div>
+
+            <div class="field-group toggle-row">
+              <label><span data-i18n="theme.draw_loc_name">Nuovi disegni</span> <small>(On = cartella corrente · Off = radice del vault)</small></label>
+              <label class="toggle"><input type="checkbox" id="cfg-draw-loc" /><span class="slider"></span></label>
+            </div>
+
+            <!-- GPU rendering: ON = hardware GPU (default), OFF = software rendering (less GPU memory, may be slower). Applies on restart. -->
+            <div class="field-group toggle-row">
+              <label data-i18n-html="settings.disable_gpu">GPU rendering <small>(On = GPU attiva · Off = rendering software · richiede riavvio)</small></label>
+              <label class="toggle"><input type="checkbox" id="cfg-disable-gpu" /><span class="slider"></span></label>
+            </div>
+
+            <!-- GPU compositing had a toggle here and no longer does (2026-09-20): beside
+                 "GPU rendering" the two read as the same switch twice, which is how it was
+                 reported. They were never the same — GPU rendering drops ALL of it into
+                 software, this one moved only the compositing — but the narrower one is the
+                 harder to explain, and the broader one already covers the case where the
+                 GPU is the problem. `softwareCompositing` is still honoured by
+                 startupFlags.js for anyone who sets it in settings.json by hand; only the
+                 control is gone. Its translations are kept in i18n.js, as the low-memory
+                 ones were through their own removal, so bringing it back needs no
+                 re-translation into seven languages. -->
+
+
+            <!-- Low-memory mode had a toggle here and no longer does (2026-09-20), the
+                 second of the two to go after GPU compositing. Measured on the machine
+                 this was decided on: Amelie was using 302 MB PSS of 31.6 GB, and the
+                 `--max-old-space-size=512` half of the mode could not even bind — the
+                 renderer's whole RSS was 152 MB, well under the cap. What was left to
+                 gain was tens of MB of Chromium cache against ~46 points of CPU while
+                 drawing. `lowMemory` is still honoured by startupFlags.js from
+                 settings.json, and the translations stay in i18n.js, exactly as they
+                 survived the v1.0.643 removal and were reused when it came back. -->
+
+          </div>
+
+          <!-- ── User Interface ───────────────────────────────── -->
+          <div class="tab-panel" id="tab-ui">
+
+            <!-- Language + Default font on ONE row, as two boxes like Icon size / Sidebar
+                 spacing below (serekkr 08/12/2026: two full-width rows wasted space).
+                 Default font = the app font: applyAppearance points --ui-font at it too, so
+                 it sets sidebar, tabs, menus and settings as well; only code/paths keep
+                 the monospaced --code-font. -->
+            <div class="appearance-sliders cols-4 ui-lang-font">
+              <div class="field-group">
+                <label data-i18n="settings.language">Lingua</label>
+                <div id="lang-dd" class="font-dd" style="max-width:none">
+                      <button type="button" id="lang-dd-btn" class="font-dd-btn">
+                        <span id="lang-dd-current" class="font-dd-current">🇮🇹 Italiano</span>
+                        <svg class="font-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                      </button>
+                      <div id="lang-dd-menu" class="font-dd-menu" style="display:none">
+                        <button type="button" class="font-dd-item lang-pill" data-lang="de">🇩🇪 Deutsch</button>
+                        <button type="button" class="font-dd-item lang-pill" data-lang="en">🇬🇧 English</button>
+                        <button type="button" class="font-dd-item lang-pill" data-lang="es">🇪🇸 Español</button>
+                        <button type="button" class="font-dd-item lang-pill" data-lang="fr">🇫🇷 Français</button>
+                        <button type="button" class="font-dd-item lang-pill" data-lang="it">🇮🇹 Italiano</button>
+                        <button type="button" class="font-dd-item lang-pill" data-lang="pl">🇵🇱 Polski</button>
+                        <button type="button" class="font-dd-item lang-pill" data-lang="ro">🇷🇴 Română</button>
+                      </div>
+                    </div>
+              </div>
+              <div class="field-group">
+                <label data-i18n="theme.font_default">Default font</label>
+                <div id="font-dd" class="font-dd" style="max-width:none">
+                      <button type="button" id="font-dd-btn" class="font-dd-btn">
+                        <span id="font-dd-current" class="font-dd-current">JetBrains Mono</span>
+                        <svg class="font-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                      </button>
+                      <div id="font-dd-menu" class="font-dd-menu" style="display:none"></div>
+                    </div>
+              </div>
+            </div>
+
+            <!-- Numeric appearance settings as dropdowns (same look as Language/Font),
+                 built + wired by setupNumberDropdowns() — menus filled in JS. -->
+            <div class="appearance-sliders cols-4" style="margin-top:10px">
+              <div class="field-group">
+                <label data-i18n="theme.toolbar_size">Dimensione icone</label>
+                <div id="tbsize-dd" class="font-dd" style="max-width:none">
+                  <button type="button" id="tbsize-dd-btn" class="font-dd-btn">
+                    <span id="tbsize-dd-current" class="font-dd-current">100%</span>
+                    <svg class="font-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div id="tbsize-dd-menu" class="font-dd-menu" style="display:none"></div>
+                </div>
+              </div>
+              <div class="field-group">
+                <label data-i18n="theme.tree_spacing">Spaziatura sidebar</label>
+                <div id="treesp-dd" class="font-dd" style="max-width:none">
+                  <button type="button" id="treesp-dd-btn" class="font-dd-btn">
+                    <span id="treesp-dd-current" class="font-dd-current">3px</span>
+                    <svg class="font-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div id="treesp-dd-menu" class="font-dd-menu" style="display:none"></div>
+                </div>
+              </div>
+              <div class="field-group">
+                <label data-i18n="theme.tree_size">Dimensione font sidebar</label>
+                <div id="treesz-dd" class="font-dd" style="max-width:none">
+                  <button type="button" id="treesz-dd-btn" class="font-dd-btn">
+                    <span id="treesz-dd-current" class="font-dd-current">14px</span>
+                    <svg class="font-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div id="treesz-dd-menu" class="font-dd-menu" style="display:none"></div>
+                </div>
+              </div>
+              <div class="field-group">
+                <label data-i18n="theme.editor_size">Dimensione font editor</label>
+                <div id="edsize-dd" class="font-dd" style="max-width:none">
+                  <button type="button" id="edsize-dd-btn" class="font-dd-btn">
+                    <span id="edsize-dd-current" class="font-dd-current">15px</span>
+                    <svg class="font-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div id="edsize-dd-menu" class="font-dd-menu" style="display:none"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Text color customization -->
+            <div class="field-group" style="margin-top:2px">
+              <label data-i18n="theme.customize_colors">Personalizza colori</label>
+              <div class="color-rows">
+
+              <!-- Accent color (folders, links, selected items): presets + custom picker -->
+              <div class="color-row">
+                  <div class="color-row-info">
+                    <span class="color-row-name" data-i18n="theme.clr_accent_name">Accento</span>
+                    <span class="color-row-desc" data-i18n="theme.clr_accent_desc">Cartelle, link, elementi selezionati</span>
+                  </div>
+                  <div class="color-row-right">
+                    <div class="accent-swatches">
+                      <button class="accent-swatch" data-accent="#1fb6c1" style="background:#1fb6c1" title="Ciano" data-i18n-title="theme.accent_cyan"></button>
+                      <button class="accent-swatch" data-accent="#3fb950" style="background:#3fb950" title="Verde" data-i18n-title="theme.accent_green"></button>
+                      <button class="accent-swatch" data-accent="#2b5cad" style="background:#2b5cad" title="Blu navy" data-i18n-title="theme.accent_navy"></button>
+                      <button class="accent-swatch" data-accent="#125d82" style="background:#125d82" title="Blu petrolio" data-i18n-title="theme.accent_petrol"></button>
+                      <button class="accent-swatch" data-accent="#e3742f" style="background:#e3742f" title="Ambra" data-i18n-title="theme.accent_amber"></button>
+                      <button class="accent-swatch" data-accent="#a371f7" style="background:#a371f7" title="Viola" data-i18n-title="theme.accent_purple"></button>
+                    </div>
+                    <input type="color" id="clr-accent" class="color-picker" value="#3fb950" data-var="--accent" title="Custom" data-i18n-title="theme.custom"/>
+                    <button class="color-reset" data-var="--accent" data-default="#3fb950" title="Ripristina" data-i18n-title="theme.reset">↺</button>
+                  </div>
+              </div>
+
+              <!-- Folder icon style: how folders look in the tree -->
+              <div class="color-row">
+                  <div class="color-row-info">
+                    <span class="color-row-name" data-i18n="theme.folder_icon_name">Icona cartella</span>
+                    <span class="color-row-desc" data-i18n="theme.folder_icon_desc">Come appaiono le cartelle nella lista</span>
+                  </div>
+                  <div class="color-row-right">
+                    <div class="folder-icon-pills">
+                      <button class="fip" data-folder-icon="triangle" data-i18n-title="fip.triangle" title="Triangolo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 6.5 L17 12 L8 17.5 Z"/></svg></button>
+                      <button class="fip" data-folder-icon="folder" data-i18n-title="fip.folder" title="Folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg></button>
+                      <button class="fip" data-folder-icon="chevron" data-i18n-title="fip.chevron" title="Chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+                      <button class="fip" data-folder-icon="graphene" data-i18n-title="fip.graphene" title="Graphene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 4.6l6.2 3.6v7.6l-6.2 3.6-6.2-3.6V8.2z"/></svg></button>
+                      <button class="fip" data-folder-icon="dot" data-i18n-title="fip.dot" title="Pallina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/></svg></button>
+                    </div>
+                  </div>
+              </div>
+
+
+
+                <div class="color-row">
+                  <div class="color-row-info">
+                    <span class="color-row-name" data-i18n="theme.clr_text0_name">Testo principale</span>
+                    <span class="color-row-desc" data-i18n="theme.clr_text0_desc">Titoli, testo in primo piano</span>
+                  </div>
+                  <div class="color-row-right">
+                    <span class="color-row-preview" id="prev-text-0" style="color:var(--text-0)">Aa</span>
+                    <input type="color" id="clr-text-0" class="color-picker" value="#e6edf3" data-var="--text-0"/>
+                    <button class="color-reset" data-var="--text-0" data-default="#e6edf3" title="Ripristina" data-i18n-title="theme.reset">↺</button>
+                  </div>
+                </div>
+
+                <div class="color-row">
+                  <div class="color-row-info">
+                    <span class="color-row-name" data-i18n="theme.clr_text1_name">Testo secondario</span>
+                    <span class="color-row-desc" data-i18n="theme.clr_text1_desc">Corpo note, paragrafi</span>
+                  </div>
+                  <div class="color-row-right">
+                    <span class="color-row-preview" id="prev-text-1" style="color:var(--text-1)">Aa</span>
+                    <input type="color" id="clr-text-1" class="color-picker" value="#8b949e" data-var="--text-1"/>
+                    <button class="color-reset" data-var="--text-1" data-default="#8b949e" title="Ripristina" data-i18n-title="theme.reset">↺</button>
+                  </div>
+                </div>
+
+
+              </div>
+              <!-- Colors AND font back to the fresh-install look (restoreAppearanceDefaults).
+                   Set off BELOW a thin divider line and pushed down, like the sections in the
+                   Backup panel (serekkr, 04/11/2026: "mettilo più in basso e aggiungi una linea
+                   come nel backup"). -->
+              <div style="margin-top:22px;display:flex;justify-content:flex-end">
+                <button class="btn-test" id="btn-restore-defaults" data-i18n="theme.restore_defaults">↺ Restore default</button>
+              </div>
+            </div>
+
+          </div><!-- tab-ui -->
+
+          <!-- ── Shortcuts ──────────────────────────────────── -->
+          <div class="tab-panel" id="tab-shortcuts">
+            <!-- populated dynamically by renderShortcutsTab() in app.js -->
+          </div>
+
+          <!-- ── About ──────────────────────────────────────── -->
+          <div class="tab-panel" id="tab-about">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 16px 8px">
+              <!-- App name + description in one Mr Robot-style green terminal
+                   typewriter (CSS-only, runs only while the About tab is visible).
+                   Replaces both the old "Amelie" title and the "A privacy-focused
+                   note app" subtitle. -->
+              <div class="mr-robot-type" aria-label="Hello friend! Amelie · your data, private by default"><span class="mrt mrt-a">Hello friend!</span><span class="mrt mrt-b">Amelie · your data, private by default</span></div>
+              <div class="about-tagline">A private knowledge vault for notes and ideas.<br>
+                With a PDF editor, drawings, ToDos and custom themes.<br>
+                Backup and sync over Samba, WebDAV and VPN, with optional AES-256 encryption.</div>
+              <!-- Update check right under the description (serekkr 08/12/2026). -->
+              <div class="about-update">
+                <div class="about-update-btns">
+                  <button class="btn-test btn-svg" id="btn-check-updates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span data-i18n="about.check_updates">Check for updates</span></button>
+                  <!-- Only after a check that FOUND something: an update you cannot get
+                       is not worth a button, and the page was the whole problem. -->
+                  <button class="btn-test btn-svg" id="btn-get-update" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-i18n="about.open_releases">Download from GitHub</span></button>
+                </div>
+                <div id="about-update-result" class="test-result" style="min-height:17px"></div>
+                <!-- The address itself, after a check: so you know WHERE updates come
+                     from without having to press anything. Click opens it. -->
+                <div id="about-update-url" style="font-family:var(--editor-font);font-size:12px;color:var(--link);cursor:pointer;word-break:break-all;display:none" title=""></div>
+              </div>
+              <!-- Version above the logo; logo in the SAME spot as the Vault logo; "Made by" under it
+                   (serekkr 08/12/2026). -->
+              <div class="about-foot">
+                <div class="about-version-line"><span data-i18n="about.version">Versione</span> <span id="about-version">—</span></div>
+              </div>
+              <img src="../../assets/icon.png" alt="Amelie" class="tab-bottom-logo about-logo" />
+              <div class="about-madeby">Made by Sebastian "serekkr" Farcas</div>
+            </div>
+          </div>
+
+        </div><!-- modal-body -->
+        <!-- No footer/Save button: settings auto-save on change (see setupSettings). -->
+      </div>
+    </div>
+
+    <!-- Image context menu -->
+    <div id="img-ctx-menu" style="display:none">
+      <div class="img-ctx-info" id="img-ctx-name"></div>
+      <div class="img-ctx-sep"></div>
+      <button id="img-ctx-move" data-i18n="img.move">📤 Sposta in nota…</button>
+      <button id="img-ctx-copy" data-i18n="img.copy">📋 Copia in nota…</button>
+      <div class="img-ctx-sep"></div>
+      <button id="img-ctx-open" data-i18n="img.open">🔍 Apri immagine</button>
+      <button id="img-ctx-remove" data-i18n="img.remove" style="color:var(--red)">🗑 Rimuovi dalla nota</button>
+    </div>
+
+    <!-- Image move/copy note picker -->
+    <div id="img-note-picker" style="display:none">
+      <div class="cnp-header" id="img-picker-title" data-i18n="img.move_title">Sposta in nota</div>
+      <input class="cnp-search" id="img-picker-search" placeholder="Cerca nota…" data-i18n-placeholder="canvas.search" autocomplete="off"/>
+      <div class="cnp-list" id="img-picker-list"></div>
+    </div>
+
+    <!-- Note link autocomplete popup [[...]] -->
+    <div id="link-popup" style="display:none">
+      <input type="text" id="link-search" placeholder="Cerca nota da collegare…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="editor.link_search" />
+      <button id="link-search-clear" type="button" aria-label="Clear">✕</button>
+      <div id="link-list"></div>
+    </div>
+
+    <!-- Table cell context menu -->
+    <div id="table-ctx-menu" style="display:none">
+      <button id="tctx-cut" data-i18n="table.cut">Taglia</button>
+      <button id="tctx-copy" data-i18n="table.copy">Copia</button>
+      <button id="tctx-paste" data-i18n="table.paste">Incolla</button>
+      <div class="tctx-sep"></div>
+      <button id="tctx-add-row-above" data-i18n="table.add_row_above">Aggiungi riga sopra</button>
+      <button id="tctx-add-row-below" data-i18n="table.add_row_below">Aggiungi riga sotto</button>
+      <button id="tctx-add-col-left" data-i18n="table.add_col_left">Aggiungi colonna sinistra</button>
+      <button id="tctx-add-col-right" data-i18n="table.add_col_right">Aggiungi colonna destra</button>
+      <div class="tctx-sep"></div>
+      <button id="tctx-del-row" data-i18n="table.del_row" style="color:var(--red)">Elimina riga</button>
+      <button id="tctx-del-col" data-i18n="table.del_col" style="color:var(--red)">Elimina colonna</button>
+    </div>
+
+    <!-- Task edit modal -->
+    <div id="task-modal" style="display:none">
+      <div class="task-modal-backdrop" id="task-modal-backdrop"></div>
+      <div class="task-modal-panel">
+        <div class="task-modal-header">
+          <span id="task-modal-title" data-i18n="todo.new_task">Nuovo task</span>
+          <button id="task-modal-close" class="icon-btn small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+        </div>
+        <div class="task-modal-body">
+          <input id="task-name-input" type="text" placeholder="Titolo del task…" data-i18n-placeholder="todo.task_title_ph" spellcheck="false"/>
+          <textarea id="task-notes-input" placeholder="Note (opzionale)…" data-i18n-placeholder="todo.task_notes_ph" rows="3" spellcheck="false"></textarea>
+          <div class="task-field-row">
+            <label>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span data-i18n="todo.due">Scadenza</span>
+            </label>
+            <input id="task-due-input" type="datetime-local"/>
+          </div>
+          <div class="task-field-row">
+            <label>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <span data-i18n="todo.notify">Notifica</span>
+            </label>
+            <select id="task-alert-input">
+              <option value="" data-i18n="todo.alert_none">Nessuna</option>
+              <option value="0" data-i18n="todo.alert_ontime">Al momento della scadenza</option>
+              <option value="5" data-i18n="todo.alert_5">5 minuti prima</option>
+              <option value="15" data-i18n="todo.alert_15">15 minuti prima</option>
+              <option value="30" data-i18n="todo.alert_30">30 minuti prima</option>
+              <option value="60" data-i18n="todo.alert_60">1 ora prima</option>
+              <option value="1440" data-i18n="todo.alert_1440">1 giorno prima</option>
+            </select>
+          </div>
+        </div>
+        <div class="task-modal-footer">
+          <button id="task-modal-delete" class="task-btn-danger" style="display:none" data-i18n="ctx.delete">Elimina</button>
+          <div style="flex:1"></div>
+          <button id="task-modal-cancel" class="task-btn-secondary" data-i18n="common.cancel">Annulla</button>
+          <button id="task-modal-save" class="task-btn-primary" data-i18n="common.save">Salva</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Context menu -->
+    <div id="notif-popup" style="display:none">
+      <div class="notif-popup-title" data-i18n="titlebar.notifications">Notifiche</div>
+      <div id="notif-popup-list"></div>
+    </div>
+
+    <div id="context-menu" style="display:none">
+      <button id="ctx-new-note" data-i18n="ctx.new_note">Crea nota</button>
+      <button id="ctx-new-folder-here" data-i18n="ctx.new_folder">Crea cartella</button>
+      <div id="ctx-sep-undo" class="ctx-sep" style="display:none"></div>
+      <button id="ctx-undo-delete" style="display:none" data-i18n="ctx.undo_delete">Annulla eliminazione</button>
+      <div id="ctx-sep-create" class="ctx-sep"></div>
+      <button id="ctx-open-new-tab" data-i18n="ctx.open_new_tab">Apri in nuova tab</button>
+      <button id="ctx-rename" data-i18n="ctx.rename">Rinomina</button>
+      <button id="ctx-duplicate" data-i18n="ctx.duplicate">Fai una copia</button>
+      <button id="ctx-move" data-i18n="ctx.move_file">Sposta file in…</button>
+      <button id="ctx-copy-to" data-i18n="ctx.copy_file">Copia file in…</button>
+      <button id="ctx-export-with-files" data-i18n="ctx.export_with_files">Esporta con i file…</button>
+      <button id="ctx-color" data-i18n="ctx.color_set">Imposta colore ›</button>
+      <button id="ctx-emoji" data-i18n="ctx.add_emoji">Aggiungi emoji</button>
+      <button id="ctx-open-location" data-i18n="ctx.open_location">Apri posizione file</button>
+      <button id="ctx-open-external" style="display:none" data-i18n="ctx.open_external">Apri con app esterna</button>
+      <button id="ctx-used-by" style="display:none" data-i18n="ctx.used_by">Vai alla nota che lo usa</button>
+      <button id="ctx-bookmark" data-i18n="ctx.bookmark">Aggiungi ai bookmark</button>
+      <div id="ctx-sep-sort" class="ctx-sep" style="display:none"></div>
+      <button id="ctx-sort-name" style="display:none" data-i18n="ctx.sort_name">Ordina per nome</button>
+      <button id="ctx-sort-date" style="display:none" data-i18n="ctx.sort_date">Ordina per data modifica</button>
+      <button id="ctx-delete" style="display:none" data-i18n="ctx.delete">Elimina</button>
+    </div>
+
+    <!-- Sort order of the note tree (the ⇅ button in the sidebar strip). One choice at a
+         time, the one in force ticked. "Manual" is the drag order Amelie saves per folder;
+         the others are a VIEW over it and never touch what was arranged by hand. -->
+    <div id="sort-menu" style="display:none">
+      <button class="sort-item" data-sort="manual" data-i18n="sort.manual">Manuale (trascinamento)</button>
+      <div class="ctx-sep"></div>
+      <button class="sort-item" data-sort="name-asc"  data-i18n="sort.name_asc">Nome (A → Z)</button>
+      <button class="sort-item" data-sort="name-desc" data-i18n="sort.name_desc">Nome (Z → A)</button>
+      <button class="sort-item" data-sort="mod-desc"  data-i18n="sort.mod_desc">Modificato (prima i recenti)</button>
+      <button class="sort-item" data-sort="mod-asc"   data-i18n="sort.mod_asc">Modificato (prima i vecchi)</button>
+      <button class="sort-item" data-sort="cre-desc"  data-i18n="sort.cre_desc">Creato (prima i recenti)</button>
+      <button class="sort-item" data-sort="cre-asc"   data-i18n="sort.cre_asc">Creato (prima i vecchi)</button>
+    </div>
+
+    <!-- Color palette popup (set the tree label color of a note/folder) -->
+    <div id="color-palette-menu" style="display:none">
+      <div class="cp-swatches">
+        <button class="cp-swatch" data-color="rose"   style="background:#e0758a" data-i18n-title="ctx.col_pink" title="Rosa"></button>
+        <button class="cp-swatch" data-color="amber"  style="background:#c9a96e" data-i18n-title="ctx.col_amber" title="Ambra"></button>
+        <button class="cp-swatch" data-color="sky"    style="background:#6ab0d4" data-i18n-title="ctx.col_blue" title="Azzurro"></button>
+        <button class="cp-swatch" data-color="violet" style="background:#a78bda" data-i18n-title="ctx.col_purple" title="Viola"></button>
+        <button class="cp-swatch" data-color="lime"   style="background:#7ec97a" data-i18n-title="ctx.col_green" title="Verde"></button>
+        <button class="cp-swatch" data-color="peach"  style="background:#d4916a" data-i18n-title="color.peach" title="Pesca"></button>
+        <button class="cp-swatch cp-clear" data-color="" data-i18n-title="color.none" title="Nessun colore">✕</button>
+      </div>
+    </div>
+
+    <!-- Context menu for open note tabs -->
+    <div id="tab-context-menu" style="display:none">
+      <button id="tctx-rename" data-i18n="ctx.rename">Rinomina</button>
+      <button id="tctx-duplicate" data-i18n="ctx.duplicate">Duplica</button>
+      <button id="tctx-split-right" data-i18n="tab.split_right">Split a destra</button>
+      <button id="tctx-split-down" data-i18n="tab.split_down">Split in basso</button>
+      <button id="tctx-detach" data-i18n="tab.detach">Apri in nuova finestra</button>
+      <button id="tctx-bookmark" data-i18n="ctx.bookmark">Aggiungi ai bookmark</button>
+      <button id="tctx-close" data-i18n="tab.close">Chiudi</button>
+    </div>
+
+    <!-- Context menu for bookmark rows in the left sidebar -->
+    <div id="bookmark-context-menu" style="display:none">
+      <button id="bmctx-remove" data-i18n="ctx.unbookmark">Rimuovi dai bookmark</button>
+    </div>
+
+    <!-- Context menu for the note name in the breadcrumb (right panel) -->
+    <div id="crumb-context-menu" style="display:none">
+      <button id="crumbctx-rename" data-i18n="ctx.rename">Rinomina</button>
+      <button id="crumbctx-duplicate" data-i18n="ctx.duplicate">Duplica</button>
+      <button id="crumbctx-copy" data-i18n="ctx.copy">Copia</button>
+      <button id="crumbctx-paste" data-i18n="ctx.paste">Incolla</button>
+    </div>
+
+    <!-- Context menu for the draw title (canvas view) -->
+    <div id="draw-context-menu" style="display:none">
+      <button id="drawctx-rename" data-i18n="ctx.rename">Rinomina</button>
+      <button id="drawctx-copy" data-i18n="ctx.copy">Copia</button>
+      <button id="drawctx-paste" data-i18n="ctx.paste">Incolla</button>
+    </div>
+
+  </div>
+
+  <!-- highlight.js vendored locally (was a cloudflare CDN <script>): a privacy-
+       focused offline app must not phone home on every launch, and code highlighting
+       must work with no network. v11.9.0, same as before. -->
+  <script src="highlight.min.js"></script>
+  <!-- DOMPurify: sanitizes the HTML of the rendered markdown before putting it on the page,
+       so no inline script/handler in a note can run (anti-XSS). -->
+  <script src="purify.min.js"></script>
+  <script src="i18n.js"></script>
+  <!-- Input modal — replaces window.prompt() -->
+  <div id="input-modal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);align-items:center;justify-content:center">
+    <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:24px 24px 20px;width:320px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 32px rgba(0,0,0,.5)">
+      <div id="input-modal-label" style="font-family:var(--ui-font);font-size:15px;color:var(--text-0)"></div>
+      <div style="position:relative">
+        <input id="input-modal-field" type="text"
+          style="background:var(--bg-2);border:1px solid var(--border);border-radius:6px;color:var(--text-0);font-family:var(--editor-font);font-size:15px;padding:9px 12px;outline:none;width:100%;transition:border-color .2s"/>
+        <button type="button" id="input-modal-eye" tabindex="-1" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;align-items:center;line-height:0">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div id="input-modal-err" style="display:none;font-family:var(--editor-font);font-size:13px;color:var(--red);min-height:14px;margin-top:-6px"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button id="input-modal-cancel" data-i18n="common.cancel" style="background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text-2);font-family:var(--ui-font);font-size:14px;padding:7px 16px;cursor:pointer">Annulla</button>
+        <button id="input-modal-ok" style="background:var(--accent-dim);border:1px solid var(--accent);border-radius:6px;color:var(--accent);font-family:var(--ui-font);font-size:14px;padding:7px 20px;cursor:pointer">OK</button>
+      </div>
+    </div>
+  </div>
+  <!-- Folder picker — "move to…". Same stamp as #input-modal above; the list is the
+       only part that differs, and it is built by showFolderPickerModal(). -->
+  <div id="move-modal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);align-items:center;justify-content:center">
+    <!-- Resizable from the bottom-right corner (serekkr 08/12/2026); back to the default size on every open. -->
+    <div id="move-modal-panel" style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:24px 24px 20px;width:min(517px, 98vw);height:min(540px, 94vh);max-width:min(680px, 98vw);max-height:min(700px, 94vh);min-width:min(517px, 98vw);min-height:min(540px, 94vh);resize:both;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 32px rgba(0,0,0,.5)">
+      <div id="move-modal-label" style="font-family:var(--ui-font);font-size:15px;color:var(--text-0)"></div>
+      <div id="move-modal-list" role="listbox" tabindex="0"
+        style="background:var(--bg-2);border:1px solid var(--border);border-radius:6px;overflow-y:auto;outline:none;padding:4px 0 4px 6px;flex:1 1 auto;min-height:0"></div>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px">
+        <!-- Collapse every folder of the list (serekkr 08/12/2026): same icon as the sidebar's. -->
+        <button id="move-modal-collapse" data-i18n-title="sidebar.collapse_all" title="Collapse all folders" style="margin-right:auto;background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text-2);padding:6px 9px;cursor:pointer;display:flex;align-items:center">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20l5-5 5 5"/><path d="M7 4l5 5 5-5"/></svg>
+        </button>
+        <button id="move-modal-cancel" data-i18n="common.cancel" style="background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text-2);font-family:var(--ui-font);font-size:14px;padding:7px 16px;cursor:pointer">Annulla</button>
+        <button id="move-modal-ok" style="background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text-0);font-family:var(--ui-font);font-size:14px;padding:7px 20px;cursor:pointer">OK</button>
+      </div>
+    </div>
+  </div>
+  <!-- Confirm modal — in-theme replacement for window.confirm() -->
+  <div id="confirm-modal" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);align-items:center;justify-content:center">
+    <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:22px 24px 18px;width:340px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 32px rgba(0,0,0,.5)">
+      <div id="confirm-modal-msg" style="font-family:var(--ui-font);font-size:15px;color:var(--text-0);line-height:1.5"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button id="confirm-modal-cancel" data-i18n="common.cancel" style="background:var(--bg-4);border:1px solid var(--border);border-radius:6px;color:var(--text-0);font-family:var(--ui-font);font-size:14px;padding:7px 16px;cursor:pointer">Annulla</button>
+        <!-- Conferma e Annulla IDENTICI, come i pulsanti .btn-test (Test connection / Clear
+             config): sfondo --bg-4, testo --text-0, e in hover scuriscono a --bg-3 (serekkr
+             12/11/2026, "fai l'hover come su test connection / clear config"). Niente verde. -->
+        <button id="confirm-modal-ok" data-i18n="common.confirm" style="background:var(--bg-4);border:1px solid var(--border);border-radius:6px;color:var(--text-0);font-family:var(--ui-font);font-size:14px;padding:7px 20px;cursor:pointer">Conferma</button>
+      </div>
+    </div>
+  </div>
+  <!-- Two-way sync about to delete most of one side: asks first (see _holdMassDelete) -->
+  <div id="massdel-modal" style="display:none;position:fixed;inset:0;z-index:10002;background:rgba(0,0,0,.55);align-items:center;justify-content:center">
+    <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:22px 24px 18px;width:580px;max-width:calc(100vw - 32px);display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 32px rgba(0,0,0,.5)">
+      <div id="massdel-title" style="font-family:var(--ui-font);font-size:16px;font-weight:500;color:var(--text-0)"></div>
+      <div id="massdel-msg" style="font-family:var(--ui-font);font-size:14px;color:var(--text-0);line-height:1.5"></div>
+      <div id="massdel-examples" style="font-family:var(--editor-font);font-size:12px;color:var(--text-2);line-height:1.5;white-space:pre-wrap;word-break:break-all"></div>
+      <div id="massdel-note" style="font-family:var(--ui-font);font-size:13px;color:var(--text-2);line-height:1.4"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+        <button id="massdel-cancel" style="background:transparent;border:1px solid var(--border);color:var(--text-2);border-radius:6px;font-family:var(--ui-font);font-size:14px;padding:7px 14px;cursor:pointer"></button>
+        <button id="massdel-restore" style="background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);border-radius:6px;font-family:var(--ui-font);font-size:14px;padding:7px 14px;cursor:pointer"></button>
+        <button id="massdel-delete" style="background:transparent;border:1px solid var(--red);color:var(--red);border-radius:6px;font-family:var(--ui-font);font-size:14px;padding:7px 14px;cursor:pointer"></button>
+      </div>
+    </div>
+  </div>
+  <!-- Export-to-PDF options modal -->
+  <div id="export-modal" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);align-items:center;justify-content:center">
+    <div style="position:relative;background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:22px 24px 18px;display:flex;flex-direction:row;gap:22px;box-shadow:0 8px 32px rgba(0,0,0,.5);max-width:92vw">
+      <button id="export-modal-x" aria-label="Close" title="Close" style="position:absolute;top:10px;right:12px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:6px;color:var(--text-2);font-size:20px;line-height:1;cursor:pointer">×</button>
+      <div id="export-controls-col" style="width:360px;display:flex;flex-direction:column;gap:18px;flex:0 0 auto">
+      <div style="font-family:var(--ui-font);font-size:16px;font-weight:500;color:var(--text-0)" data-i18n="export.title">Export</div>
+
+      <!-- Font scale slider -->
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-family:var(--ui-font);font-size:14px;color:var(--text-2)" data-i18n="export.font_size">Dimensione testo</span>
+          <span id="export-font-val" style="font-family:var(--ui-font);font-size:14px;color:var(--text-0);font-weight:500">100%</span>
+        </div>
+        <input id="export-font" type="range" min="50" max="200" step="5" value="100" style="width:100%;accent-color:var(--accent);cursor:pointer"/>
+      </div>
+
+      <!-- Orientation -->
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <span style="font-family:var(--ui-font);font-size:14px;color:var(--text-2)" data-i18n="export.orientation">Orientamento</span>
+        <div id="export-orient" class="export-seg" style="display:flex;gap:6px">
+          <button type="button" class="export-seg-btn active" data-val="portrait" data-i18n="export.portrait">Verticale</button>
+          <button type="button" class="export-seg-btn" data-val="landscape" data-i18n="export.landscape">Orizzontale</button>
+        </div>
+      </div>
+
+      <!-- Theme -->
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <span style="font-family:var(--ui-font);font-size:14px;color:var(--text-2)" data-i18n="export.theme">Tema</span>
+        <div id="export-theme" class="export-seg" style="display:flex;gap:6px">
+          <button type="button" class="export-seg-btn active" data-val="light" data-i18n="export.theme_light">Bianco</button>
+          <button type="button" class="export-seg-btn" data-val="dark" data-i18n="export.theme_dark">Scuro</button>
+        </div>
+      </div>
+
+      <!-- Page size + margins -->
+      <div style="display:flex;gap:14px">
+        <div style="flex:1;display:flex;flex-direction:column;gap:7px">
+          <span style="font-family:var(--ui-font);font-size:14px;color:var(--text-2)" data-i18n="export.page_size">Formato</span>
+          <select id="export-pagesize" class="export-select">
+            <option value="A4">A4</option>
+            <option value="A3">A3</option>
+            <option value="A5">A5</option>
+            <option value="Letter">Letter</option>
+            <option value="Legal">Legal</option>
+            <option value="Tabloid">Tabloid</option>
+            <option value="Wide">Wide 16:9</option>
+          </select>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:7px">
+          <span style="font-family:var(--ui-font);font-size:14px;color:var(--text-2)" data-i18n="export.margins">Margini</span>
+          <select id="export-margins" class="export-select">
+            <option value="normal" data-i18n="export.margin_normal">Normali</option>
+            <option value="narrow" data-i18n="export.margin_narrow">Stretti</option>
+            <option value="wide" data-i18n="export.margin_wide">Ampi</option>
+            <option value="none" data-i18n="export.margin_none">Nessuno</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Page numbers (desktop PDF only; hidden on Android, whose print path can't do footers) -->
+      <div id="export-pagenum-row" style="display:flex;align-items:center;gap:8px">
+        <input id="export-pagenum" type="checkbox" style="accent-color:var(--accent);cursor:pointer;width:16px;height:16px"/>
+        <label for="export-pagenum" style="font-family:var(--ui-font);font-size:14px;color:var(--text-2);cursor:pointer" data-i18n="export.page_numbers">Numeri di pagina</label>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px">
+        <button id="export-modal-cancel" data-i18n="common.cancel" style="background:var(--bg-2);border:1px solid var(--border);border-radius:6px;color:#fff;font-family:var(--ui-font);font-size:14px;padding:7px 16px;cursor:pointer">Annulla</button>
+        <button id="export-modal-ok" data-i18n="export.do_export" style="background:var(--bg-3);border:1px solid var(--border-light);border-radius:6px;color:#fff;font-family:var(--ui-font);font-size:14px;padding:7px 20px;cursor:pointer">Esporta</button>
+      </div>
+      </div><!-- /export-controls-col -->
+
+      <!-- Live preview: an iframe rendered with the SAME print CSS the export uses, sized
+           to the real page and scaled down, so changing text size / orientation / margins /
+           theme shows how the PDF will look before exporting. Hidden on Android. -->
+      <div id="export-preview-col" style="display:flex;flex-direction:column;gap:7px;flex:0 0 auto;margin-top:37px">
+        <span style="font-family:var(--ui-font);font-size:14px;color:var(--text-2)" data-i18n="export.preview">Anteprima</span>
+        <!-- Fixed-size viewport: the page is scaled to FIT inside it and centred, so the
+             modal never changes size when switching portrait↔landscape (serekkr 11/11/2026).
+             The inner sizer carries the scaled page size so the box can SCROLL when zoomed in. -->
+        <div id="export-preview-wrap" style="position:relative;width:300px;height:400px;background:var(--bg-0);border:1px solid var(--border);border-radius:6px;overflow:hidden;align-self:flex-start">
+          <div id="export-preview-sizer" style="position:relative;overflow:hidden;margin:0 auto">
+            <iframe id="export-preview-frame" scrolling="no" style="position:absolute;top:0;left:0;border:0;display:block;background:#fff;width:794px;height:1123px;box-shadow:0 2px 12px rgba(0,0,0,.4)"></iframe>
+          </div>
+        </div>
+        <!-- Zoom the preview only (not the PDF): 100% = whole page, above = inspect details. -->
+        <div id="export-preview-zoomrow" style="display:flex;align-items:center;gap:8px;width:300px">
+          <span style="font-family:var(--ui-font);font-size:12px;color:var(--text-2)" data-i18n="export.zoom">Zoom</span>
+          <input id="export-preview-zoom" type="range" min="100" max="400" step="10" value="100" style="flex:1;accent-color:var(--accent);cursor:pointer"/>
+          <span id="export-preview-zoom-val" style="font-family:var(--ui-font);font-size:12px;color:var(--text-0);min-width:40px;text-align:right">100%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Unlock overlay — shown when vault is encrypted -->
+  <!-- First-run language picker: shown once, when no language has been chosen yet -->
+  <div id="langsetup-overlay" style="display:none;position:fixed;inset:0;z-index:9500;background:#0a0e17;align-items:center;justify-content:center;flex-direction:column;gap:20px">
+    <div style="position:absolute;top:0;left:0;right:0;height:38px;-webkit-app-region:drag;display:flex;justify-content:flex-end;align-items:center;gap:2px;padding:0 8px">
+      <button class="tb-btn min" style="-webkit-app-region:no-drag" onclick="window.inkwell.minimize()">−</button>
+      <button class="tb-btn max" style="-webkit-app-region:no-drag" onclick="window.inkwell.maximize()">□</button>
+      <button class="tb-btn close" style="-webkit-app-region:no-drag" onclick="window.inkwell.close()">×</button>
+    </div>
+    <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:300px;width:100%;padding:20px">
+      <img src="../../assets/icon.png" alt="Amelie" style="width:104px;height:104px;object-fit:contain"/>
+      <p style="font-size:16px;color:var(--text-0);font-family:var(--ui-font);font-weight:300;margin:0">Choose your language</p>
+      <div id="langsetup-dd" class="font-dd" style="width:100%;max-width:240px">
+        <button type="button" id="langsetup-dd-btn" class="font-dd-btn" style="width:100%">
+          <span id="langsetup-dd-current" class="font-dd-current">🌐 Choose your language</span>
+        </button>
+        <div id="langsetup-dd-menu" class="font-dd-menu" style="display:none">
+          <button type="button" class="font-dd-item lang-pill" data-lang="de">🇩🇪 Deutsch</button>
+          <button type="button" class="font-dd-item lang-pill" data-lang="en">🇬🇧 English</button>
+          <button type="button" class="font-dd-item lang-pill" data-lang="es">🇪🇸 Español</button>
+          <button type="button" class="font-dd-item lang-pill" data-lang="fr">🇫🇷 Français</button>
+          <button type="button" class="font-dd-item lang-pill" data-lang="it">🇮🇹 Italiano</button>
+          <button type="button" class="font-dd-item lang-pill" data-lang="pl">🇵🇱 Polski</button>
+          <button type="button" class="font-dd-item lang-pill" data-lang="ro">🇷🇴 Română</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="unlock-overlay" style="display:none;position:fixed;inset:0;z-index:9000;background:#0a0e17;align-items:center;justify-content:center;flex-direction:column;gap:20px">
+    <div style="position:absolute;top:0;left:0;right:0;height:38px;-webkit-app-region:drag;display:flex;justify-content:flex-end;align-items:center;gap:2px;padding:0 8px">
+      <button class="tb-btn min" style="-webkit-app-region:no-drag" onclick="window.inkwell.minimize()" title="Minimizza" data-i18n-title="win.minimize">−</button>
+      <button class="tb-btn max" style="-webkit-app-region:no-drag" onclick="window.inkwell.maximize()" title="Massimizza" data-i18n-title="win.maximize">□</button>
+      <button class="tb-btn close" style="-webkit-app-region:no-drag" onclick="window.inkwell.close()" title="Chiudi" data-i18n-title="win.close">×</button>
+    </div>
+    <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:360px;width:100%;padding:20px">
+      <img src="../../assets/icon.png" alt="Amelie" style="width:128px;height:128px;object-fit:contain"/>
+      <p style="font-size:14px;color:var(--text-2);font-family:var(--editor-font);line-height:1.6">Enter your passphrase</p>
+      <div style="position:relative;width:100%">
+        <input type="text" id="unlock-pass" placeholder="*****" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          style="width:100%;background:var(--bg-2);border:1px solid var(--border);border-radius:6px;color:var(--text-0);font-family:'AmelieMask',monospace;letter-spacing:3px;text-indent:3px;font-size:15px;padding:11px 42px;outline:none;text-align:center"/>
+        <button id="unlock-eye" type="button" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide"
+          style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;display:flex;align-items:center;line-height:0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <button id="unlock-btn" data-i18n="unlock.btn" style="background:var(--accent-dim);border:1px solid var(--accent);border-radius:6px;color:#fff;font-family:var(--ui-font);font-size:14px;padding:10px 32px;cursor:pointer;width:100%;transition:background .15s">Sblocca</button>
+      <div id="unlock-err" style="font-family:var(--editor-font);font-size:13px;color:var(--red);min-height:16px"></div>
+    </div>
+  </div>
+  <script src="vendor/cm.bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
