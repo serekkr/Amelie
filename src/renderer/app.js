@@ -8234,7 +8234,11 @@ function _placeCaretInCell(cell, where) {
 }
 
 function syncCellToMarkdown(table, cell) {
-  const sanitize = (s) => _mdEscapeCellText(s.replace(/\u200b/g, '').replace(/\r?\n+/g, ' ').trim());
+  // \u00a0 → space: a contenteditable cell turns every SECOND space of a run into a
+  // no-break space (U+00A0), typed or pasted. It looks the same but is another byte, so a
+  // password with two spaces was saved changed (serekkr, 11/12/2026: nessuna modifica ai
+  // caratteri incollati). The cell's real text has plain spaces; that is what is written.
+  const sanitize = (s) => _mdEscapeCellText(s.replace(/\u200b/g, '').replace(/\u00a0/g, ' ').replace(/\r?\n+/g, ' ').trim());
   const newText = sanitize(cell.textContent);
   const oldText = sanitize(cell.dataset.origText || '');
   if (newText === oldText) return;

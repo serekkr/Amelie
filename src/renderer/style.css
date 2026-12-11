@@ -2055,6 +2055,9 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
   /* A word of code inside a sentence reads at the sentence's own size: 1em, the same as
      edit mode. Block code and tables stay a step below at .95em. */
   font-family: var(--code-font); font-size: 1em; font-style: normal;
+  /* Runs of spaces kept: `a  b` (a password in backticks) read and copied as `a b`
+     before (serekkr, 11/12/2026). Block code sits in <pre>, which keeps them anyway. */
+  white-space: pre-wrap;
   /* NO frame and no vertical padding (2026-09-16). The chip used to carry a 1px border
      and 1px above and below, which made its box 24px tall against the 19px line of text
      it sat in — and that read as a bigger FONT, though the letters are not bigger:
@@ -4171,6 +4174,10 @@ body.split-open .pane-flash::after {
   /* All table text = normal white body text (was var(--text-1), a grey). */
   padding: 7px 12px; text-align: left; color: var(--text-0);
   position: relative;
+  /* Spaces shown as they are in the cell's text: collapsed (the default), two spaces in a
+     password read — and COPIED — as one (serekkr, 11/12/2026). A cell is one line of
+     markdown, so pre-wrap only keeps the runs of spaces; long text still wraps. */
+  white-space: pre-wrap;
 }
 #preview-content th {
   /* Header row: the SAME size as the cells below it (it used to be 12px against their 13,
