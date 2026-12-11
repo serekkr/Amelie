@@ -7713,15 +7713,83 @@ function enhancePreviewContent(token, widthsByTable) {
 
 // ─── Table column resize (persisted via HTML comment markers) ────────────────
 
+// The cells of a markdown table row, split the way GFM (and marked) split it: on every
+// `|` that is NOT backslash-escaped — an odd run of `\` before it escapes it, inside
+// `code` too. The outer pipes are optional. Cells keep their padding (raw text between
+// the pipes). A plain split('|') cut a password like `ab\|cd` in two: adding a column
+// then wedged the new cell INSIDE the password (serekkr, 11/12/2026).
+function _mdRowCells(line) {
+  const cells = [];
+  let cur = '';
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '\\' && i + 1 < line.length) { cur += ch + line[i + 1]; i++; continue; }
+    if (ch === '|') { cells.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  cells.push(cur);
+  if (cells.length > 1 && cells[0].trim() === '') cells.shift();
+  if (cells.length > 1 && cells[cells.length - 1].trim() === '') cells.pop();
+  return cells;
+}
+function _mdJoinRow(cells) { return '|' + cells.join('|') + '|'; }
+
 function isMdTableSeparatorRow(line) {
-  const cells = line.split('|').map(c => c.trim()).filter(c => c !== '');
+  if (!line.includes('-')) return false;
+  const cells = _mdRowCells(line).map(c => c.trim());
   return cells.length > 0 && cells.every(c => /^:?-+:?$/.test(c));
+}
+
+// Line indices of every markdown table's header row, in the order the preview renders
+// them as <table>s — so `table.dataset.tableIdx` maps to the right source table. Lines
+// inside a fenced code block are skipped (they render as code, not as a table): counted
+// before, a table-looking snippet in a ``` block above made every reading-mode cell edit
+// land IN THE CODE BLOCK instead of the table you typed in. Header and separator must
+// have the same number of cells, else marked does not make a table either.
+function _mdTableHeaderLines(lines) {
+  const out = [];
+  let fence = null;
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^\s*(```+|~~~+)/.exec(lines[i]);
+    if (fence) {
+      if (m && m[1][0] === fence[0] && m[1].length >= fence.length) fence = null;
+      continue;
+    }
+    if (m) { fence = m[1]; continue; }
+    if (lines[i].includes('|') && i + 1 < lines.length && isMdTableSeparatorRow(lines[i + 1])
+        && _mdRowCells(lines[i]).length === _mdRowCells(lines[i + 1]).length) {
+      out.push(i);
+      i++;                                   // the separator is not a header
+    }
+  }
+  return out;
+}
+
+// Text typed into a reading-mode cell → the markdown that renders back EXACTLY that
+// text. Every character markdown or Amelie would read as syntax is backslash-escaped
+// (CommonMark lets any ASCII punctuation be escaped): `*` `_` `~` `` ` `` `[` `]` `<` `>`
+// `&` `\` `|`, plus `==` (highlight) and the closing `:` of `:name:` (emoji). Before,
+// only `\` and `|` were: a password like `Ab*cd*ef` came back as "Abcdef" in italics,
+// `<ok>` vanished, `&amp;` turned into "&", `a:sunglasses:b` into an emoji.
+// A bare web address (`http://…`, `www.…`) is the exception: marked turns it into a link
+// from its RAW text, so an escape inside it would show up as a literal backslash — only
+// its `|` is escaped (that one is undone by the table split, before the link is made).
+function _mdEscapeCellText(s) {
+  return s.split(/(\s+)/).map((tok, k) => {
+    if (k % 2) return tok;                                   // the whitespace itself
+    if (/^(?:https?:\/\/|ftp:\/\/|www\.)/i.test(tok)) return tok.replace(/\|/g, '\\|');
+    return tok
+      .replace(/[\\`*_~\[\]<>&|]/g, '\\$&')
+      .replace(/=(?==)|(?<==)=/g, '\\=')
+      .replace(/(?<=:[a-z0-9_+-]+):/g, '\\:');
+  }).join('');
 }
 
 function extractTableWidthMarkers(body) {
   const lines = body.split('\n');
   const cleanedLines = [];
   const widthsByTable = [];
+  const headerSet = new Set(_mdTableHeaderLines(lines));
   let pending = null;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -7730,10 +7798,7 @@ function extractTableWidthMarkers(body) {
       pending = m[1].split(',').map(s => parseInt(s, 10)).filter(n => n > 0);
       continue; // strip from rendered body
     }
-    const isHeader = line.includes('|')
-      && i + 1 < lines.length
-      && isMdTableSeparatorRow(lines[i + 1]);
-    if (isHeader) {
+    if (headerSet.has(i)) {
       widthsByTable.push(pending || null);
       pending = null;
     }
@@ -8169,9 +8234,9 @@ function _placeCaretInCell(cell, where) {
 }
 
 function syncCellToMarkdown(table, cell) {
-  const sanitize = (s) => s.replace(/\u200b/g, '').replace(/\r?\n+/g, ' ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
-  const newText = sanitize(cell.textContent).trim();
-  const oldText = sanitize(cell.dataset.origText || '').trim();
+  const sanitize = (s) => _mdEscapeCellText(s.replace(/\u200b/g, '').replace(/\r?\n+/g, ' ').trim());
+  const newText = sanitize(cell.textContent);
+  const oldText = sanitize(cell.dataset.origText || '');
   if (newText === oldText) return;
 
   const row = cell.closest('tr');
@@ -8186,33 +8251,24 @@ function syncCellToMarkdown(table, cell) {
   if (rowIdx < 0 || colIdx < 0) return;
 
   const lines = editor.value.split('\n');
-  let found = 0;
-  for (let i = 0; i < lines.length; i++) {
-    const isHeader = lines[i].includes('|')
-      && i + 1 < lines.length
-      && isMdTableSeparatorRow(lines[i + 1]);
-    if (!isHeader) continue;
-    if (found === tableIdx) {
-      const mdRowIdx = rowIdx === 0 ? i : i + rowIdx + 1;
-      if (mdRowIdx >= lines.length) return;
-      const tokens = lines[mdRowIdx].split('|');
-      // tokens[0] and tokens[length-1] are the empty bits around the outer pipes.
-      const target = colIdx + 1;
-      if (target < 1 || target >= tokens.length - 1) return;
-      tokens[target] = ' ' + newText + ' ';
-      lines[mdRowIdx] = tokens.join('|');
-      // Mutate editor.value WITHOUT dispatching 'input' so the preview is not
-      // re-rendered (would destroy the user's caret in the next cell).
-      editor.value = lines.join('\n');
-      const tab = getActiveTab();
-      if (tab) { tab.isDirty = true; tab.content = editor.value; }
-      setSavedState(false);
-      scheduleAutosave();
-      cell.dataset.origText = cell.textContent;
-      return;
-    }
-    found++;
-  }
+  const hdr = _mdTableHeaderLines(lines)[tableIdx];
+  if (hdr === undefined) return;
+  const mdRowIdx = rowIdx === 0 ? hdr : hdr + rowIdx + 1;
+  if (mdRowIdx >= lines.length) return;
+  const cells = _mdRowCells(lines[mdRowIdx]);
+  // A short row renders its missing cells empty; typing into one of them pads the row
+  // out instead of silently dropping what was typed.
+  while (cells.length <= colIdx) cells.push(' ');
+  cells[colIdx] = ' ' + newText + ' ';
+  lines[mdRowIdx] = _mdJoinRow(cells);
+  // Mutate editor.value WITHOUT dispatching 'input' so the preview is not
+  // re-rendered (would destroy the user's caret in the next cell).
+  editor.value = lines.join('\n');
+  const tab = getActiveTab();
+  if (tab) { tab.isDirty = true; tab.content = editor.value; }
+  setSavedState(false);
+  scheduleAutosave();
+  cell.dataset.origText = cell.textContent;
 }
 
 // Smallest width every column may shrink to without the browser taking the width
@@ -19212,7 +19268,7 @@ function tableEditRow(action) {
   // Parse markdown table from editor
   const lines = editor.value.split('\n');
   // Find the table block in markdown
-  const tableLines = findMarkdownTable(lines, info.colCount);
+  const tableLines = findMarkdownTable(lines, info.table);
   if (!tableLines) return;
 
   const { start, end } = tableLines;
@@ -19246,14 +19302,14 @@ function tableEditCol(action) {
   if (!info) return;
 
   const lines = editor.value.split('\n');
-  const tableLines = findMarkdownTable(lines, info.colCount);
+  const tableLines = findMarkdownTable(lines, info.table);
   if (!tableLines) return;
 
   const { start, end } = tableLines;
   let newLines = [...lines];
 
   for (let i = start; i <= end; i++) {
-    const cells = newLines[i].split('|').filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
+    const cells = _mdRowCells(newLines[i]);
     const isSep = cells.every(c => c.trim().match(/^:?-+:?$/));
     const newCell = isSep ? ' --- ' : '     ';
 
@@ -19265,21 +19321,23 @@ function tableEditCol(action) {
       if (cells.length <= 1) continue;
       cells.splice(info.colIdx, 1);
     }
-    newLines[i] = '| ' + cells.join('|') + ' |';
+    newLines[i] = _mdJoinRow(cells);
   }
 
   _applyReadingTableEdit(newLines.join('\n'));
 }
 
-function findMarkdownTable(lines, colCount) {
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].includes('|') && lines[i].split('|').length - 2 === colCount) {
-      let end = i;
-      while (end + 1 < lines.length && lines[end + 1].includes('|')) end++;
-      return { start: i, end };
-    }
-  }
-  return null;
+// The source line range of the table the user clicked — by its render index (the same
+// one syncCellToMarkdown uses), not "the first table with as many columns": with two
+// 2-column tables in a note, adding a row to the second one added it to the first.
+function findMarkdownTable(lines, table) {
+  const idx = parseInt(table && table.dataset.tableIdx, 10);
+  if (!Number.isFinite(idx)) return null;
+  const start = _mdTableHeaderLines(lines)[idx];
+  if (start === undefined) return null;
+  let end = start + 1;
+  while (end + 1 < lines.length && lines[end + 1].includes('|')) end++;
+  return { start, end };
 }
 
 // ─── Note link autocomplete [[ ────────────────────────────────────────────────

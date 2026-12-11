@@ -618,9 +618,13 @@ function _colInAligned(widths, aligns, cellLens, C, O) {
 function _alignAllTables(view) {
   const doc = view.state.doc;
   const changes = [];
+  // A table-looking snippet inside a ``` block is CODE: re-padding it rewrote the user's
+  // code block on every open in edit mode (serekkr, 11/12/2026).
+  let fences = null; try { fences = view.state.field(fenceField); } catch (_) {}
   let ln = 1;
   while (ln <= doc.lines) {
     const line = doc.line(ln);
+    if (_posInFencedCode(line.from, fences, doc)) { ln++; continue; }
     const b = line.text.includes('|') ? _tableBlockAt(doc, ln) : null;
     if (b && b.from === ln) {
       const lines = [];

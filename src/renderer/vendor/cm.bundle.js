@@ -20055,9 +20055,18 @@
   function _alignAllTables(view) {
     const doc2 = view.state.doc;
     const changes = [];
+    let fences = null;
+    try {
+      fences = view.state.field(fenceField);
+    } catch (_) {
+    }
     let ln = 1;
     while (ln <= doc2.lines) {
       const line = doc2.line(ln);
+      if (_posInFencedCode(line.from, fences, doc2)) {
+        ln++;
+        continue;
+      }
       const b = line.text.includes("|") ? _tableBlockAt(doc2, ln) : null;
       if (b && b.from === ln) {
         const lines = [];
