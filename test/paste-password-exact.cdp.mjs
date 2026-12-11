@@ -149,6 +149,42 @@ const bt = await ev(`(async () => {
 const BTR = JSON.parse(bt || '{}');
 check('lettura, nota: password tra backtick vista e copiata identica (anche 2 spazi)', BTR.shown === BT && BTR.copied === BT, BTR);
 
+// 5) Inside a ``` code block: Ctrl+V byte-identical in the editor and on disk; still
+//    identical after closing and reopening the note and switching reading ↔ edit (the
+//    table aligner used to re-pad table-looking lines inside a code block); in reading
+//    mode the block shows and copies exactly what was pasted.
+const FENCE_PWS = [
+  'VAz%Q2L+@!^', 'Ab*c  d_e\\f|g<h>&amp;', '\tcon tab davanti', '    4 spazi davanti', 'fine con spazi   ',
+  '| user | pass |\n|---|---|\n| x | y*z |', '`backtick`  ~~x~~ ==y== :sunglasses:', '$(rm -rf /) ; echo "ok" \'q\'',
+];
+for (const pw of FENCE_PWS) {
+  await ev(`(async () => { setViewMode('edit'); await new Promise(r => setTimeout(r, 400));
+    const v = editor.value; _cmHandle.setSelection(0, v.length);
+    _cmHandle.insertAtCursor('# Prova\\n\\n\`\`\`\\nXX\\n\`\`\`\\n\\nFINE'); return 1; })()`);
+  await setClip(pw);
+  await ev(`(() => { editor.focus(); const p = editor.value.indexOf('XX'); _cmHandle.setSelection(p, p + 2); return 1; })()`);
+  await ctrlV(); await saveNow();
+  const want = '```\n' + pw + '\n```';
+  const d1 = diskNote();
+  const re = await ev(`(async () => {
+    const p = state.currentPath; closeTab(getActiveTab().id); await new Promise(r => setTimeout(r, 300));
+    openTab(state.notes.find(x => x.path === p)); await new Promise(r => setTimeout(r, 900));
+    setViewMode('view'); await new Promise(r => setTimeout(r, 500));
+    const c = document.querySelector('#preview-content pre code');
+    const rg = document.createRange(); rg.selectNodeContents(c);
+    getSelection().removeAllRanges(); getSelection().addRange(rg);
+    const out = { shown: c.textContent.replace(/\\n$/, ''), copied: getSelection().toString().replace(/\\n$/, '') };
+    setViewMode('edit'); await new Promise(r => setTimeout(r, 500));
+    await saveCurrentNote(); await new Promise(r => setTimeout(r, 300));
+    return JSON.stringify(out);
+  })()`);
+  const R = JSON.parse(re || '{}');
+  const d2 = diskNote();
+  check(`blocco codice: incolla ${JSON.stringify(pw)} → file identico, anche dopo riapertura e lettura↔modifica`,
+    d1.includes(want) && d2 === d1, { d1: d1.slice(d1.indexOf('```')), d2: d2.slice(d2.indexOf('```')) });
+  check(`blocco codice in lettura: ${JSON.stringify(pw)} visto e copiato identico`, R.shown === pw && R.copied === pw, R);
+}
+
 const failed = results.filter(r => !r).length;
 console.log(`\n${results.length - failed}/${results.length} passed`);
 try { process.kill(-child.pid, 'SIGKILL'); } catch (_) {}
