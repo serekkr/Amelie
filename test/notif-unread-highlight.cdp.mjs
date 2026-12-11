@@ -44,12 +44,12 @@ const ev = x => send('Runtime.evaluate', { expression: x, awaitPromise: true, re
 await sleep(3000);
 const ok = []; const say = (n, p, d = '') => { ok.push(p); console.log(`${p ? 'ok  ' : 'FAIL'}  ${n}${p ? '' : '  — ' + d}`); };
 await ev(`(() => { addEventNotif('old one', true, '', 'notif.x_old', null, false, true);
-  addEventNotif('new A', true, '', 'notif.x_a'); addEventNotif('new B', false, '', 'notif.x_b'); })()`);
+  addEventNotif('new A', false, '', 'notif.x_a'); addEventNotif('new B', false, '', 'notif.x_b'); })()`);
 await sleep(300);
 say('the bell counts the two new ones', (await ev(`document.getElementById('notif-badge').textContent`)) === '2', await ev(`document.getElementById('notif-badge').textContent`));
 await ev(`switchSidebarView('notifications')`); await sleep(400);
 const hl = await ev(`[...document.querySelectorAll('#notifications-list .notif-row.unread .simple-name')].map(e => e.textContent.trim())`);
-say('opening the list highlights exactly those two', JSON.stringify(hl) === JSON.stringify(['✗ new B', '✓ new A']), JSON.stringify(hl));
+say('opening the list highlights exactly those two', JSON.stringify(hl) === JSON.stringify(['✗ new B', '✗ new A']), JSON.stringify(hl));
 const order = await ev(`[...document.querySelectorAll('#notifications-list .notif-row')].map(r => r.classList.contains('unread'))`);
 say('the highlighted ones come first, above the ones already seen', JSON.stringify(order) === JSON.stringify([true, true, false]), JSON.stringify(order));
 say('and opening it does not clear the count', (await ev(`document.getElementById('notif-badge').textContent`)) === '2');
@@ -59,8 +59,8 @@ await ev(`document.querySelector('#notifications-list .notif-row.unread .simple-
 const rows = () => ev(`[...document.querySelectorAll('#notifications-list .notif-row')].map(r => (r.classList.contains('unread') ? '*' : '') + r.querySelector('.simple-name').textContent.trim())`);
 let after = await rows();
 say('a click does NOT delete the notification', after.length === 3 && after.some(x => x.endsWith('new B')), JSON.stringify(after));
-say('and it stays where it was (positions do not change on click)', JSON.stringify(after.map(x => x.replace('*', ''))) === JSON.stringify(['✗ new B', '✓ new A', '✓ old one']), JSON.stringify(after));
-say('it only takes its highlight off', after.includes('✗ new B') && after.includes('*✓ new A'), JSON.stringify(after));
+say('and it stays where it was (positions do not change on click)', JSON.stringify(after.map(x => x.replace('*', ''))) === JSON.stringify(['✗ new B', '✗ new A', '✓ old one']), JSON.stringify(after));
+say('it only takes its highlight off', after.includes('✗ new B') && after.includes('*✗ new A'), JSON.stringify(after));
 say('and the bell goes to 1', (await ev(`document.getElementById('notif-badge').textContent`)) === '1');
 await ev(`document.querySelector('#notifications-list .notif-row.unread .simple-main').click()`); await sleep(300);
 say('the second click empties the bell', (await ev(`getComputedStyle(document.getElementById('notif-badge')).display`)) === 'none');
@@ -74,7 +74,7 @@ say('but it is in the log, not highlighted', (await ev(`[...document.querySelect
 await ev(`logSyncEventNotif({ op: 'twoway', status: 'error', manual: true, error: 'boom' })`); await sleep(300);
 say('a failed sync still rings', (await ev(`document.getElementById('notif-badge').textContent`)) === '1');
 // Automatic sync and automatic backup that went fine: log only, the bell stays as it is
-// (11/12/2026). A manual backup still rings — you asked and are waiting for the answer.
+// (11/12/2026). Nor does a manual one: the bell is for errors only.
 const badge = () => ev(`(() => { const b = document.getElementById('notif-badge'); return getComputedStyle(b).display === 'none' ? '0' : b.textContent; })()`);
 const b0 = await badge();
 await ev(`logSyncEventNotif({ op: 'twoway', status: 'ok', manual: false, dests: ['webdav'] })`); await sleep(300);
@@ -87,9 +87,12 @@ say('but both are in the log, not highlighted',
     return bk.length >= 1 && bk.every(x => !x.classList.contains('unread')) && sy.length >= 1
       && document.querySelectorAll('#notifications-list .notif-row.unread').length === Number(${JSON.stringify(b0)}); })()`)) === true);
 await ev(`logSyncEventNotif({ op: 'backup', status: 'ok', manual: true, dests: ['local'] })`); await sleep(300);
-say('a manual backup OK still rings', Number(await badge()) === Number(b0) + 1, { b0, now: await badge() });
+say('a manual backup OK does not ring either (routine)', (await badge()) === b0, { b0, now: await badge() });
 await ev(`logSyncEventNotif({ op: 'backup', status: 'error', manual: false, error: 'disk' })`); await sleep(300);
-say('an automatic backup that FAILED still rings', Number(await badge()) === Number(b0) + 2, { b0, now: await badge() });
+say('an automatic backup that FAILED rings', Number(await badge()) === Number(b0) + 1, { b0, now: await badge() });
+await ev(`logSyncEventNotif({ op: 'twoway', status: 'error', manual: false, error: 'net' })`); await sleep(300);
+// (it joins the sync-failure line already in the list, still highlighted — one line per kind)
+say('an automatic sync that FAILED is highlighted', (await ev(`[...document.querySelectorAll('#notifications-list .notif-row.unread')].some(r => /sync/i.test(r.textContent) && /✗/.test(r.textContent))`)) === true && Number(await badge()) >= Number(b0) + 1, { b0, now: await badge() });
 const pass = ok.filter(Boolean).length;
 console.log(`\n${pass}/${ok.length} ${pass === ok.length ? 'passed' : ''}`);
 process.exit(pass === ok.length ? 0 : 1);
