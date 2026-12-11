@@ -22321,7 +22321,8 @@ function _loadEventNotifs() {
   _eventNotifs = _eventNotifs.filter(ev => ev && typeof ev.ts === 'number' && ev.ts >= cut);
   // Successful syncs saved as "new" before they became log-only (10/12/2026): read.
   let fixed = false;
-  for (const ev of _eventNotifs) if (ev.unread && ev.ok && (ev.key === 'notif.twoway_auto' || ev.key === 'notif.twoway_manual')) { ev.unread = false; fixed = true; }
+  // The same for automatic backups (log-only since 11/12/2026).
+  for (const ev of _eventNotifs) if (ev.unread && ev.ok && (ev.key === 'notif.twoway_auto' || ev.key === 'notif.twoway_manual' || ev.key === 'notif.backup_auto')) { ev.unread = false; fixed = true; }
   if (_eventNotifs.length !== before || fixed) _saveEventNotifs();
 }
 function _saveEventNotifs() {
@@ -22399,7 +22400,10 @@ function logSyncEventNotif(data) {
     // A sync that went fine is a line in the log, never a notification: no bell count, no
     // highlight (serekkr 10/12/2026: "non voglio vedere la notifica per sync che è andato
     // bene, voglio vedere solo il log"). Failures and held deletes still ring.
-    addEventNotif(label, true, data.dests, `notif.${data.op}_${key}`, rep, coalesce, data.op === 'twoway');
+    // The same for an AUTOMATIC backup that went fine (serekkr 11/12/2026: "su automatic
+    // backup e automatic sync non far vedere la campanella, solo il log"). A manual backup
+    // still rings: you asked for it and are waiting for the answer.
+    addEventNotif(label, true, data.dests, `notif.${data.op}_${key}`, rep, coalesce, data.op === 'twoway' || !data.manual);
   } else if (data.heldDeletes) {
     // Stopped before a mass delete, on purpose: say what it would have done, in the
     // user's language, instead of the engine's English message.

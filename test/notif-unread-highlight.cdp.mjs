@@ -73,6 +73,23 @@ say('a successful sync adds no bell count', (await ev(`getComputedStyle(document
 say('but it is in the log, not highlighted', (await ev(`[...document.querySelectorAll('#notifications-list .notif-row')].some(r => !r.classList.contains('unread') && /sync/i.test(r.textContent))`)) === true);
 await ev(`logSyncEventNotif({ op: 'twoway', status: 'error', manual: true, error: 'boom' })`); await sleep(300);
 say('a failed sync still rings', (await ev(`document.getElementById('notif-badge').textContent`)) === '1');
+// Automatic sync and automatic backup that went fine: log only, the bell stays as it is
+// (11/12/2026). A manual backup still rings — you asked and are waiting for the answer.
+const badge = () => ev(`(() => { const b = document.getElementById('notif-badge'); return getComputedStyle(b).display === 'none' ? '0' : b.textContent; })()`);
+const b0 = await badge();
+await ev(`logSyncEventNotif({ op: 'twoway', status: 'ok', manual: false, dests: ['webdav'] })`); await sleep(300);
+await ev(`logSyncEventNotif({ op: 'backup', status: 'ok', manual: false, dests: ['local'] })`); await sleep(300);
+await ev(`logSyncEventNotif({ op: 'backup', status: 'ok', manual: false, dests: ['local'] })`); await sleep(300);
+say('automatic sync + automatic backup OK: the bell does not change', (await badge()) === b0, { b0, now: await badge() });
+say('but both are in the log, not highlighted',
+  (await ev(`(() => { const r = [...document.querySelectorAll('#notifications-list .notif-row')];
+    const bk = r.filter(x => /backup/i.test(x.textContent)), sy = r.filter(x => /sync/i.test(x.textContent) && !x.classList.contains('unread'));
+    return bk.length >= 1 && bk.every(x => !x.classList.contains('unread')) && sy.length >= 1
+      && document.querySelectorAll('#notifications-list .notif-row.unread').length === Number(${JSON.stringify(b0)}); })()`)) === true);
+await ev(`logSyncEventNotif({ op: 'backup', status: 'ok', manual: true, dests: ['local'] })`); await sleep(300);
+say('a manual backup OK still rings', Number(await badge()) === Number(b0) + 1, { b0, now: await badge() });
+await ev(`logSyncEventNotif({ op: 'backup', status: 'error', manual: false, error: 'disk' })`); await sleep(300);
+say('an automatic backup that FAILED still rings', Number(await badge()) === Number(b0) + 2, { b0, now: await badge() });
 const pass = ok.filter(Boolean).length;
 console.log(`\n${pass}/${ok.length} ${pass === ok.length ? 'passed' : ''}`);
 process.exit(pass === ok.length ? 0 : 1);
