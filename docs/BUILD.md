@@ -68,7 +68,7 @@ npx electron-builder --linux AppImage --x64
 When it finishes you'll find the file in the `dist/` folder:
 
 ```
-dist/amelie-1.0.1.AppImage
+dist/amelie-1.0.2.AppImage
 ```
 
 ---
