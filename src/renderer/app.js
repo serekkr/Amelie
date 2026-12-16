@@ -20400,7 +20400,7 @@ function rgbToHex(color) {
 // external request, and required now that the CSP no longer allows cloudflare.
 const markedScript = document.createElement('script');
 markedScript.src = 'marked.min.js';
-markedScript.onload = () => { if (editor.value) updatePreview(); };
+markedScript.onload = () => { amelieMarkedRules(); if (editor.value) updatePreview(); };
 document.head.appendChild(markedScript);
 
 

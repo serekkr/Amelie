@@ -30,7 +30,7 @@ function loadMarked() {
     if (typeof marked !== 'undefined') return resolve();
     const s = document.createElement('script');
     s.src = 'marked.min.js';   // vendored locally (was cloudflare CDN)
-    s.onload = () => resolve();
+    s.onload = () => { amelieMarkedRules(); resolve(); };
     s.onerror = () => resolve();
     document.head.appendChild(s);
   });
