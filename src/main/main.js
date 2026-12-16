@@ -4898,6 +4898,29 @@ ipcMain.handle('tree-order:write', async (_, order) => {
   } catch (e) { console.error('[tree-order] write failed:', e.message); return false; }
 });
 
+// Label colours of notes, folders and PDFs. Same kind of dotfile as the order above, for the
+// same reason: it rides along with the two-way sync, so a note coloured on the PC is coloured
+// on the phone too (16/12/2026). What is in it: see mergeNoteColors in the renderer.
+function noteColorsFile() { return NOTES_DIR ? path.join(NOTES_DIR, '.amelie-colors.json') : null; }
+ipcMain.handle('note-colors:read', async () => {
+  try {
+    const f = noteColorsFile();
+    if (!f || !fs.existsSync(f)) return {};
+    return JSON.parse(fs.readFileSync(f, 'utf8')) || {};
+  } catch (_) { return null; }   // unreadable is not "no colours": the renderer leaves it alone
+});
+ipcMain.handle('note-colors:write', async (_, colors) => {
+  try {
+    const f = noteColorsFile();
+    if (!f) return false;
+    const tmp = f + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(colors || {}, null, 2), 'utf8');
+    fs.renameSync(tmp, f);
+    if (syncManager) syncManager.scheduleSync();
+    return true;
+  } catch (e) { console.error('[note-colors] write failed:', e.message); return false; }
+});
+
 // A two-way pass about to delete most of one side asks the MAIN window (not a
 // detached note window) — see SyncManager._holdMassDelete — and gets its answer here.
 require('../sync/syncManager').SyncManager.askWindow = () => mainWindow;

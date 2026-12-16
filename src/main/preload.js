@@ -141,6 +141,8 @@ contextBridge.exposeInMainWorld('inkwell', {
   writeConfig: (c) => invoke('config:write', c),
   readTreeOrder: () => invoke('tree-order:read'),
   writeTreeOrder: (o) => invoke('tree-order:write', o),
+  readNoteColors: () => invoke('note-colors:read'),
+  writeNoteColors: (o) => invoke('note-colors:write', o),
   triggerTwoway: () => invoke('sync:triggerTwoway'),
   syncReports: () => invoke('sync:reports'),
   syncReport: (id) => invoke('sync:report', id),

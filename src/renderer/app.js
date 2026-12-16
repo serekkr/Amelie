@@ -2868,6 +2868,7 @@ async function checkDepsOnStartup() {
 // ─── File Tree ────────────────────────────────────────────────────────────────
 async function loadTree() {
   await loadTreeOrderFromVault();
+  await loadNoteColorsFromVault();
   _treeOrderGrew = false;
   // The manual order is applied FIRST in every mode, sort or no sort: it is what
   // keeps each item's hand-made place recorded (and gives a new file one), so going
@@ -9688,8 +9689,62 @@ const noteColors = (() => {
 })();
 
 
+// When each colour was last chosen: { [path]: ms }, a path with a date and no colour being
+// one whose colour was TAKEN OFF. Colours used to live in localStorage only, so the phone
+// never saw those set on the PC (16/12/2026). Now they are also in notes/.amelie-colors.json,
+// which syncs like any file — and is replaced whole by whichever side wrote last. The dates
+// are what makes that safe: each device merges the file with what it knows, path by path,
+// newest choice first, and writes back whatever the file was missing.
+const noteColorTimes = (() => {
+  try { return JSON.parse(localStorage.getItem('amelie-note-colors-at') || '{}') || {}; } catch(_) { return {}; }
+})();
+
+function _storeNoteColorsLocally() {
+  try {
+    localStorage.setItem('amelie-note-colors', JSON.stringify(noteColors));
+    localStorage.setItem('amelie-note-colors-at', JSON.stringify(noteColorTimes));
+  } catch(_) {}
+}
 function saveNoteColors() {
-  try { localStorage.setItem('amelie-note-colors', JSON.stringify(noteColors)); } catch(_) {}
+  _storeNoteColorsLocally();
+  // Through the merge, never straight over the file: it may hold colours from another device
+  // that this one has not read yet.
+  loadNoteColorsFromVault(true).catch(() => {});
+}
+
+// Merge the vault's colours ({ path: [colour or '', ms] }) into ours. Returns what the file
+// should hold, or null when it already does. Same time on both sides (colours from before
+// the dates existed count as 1): the greater name wins, so two devices never disagree.
+function mergeNoteColors(file) {
+  const theirs = (file && typeof file === 'object') ? file : {};
+  const out = {};
+  let fileStale = false;
+  for (const p of new Set([...Object.keys(theirs), ...Object.keys(noteColors), ...Object.keys(noteColorTimes)])) {
+    const t = Array.isArray(theirs[p]) ? [String(theirs[p][0] || ''), Number(theirs[p][1]) || 1] : null;
+    const known = noteColors[p] || noteColorTimes[p];
+    const o = known ? [noteColors[p] || '', Number(noteColorTimes[p]) || 1] : null;
+    const oursWins = !t || (o && (o[1] > t[1] || (o[1] === t[1] && o[0] > t[0])));
+    const win = oursWins ? o : t;
+    out[p] = win;
+    if (win[0]) noteColors[p] = win[0]; else delete noteColors[p];
+    noteColorTimes[p] = win[1];
+    if (!t || t[0] !== win[0] || t[1] !== win[1]) fileStale = true;
+  }
+  return fileStale ? out : null;
+}
+let _noteColorsQueue = Promise.resolve();
+// One at a time: two overlapping read-merge-writes would lose the first one's write.
+function loadNoteColorsFromVault(force = false) {
+  const run = async () => {
+    if (!window.inkwell.readNoteColors) return;
+    const file = await window.inkwell.readNoteColors();
+    if (!file) return;                       // there but unreadable: do not overwrite it
+    const next = mergeNoteColors(file);
+    _storeNoteColorsLocally();
+    // A colour just chosen is written at once; the rest waits for a sync in progress to end.
+    if (next && (force || !_syncEngineBusy)) await window.inkwell.writeNoteColors(next);
+  };
+  return (_noteColorsQueue = _noteColorsQueue.then(run, run).catch(() => {}));
 }
 
 // A note/folder/attachment changed path (rename OR move): carry its label colour
@@ -9705,7 +9760,7 @@ function migrateNoteColorPath(oldPath, newPath) {
   let changed = false;
   for (const k of Object.keys(noteColors)) {
     const nk = remap(k);
-    if (nk !== k) { noteColors[nk] = noteColors[k]; delete noteColors[k]; changed = true; }
+    if (nk !== k) { noteColors[nk] = noteColors[k]; delete noteColors[k]; noteColorTimes[nk] = noteColorTimes[k] = Date.now(); changed = true; }
   }
   if (changed) saveNoteColors();
 }
@@ -9713,6 +9768,7 @@ function migrateNoteColorPath(oldPath, newPath) {
 function setNoteColor(path, colorKey) {
   if (colorKey) noteColors[path] = colorKey;
   else delete noteColors[path];
+  noteColorTimes[path] = Date.now();
   saveNoteColors();
   renderTree();
 }
