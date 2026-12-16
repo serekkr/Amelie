@@ -20784,6 +20784,7 @@
     create(parent, doc2, onChange) {
       const lineNumbersComp = new Compartment();
       const historyComp = new Compartment();
+      const loadingComp = new Compartment();
       const initialDoc = doc2 || "";
       const updateListener2 = EditorView.updateListener.of((u) => {
         if (!u.docChanged) return;
@@ -20805,6 +20806,7 @@
             desyncWatch,
             contentLossGuard(() => view),
             lineNumbersComp.of([]),
+            loadingComp.of([]),
             historyComp.of(history()),
             drawSelection(),
             highlightActiveLine(),
@@ -20855,6 +20857,9 @@
           } catch (_) {
           }
         },
+        // While a note is being read the editor is blank: what you typed there became the
+        // whole note, and the save replaced the real one with it (QA of 16/12/2026).
+        setLoading: (on) => view.dispatch({ effects: loadingComp.reconfigure(on ? EditorState.readOnly.of(true) : []) }),
         focus: () => view.focus(),
         // Check the rendered DOM still matches the document, and rebuild the view if it
         // does not. Call it whenever the editor BECOMES VISIBLE again (leaving preview,

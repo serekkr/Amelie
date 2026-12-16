@@ -42,6 +42,51 @@ function _loadEditorDoc(s) {
   else editor.value = s == null ? '' : String(s);
 }
 
+// ── Whose text is in the editor? ─────────────────────────────────────────────
+// There is ONE editor for all the tabs. "The active tab" is not a safe answer: closing
+// or deleting the note on screen slides ANOTHER tab into its slot before the switch, and
+// the editor's text was then filed under that one — right title, wrong note, and the next
+// edit wrote it into the wrong file (QA of 16/12/2026). So the owner is recorded when the
+// text goes in, and nobody copies or saves the editor for a tab that is not the owner.
+// null = nobody: a note is still being read from disk.
+let _editorTab = null;
+function _editorIsOf(tab) {
+  if (!tab || !_editorTab) return false;
+  if (_editorTab === tab) return true;
+  // The same note open in two tabs: one text, whichever of the two is on screen.
+  return !!tab.path && !tab.type && _editorTab.path === tab.path && tabs.includes(_editorTab);
+}
+function _editorLoading(on) {
+  try { if (_cmHandle && _cmHandle.setLoading) _cmHandle.setLoading(!!on); } catch (_) {}
+}
+// Writes of the same note go out one after the other, so an older text can never land
+// on top of a newer one.
+const _noteWrites = new Map();
+function _writeNoteInOrder(path, text) {
+  const run = (_noteWrites.get(path) || Promise.resolve()).then(() => window.inkwell.writeNote(path, text));
+  const tail = run.catch(() => {}).then(() => { if (_noteWrites.get(path) === tail) _noteWrites.delete(path); });
+  _noteWrites.set(path, tail);
+  return run;
+}
+// Leaving a note with unsaved words: save them now. The autosave only ever looks at the
+// note on screen, so they stayed in memory until you came back — and were lost if the app
+// was closed first.
+async function _saveLeftTab(tab) {
+  if (!tab || tab.type || !tab.path || !tab.isDirty || !tab.content) return;
+  const path = tab.path, text = tab.content;
+  try { await _writeNoteInOrder(path, text); } catch (_) { return; }   // still unsaved, still marked so
+  for (const t of tabs) {
+    if (t.type || t.path !== path) continue;
+    const now = (t === getActiveTab() && _editorIsOf(t)) ? editor.value : t.content;
+    if (now !== text) continue;                 // written in again meanwhile
+    t.isDirty = false;
+    t.modified = Date.now();
+    noteSaved(t);
+    if (t === getActiveTab()) setSavedState(true);
+  }
+  renderTabBar();
+}
+
 // Global safety net: surface (instead of silently swallowing) an escaped error
 // or rejected promise — e.g. a failed autosave that would otherwise vanish. Log
 // everything; show the user a toast at most once every 5s so a real problem is
@@ -132,16 +177,14 @@ function moveTab(from, to) {
   if (from < 0 || from >= tabs.length) return;
   if (to < 0) to = 0;
   if (to > tabs.length) to = tabs.length;
-  const activePath = getActiveTab()?.path ?? null;
+  const active = getActiveTab();
   const [moved] = tabs.splice(from, 1);
   // Removing the item shifts everything after it left by one.
   if (to > from) to -= 1;
   tabs.splice(to, 0, moved);
-  // Restore the active index by path (it may have shifted).
-  if (activePath != null) {
-    const idx = tabs.findIndex(t => t.path === activePath);
-    if (idx !== -1) activeTabIdx = idx;
-  }
+  // Restore the active index (it may have shifted). By tab, not by path: the same note
+  // can be open twice.
+  if (active) activeTabIdx = tabs.indexOf(active);
   renderTabBar();
 }
 
@@ -222,7 +265,7 @@ function openTab(node, activate = true) {
     return;
   }
   const existing = tabs.findIndex(t => t.path === node.path);
-  if (existing !== -1) { if (activate) switchTab(existing); return; }
+  if (existing !== -1) { if (activate) return switchTab(existing); return; }
   tabs.push({
     path: node.path,
     name: node.name,
@@ -234,7 +277,7 @@ function openTab(node, activate = true) {
     created: node.created,
     modified: node.modified,
   });
-  if (activate) switchTab(tabs.length - 1);
+  if (activate) return switchTab(tabs.length - 1);
 }
 
 async function closeTab(idx, e) {
@@ -300,27 +343,27 @@ async function switchTab(idx) {
   // save-prev below only runs when switching to a DIFFERENT tab, so it misses the
   // same-tab reopen; this covers both. Safe: writing the current content back to the
   // current tab is a no-op when nothing changed.
-  // Save into the tab CM ACTUALLY has loaded (matched by _cmLoadedPath) — NOT
-  // getActiveTab(). openNote repoints the active tab IN-PLACE (same index) BEFORE
-  // calling switchTab, so getActiveTab() may already point at the NEW note; writing the
-  // old live content into it would clobber the new tab's empty content, and line 288
-  // would then skip the disk read → the new note shows the PREVIOUS note's text. When
-  // _cmLoadedPath doesn't match any tab (e.g. right after the repoint, or a fresh
-  // session-restore with no path yet) there's nothing safe to flush into, so skip.
-  if (_cmActive && _cmHandle && _cmLoadedPath) { try { const live = editor.value; if (live && live.length) { const cmTab = tabs.find(t => t && !t.type && t.path === _cmLoadedPath); if (cmTab) cmTab.content = live; } } catch (_) {} }
+  // Save into the tab the editor's text BELONGS to (_editorTab) — NOT getActiveTab():
+  // openNote repoints the active tab in place BEFORE calling switchTab, and a closed or
+  // deleted tab leaves its slot to another note. Nobody's text (still loading, or the
+  // owner is gone): nothing safe to flush into, so skip.
+  if (_editorTab && !_editorTab.type && tabs.includes(_editorTab)) { try { const live = editor.value; if (live && live.length) _editorTab.content = live; } catch (_) {} }
   // Save current tab state only when switching away to a different tab
   if (idx !== activeTabIdx) {
     const prev = getActiveTab();
     if (prev) {
-      prev.content = editor.value;
-      prev.scrollPos = editor.scrollTop;
-      prev.cursorPos = editor.selectionStart;
+      const _own = _editorIsOf(prev);
+      if (_own) {
+        prev.content = editor.value;
+        prev.scrollPos = editor.scrollTop;
+        prev.cursorPos = editor.selectionStart;
+      }
       prev.viewMode = state.viewMode;
       // Keep duplicate tabs of the SAME note in sync: "open in new tab" lets
       // the user keep one tab in edit and another in view — when switching
       // away, the freshest content follows into every twin tab (each keeps
       // its own viewMode/scroll/cursor).
-      if (prev.path) {
+      if (_own && prev.path) {
         for (const t of tabs) {
           if (t !== prev && t.path === prev.path && !t.type) {
             t.content = prev.content;
@@ -328,6 +371,7 @@ async function switchTab(idx) {
           }
         }
       }
+      if (_own) _saveLeftTab(prev);
     }
   }
 
@@ -345,7 +389,7 @@ async function switchTab(idx) {
   // Then it's a spurious re-open (sync/refresh) — we must NOT reset value/cursor/
   // scroll, which would yank the caret and (with stale content) wipe edits. CM
   // keeps its state; we only refresh the peripheral UI below.
-  const _cmSameNote = _cmActive && tab.path && tab.path === _cmLoadedPath && !tab.type;
+  const _cmSameNote = _cmActive && tab.path && tab.path === _cmLoadedPath && !tab.type && tabs.includes(_editorTab) && _editorIsOf(tab);
   if (_cmActive && tab.path && !tab.type) _cmLoadedPath = tab.path;
 
   // Clickable path breadcrumb under the title (hidden for special tabs).
@@ -475,26 +519,36 @@ async function switchTab(idx) {
   state.viewMode = _stickyViewMode;   // sticky: every note follows the last Edit/View choice
   noteTitle.value = tab.name;
   if (!_cmSameNote) _loadEditorDoc(tab.content || '');
+  const _toRead = !tab.content && !!tab.path;
+  _editorTab = _toRead ? null : tab;
+  _editorLoading(_toRead);
   try { closeKanban(); } catch(_) {}
   document.querySelectorAll('.todo-tree-entry.active').forEach(e => e.classList.remove('active'));
   emptyState.style.display = 'none';
   editorContainer.style.display = 'flex';
 
   // Load content if not yet cached
-  if (!tab.content && tab.path) {
+  if (_toRead) {
     const _path = tab.path;
+    // The reading view still holds the note you are leaving, under the new title.
+    _previewRenderToken++;
+    previewContent.innerHTML = '';
     const _read = await window.inkwell.readNote(_path).catch(() => '');
     // Another tab was clicked while this note was being read: the editor is no longer
     // ours. Carrying on put THIS note's text under the OTHER tab's title, and the next
     // edit there would have saved it into that file (16/12/2026: search, click a result,
     // click a tab already open). The tab stays empty and reads again when you return.
-    if (_seq !== _switchSeq || getActiveTab() !== tab || tab.path !== _path) return;
+    if (_seq !== _switchSeq || getActiveTab() !== tab) return;
+    if (tab.path !== _path) return switchTab(activeTabIdx);   // renamed meanwhile: read it where it is now
     tab.content = _read;
+    tab.isDirty = false;
     // Drop any legacy `<!-- amelie:colw -->` line (widths migrate to localStorage) so
     // the stray "amelie" text is gone from the source too — in memory only, no dirty
     // flag: the file is rewritten clean on the note's next real edit, not on open.
     tab.content = _migrateStripColwComments(tab.path, tab.content);
     _loadEditorDoc(tab.content);
+    _editorTab = tab;
+    _editorLoading(false);
     applyEditorHighlight();
   }
 
@@ -1387,7 +1441,7 @@ function _onCmChange() {
     if (getActiveTab() !== tab || (tab && tab.path !== _lightPath)) return;
     // Keep the in-memory tab content current so a programmatic reload can't revert
     // to a stale version (removing this in v907 caused pastes to vanish on reload).
-    try { if (tab) tab.content = editor.value; } catch (_) {}
+    try { if (tab && _editorIsOf(tab)) tab.content = editor.value; } catch (_) {}
     try { updateWordCount(); } catch (_) {}
   }, 300);
 }
@@ -3782,8 +3836,13 @@ async function openNote(node, opts) {
     openSplitView(node.path, node.name, _splitOrient);
     return;
   }
-  const prev = getActiveTab();
-  if (prev?.isDirty) await saveCurrentNote();
+  const _seqHere = _switchSeq;
+  for (let k = 0; k < 5 && getActiveTab()?.isDirty; k++) {   // again if you typed during the save
+    await saveCurrentNote();
+    // Another tab was chosen while this save was going on: the later tap wins. Going on
+    // would load this note INTO that tab, dropping whatever it held.
+    if (_seqHere !== _switchSeq) return;
+  }
 
   // Already open in a tab → reset cursor/scroll to top, then switch to it.
   // (User asked: opening a note via tree click or prev/next arrows always
@@ -3826,6 +3885,9 @@ async function openNote(node, opts) {
     // reconciliation in switchTab would then push that stale text over the
     // edits on the next tab change. Same seeding as "Open in new tab".
     const twin = tabs.find(t => t !== tab && t.path === node.path && !t.type);
+    // Words in there that are not on disk yet (the tab can be one in the background).
+    if (_editorTab === tab) { if (tab.isDirty) tab.content = editor.value; _editorTab = null; }
+    if (tab.isDirty) _saveLeftTab({ path: tab.path, content: tab.content, isDirty: true });
     tab.path     = node.path;
     tab.name     = node.name;
     tab.content  = twin ? twin.content : '';
@@ -4099,17 +4161,23 @@ async function saveCurrentNote() {
   }
 
   if (!tab.isDirty) return;
+  if (!_editorIsOf(tab)) return;               // the editor holds no text, or another note's
   const _saveT0 = (typeof performance !== 'undefined') ? performance.now() : 0;
   const _saveVal = editor.value;
   const _savePath = tab.path;
-  await window.inkwell.writeNote(_savePath, _saveVal);
+  await _writeNoteInOrder(_savePath, _saveVal);
   try { if (_cmActive && window.inkwell.debugLog) window.inkwell.debugLog('SAVE writeNote ' + Math.round(performance.now() - _saveT0) + 'ms len=' + _saveVal.length); } catch (_) {}
   // The write takes a moment, and the editor may hold another note by now: what was
   // saved is _saveVal, never "whatever is on screen". Reading the editor here gave the
   // saved tab the text of the tab you had just moved to (16/12/2026).
+  // The same note open in another tab: it gets what was saved, or its older text would be
+  // written back over this at the next edit there.
+  for (const t of tabs) {
+    if (t !== tab && !t.type && t.path === _savePath && !(t === getActiveTab() && t.isDirty)) { t.content = _saveVal; t.isDirty = false; }
+  }
   if (tab.path !== _savePath) return;          // the tab went on to another note
   const _onScreen = getActiveTab() === tab;
-  const _now = _onScreen ? editor.value : tab.content;
+  const _now = _onScreen && _editorIsOf(tab) ? editor.value : tab.content;
   tab.content = _now;
   tab.isDirty = _now !== _saveVal;             // typed during the write → still unsaved
   tab.modified = Date.now();
@@ -15996,6 +16064,7 @@ async function refreshOpenNotesFromDisk(paths) {
     const pos = Math.min(editor.selectionStart || 0, fresh.length);
     const top = editor.scrollTop;
     _loadEditorDoc(fresh);   // new text from the sync: undo must not walk back past it
+    _editorTab = t; _editorLoading(false);
     try { editor.setSelectionRange(pos, pos); } catch (_) {}
     try { editor.scrollTop = top; } catch (_) {}
     applyEditorHighlight();
@@ -21095,7 +21164,7 @@ function _findNode(path) {
     return null;
   })(state.notes || []);
 }
-function _openByPath(path, name) { openTab(_findNode(path) || { path, name: name || _baseName(path) }); }
+function _openByPath(path, name) { return openTab(_findNode(path) || { path, name: name || _baseName(path) }); }
 
 function _simpleRow(label, onClick, onRemove) {
   const row = document.createElement('div'); row.className = 'simple-row';
@@ -21378,7 +21447,7 @@ function _applyTagsFilter() {
 // Open a note and place the caret right before its "#tag" occurrence, scrolling
 // it into view. Used when clicking a tag in the Tags sidebar view.
 async function _openByPathAtTag(path, name, tag) {
-  _openByPath(path, name);
+  await _openByPath(path, name);   // the text may take a moment to arrive
   // Wait for switchTab to finish loading content + its own cursor restore
   // (which runs in a requestAnimationFrame), then override the caret.
   const place = () => {

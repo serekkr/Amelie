@@ -116,6 +116,40 @@ await sleep(700);
 s = await shown();
 check('a sync refresh that ends after the tab changed stays out of the new tab', isNote(s, 'alpha'), JSON.stringify(s));
 
+// No race needed here: the closed (or deleted) note's text was filed under the tab that
+// slid into its place.
+for (const how of ['closing', 'deleting']) {
+  for (const n of ['delta', 'alpha', 'beta', 'gamma']) fs.writeFileSync(`${VAULT}/notes/${n}.md`, head + `# ${n}\n\nbody-of-${n}\n`);
+  await ev(`(async () => { await loadTree(); tabs.forEach(t => t.isDirty = false); while (tabs.length) await closeTab(0);
+    for (const n of ['alpha', 'delta', 'beta', 'gamma']) { openTab({ path: n + '.md', name: n }); await new Promise(r => setTimeout(r, 250)); }
+    switchTab(0); await new Promise(r => setTimeout(r, 200)); switchTab(1); await new Promise(r => setTimeout(r, 200)); })()`);
+  await ev(how === 'closing' ? `closeTab(1)` : `deleteNote(findNote(state.notes, 'delta.md'))`);
+  await sleep(900);
+  const bad = [];
+  for (const n of ['alpha', 'beta', 'gamma']) {
+    await ev(`switchTab(tabs.findIndex(t => t.path === '${n}.md'))`); await sleep(250);
+    const x = await shown(); if (!isNote(x, n)) bad.push(x);
+  }
+  check(`${how} the note on screen leaves the other tabs their own text`, !bad.length, JSON.stringify(bad[0]));
+}
+
+await reset();
+await ev(`(() => { const v = _cmHandle.view; v.dispatch({ changes: { from: v.state.doc.length, insert: 'left-behind' }, userEvent: 'input.type' }); switchTab(0); })()`);
+await sleep(900);
+check('words typed just before leaving a tab are on disk without going back to it', /left-behind/.test(disk('beta')), disk('beta'));
+
+await reset();
+await ev(`(async () => { openTab({ path: 'gamma.md', name: 'gamma' }); await new Promise(r => setTimeout(r, 250));
+  await openNote({ path: 'beta.md', name: 'beta' }, { inPlace: true }); await new Promise(r => setTimeout(r, 250));
+  const v = _cmHandle.view; v.dispatch({ changes: { from: v.state.doc.length, insert: 'in-the-twin' }, userEvent: 'input.type' });
+  await openNote({ path: 'alpha.md', name: 'alpha' }, { inPlace: true }); await new Promise(r => setTimeout(r, 250)); })()`);
+await ev(`switchTab(tabs.findIndex(t => t.path === 'beta.md'))`); await sleep(400);
+s = await shown();
+check('the same note in two tabs: what is saved in one is in the other', isNote(s, 'beta') && /in-the-twin/.test(s.text), JSON.stringify(s));
+
+await reset();
+check('the editor takes no typing while a note is still being read', (await ev(`(async () => { const p = openTab({ path: 'gamma.md', name: 'gamma' }); const ro = _cmHandle.view.state.readOnly; await p; return ro + ' ' + _cmHandle.view.state.readOnly; })()`)) === 'true false');
+
 check('no file holds another note', ['alpha', 'beta', 'gamma'].every(n => ['alpha', 'beta', 'gamma'].every(o => o === n || !disk(n).includes('body-of-' + o))));
 
 console.log(`\n${results.every(Boolean) ? `all ${results.length}` : `${results.filter(Boolean).length}/${results.length}`} passed`);

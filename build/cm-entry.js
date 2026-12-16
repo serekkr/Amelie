@@ -1436,6 +1436,8 @@ window.AmelieCM = {
     // note's text back — and autosave wrote that into the open note's file
     // (found 09/12/2026, test/undo-across-notes.cdp.mjs).
     const historyComp = new Compartment();
+    // Read-only while a note's text is still being read from disk (setLoading).
+    const loadingComp = new Compartment();
     const initialDoc = doc || '';
     const updateListener = EditorView.updateListener.of((u) => {
       if (!u.docChanged) return;
@@ -1462,6 +1464,7 @@ window.AmelieCM = {
           desyncWatch,
           contentLossGuard(() => view),
           lineNumbersComp.of([]),
+          loadingComp.of([]),
           historyComp.of(history()), drawSelection(), highlightActiveLine(),
           EditorView.lineWrapping,
           fenceAutoClose,
@@ -1501,6 +1504,9 @@ window.AmelieCM = {
         view.dispatch({ effects: historyComp.reconfigure(history()) });
         try { view.requestMeasure(); } catch (_) {}
       },
+      // While a note is being read the editor is blank: what you typed there became the
+      // whole note, and the save replaced the real one with it (QA of 16/12/2026).
+      setLoading: (on) => view.dispatch({ effects: loadingComp.reconfigure(on ? EditorState.readOnly.of(true) : []) }),
       focus: () => view.focus(),
       // Check the rendered DOM still matches the document, and rebuild the view if it
       // does not. Call it whenever the editor BECOMES VISIBLE again (leaving preview,
