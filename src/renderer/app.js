@@ -9380,6 +9380,7 @@ async function refreshAttachmentChips() {
 async function renameAttachmentInNote(oldName, newName, chipEl) {
   // Ask main to rename file on disk and patch all notes
   const finalName = await window.inkwell.renameAttachment(oldName, newName);
+  migrateNoteColorPath(`attachments/${oldName}`, `attachments/${finalName}`);
   // Patch current editor content too (main already patched the saved file)
   const escaped = oldName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   editor.value = editor.value.replace(new RegExp(escaped, 'g'), finalName);
@@ -10465,11 +10466,11 @@ function showContextMenu(e, node) {
   // carries no links to bundle). Copies the target + every attachment it references.
   const ctxExport = $('ctx-export-with-files');
   if (ctxExport) ctxExport.style.display = (hasTarget && !isAttachNode(node)) ? '' : 'none';
-  // Set color — notes and folders (not PDFs). Always reads "Set color ›"
+  // Set color — notes, folders and PDFs (PDFs: asked 16/12/2026). Always reads "Set color ›"
   // regardless of whether a color is already assigned.
   const ctxColor = $('ctx-color');
   if (ctxColor) {
-    const showColor = hasTarget && !isAttachNode(node);
+    const showColor = hasTarget && (!isAttachNode(node) || node.type === 'pdf');
     ctxColor.style.display = showColor ? '' : 'none';
     if (showColor) ctxColor.textContent = window.i18n.t('ctx.color_set');
   }
@@ -11191,6 +11192,7 @@ function setupSplitView() {
       if (!typed || !typed.trim() || typed.trim() === oldLeaf) return;
       let finalName;
       try { finalName = await window.inkwell.renameAttachment(oldRel, typed.trim()); } catch (_) { return; }
+      migrateNoteColorPath(`attachments/${oldRel}`, `attachments/${finalName}`);
       if (!finalName || finalName === oldRel) { try { refreshAttachmentChips(); } catch (_) {} return; }
       // Patch the OPEN note's in-memory content (main already patched the saved notes).
       const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
