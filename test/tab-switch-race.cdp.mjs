@@ -1,0 +1,122 @@
+// A tab must never show (or save) ANOTHER note's text.
+//
+// 16/12/2026: search, click a result, then click a tab that was already open — right
+// title, wrong note underneath. Opening a note reads it from disk; a tab clicked before
+// the answer came back got that answer put in ITS editor. Same family: a save, the
+// typing debounce and a sync refresh that finish after the tab has changed.
+//
+// Each case fires both actions in one tick, so the read/save is always still pending.
+//
+//   run: npm run test:tabrace     (needs xvfb-run: dnf install xorg-x11-server-Xvfb)
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn, execSync } from 'node:child_process';
+
+const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ELECTRON = `${REPO}/node_modules/electron/dist/electron`;
+const PORT = 9387;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let xvfb = true;
+try { execSync('command -v xvfb-run', { stdio: 'ignore' }); }
+catch {
+  xvfb = false;
+  if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) { console.log('SKIP: no xvfb-run and no display'); process.exit(0); }
+}
+
+const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'amelie-tabrace-'));
+const HOME = `${ROOT}/home`, VAULT = `${HOME}/vault`;
+const head = '---\ncreated: 2026-10-13 09:00\nmodified: 2026-10-13 09:00\n---\n\n';
+fs.mkdirSync(`${HOME}/.local/share/amelie`, { recursive: true });
+fs.mkdirSync(`${VAULT}/notes`, { recursive: true });
+for (const n of ['alpha', 'beta', 'gamma']) fs.writeFileSync(`${VAULT}/notes/${n}.md`, head + `# ${n}\n\nbody-of-${n}\n`);
+fs.writeFileSync(`${HOME}/.local/share/amelie/amelie.json`, JSON.stringify({ vaultPath: VAULT, encryption: { enabled: false } }));
+fs.writeFileSync(`${HOME}/.local/share/amelie/settings.json`, JSON.stringify({ autoSaveSeconds: 30, sync: { enabled: false } }));
+
+const eargs = ['.', `--remote-debugging-port=${PORT}`, '--no-sandbox', '--password-store=basic'];
+const env = { ...process.env, HOME, ELECTRON_RUN_AS_NODE: undefined };
+const child = xvfb
+  ? spawn('xvfb-run', ['-a', '-s', '-screen 0 1400x900x24', ELECTRON, ...eargs, '--ozone-platform=x11', '--disable-gpu'],
+      { cwd: REPO, env: { ...env, XDG_SESSION_TYPE: 'x11', WAYLAND_DISPLAY: '' }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
+  : spawn(ELECTRON, eargs, { cwd: REPO, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+process.on('exit', () => { try { process.kill(-child.pid, 'SIGKILL'); } catch (_) {} fs.rmSync(ROOT, { recursive: true, force: true }); });
+let err = ''; child.stderr.on('data', d => { err += d; });
+setTimeout(() => { console.error('TIMEOUT\n' + err.slice(-1200)); process.exit(2); }, 90000);
+
+let target = null;
+for (let i = 0; i < 40 && !target; i++) {
+  await sleep(500);
+  try { target = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find(t => t.type === 'page' && /index\.html/.test(t.url)); } catch (_) {}
+}
+if (!target) { console.error('no app\n' + err.slice(-1200)); process.exit(1); }
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+let id = 0; const pending = new Map();
+ws.onmessage = e => { const m = JSON.parse(e.data); if (pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
+const ev = x => new Promise(res => {
+  const my = ++id;
+  pending.set(my, m => res(m.result?.result?.value ?? JSON.stringify(m.result?.exceptionDetails?.exception?.description || m.result)));
+  ws.send(JSON.stringify({ id: my, method: 'Runtime.evaluate', params: { expression: x, awaitPromise: true, returnByValue: true } }));
+  setTimeout(() => { if (pending.delete(my)) res('<<timeout>>'); }, 25000);
+});
+await sleep(1800);
+
+const results = [];
+const check = (n, pass, detail = '') => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'}  ${n}${pass ? '' : `\n        ${detail}`}`); };
+const disk = n => fs.readFileSync(`${VAULT}/notes/${n}.md`, 'utf8');
+const shown = () => ev(`JSON.stringify({ title: noteTitle.value, tab: getActiveTab().path, text: editor.value, cached: getActiveTab().content })`).then(JSON.parse);
+const isNote = (s, n) => s.tab === n + '.md' && s.title === n && s.text.includes('body-of-' + n) && s.cached.includes('body-of-' + n);
+// Two tabs, alpha and beta, both loaded; beta on screen.
+const reset = async () => {
+  await ev(`(async () => { clearTimeout(state.saveTimer); tabs.forEach(t => t.isDirty = false); while (tabs.length) await closeTab(0);
+    openTab({ path: 'alpha.md', name: 'alpha' }); await new Promise(r => setTimeout(r, 300));
+    openTab({ path: 'beta.md', name: 'beta' }); await new Promise(r => setTimeout(r, 300)); })()`);
+};
+
+for (const mode of ['edit', 'preview']) {
+  await reset();
+  await ev(`setViewMode('${mode}')`);
+  await ev(`(() => { searchInput.value = 'body-of-gamma'; searchInput.dispatchEvent(new Event('input')); })()`);
+  await sleep(900);
+  const hit = await ev(`(() => { const r = document.querySelector('#search-results .sr-item'); if (!r) return 'no result'; r.click(); switchTab(0); return 'clicked'; })()`);
+  await sleep(700);
+  let s = await shown();
+  check(`${mode}: search result, then the tab already open: that tab shows its own note`, hit === 'clicked' && isNote(s, 'alpha'), hit + ' ' + JSON.stringify(s));
+  check(`${mode}: ...and so does the rendered page`, !/body-of-gamma/.test(await ev(`previewContent.textContent`)));
+  await ev(`switchTab(1)`); await sleep(500);
+  s = await shown();
+  check(`${mode}: the searched note is in the other tab, whole`, isNote(s, 'gamma'), JSON.stringify(s));
+}
+await ev(`setViewMode('edit')`);
+
+await reset();
+await ev(`(() => { editor.value += 'typed-in-beta'; getActiveTab().isDirty = true; saveCurrentNote(); switchTab(0); })()`);
+await sleep(700);
+await ev(`switchTab(1)`); await sleep(400);
+let s = await shown();
+check('a save that ends after the tab changed leaves the saved tab its own text', isNote(s, 'beta') && /typed-in-beta/.test(s.text), JSON.stringify(s));
+check('...and the file got it', /typed-in-beta/.test(disk('beta')) && !/body-of-alpha/.test(disk('beta')), disk('beta'));
+
+await reset();
+await ev(`(() => { editor.value += 'first '; getActiveTab().isDirty = true; saveCurrentNote(); editor.value += 'second'; getActiveTab().isDirty = true; })()`);
+await sleep(500);
+check('words typed while a save is running still count as unsaved', (await ev(`String(getActiveTab().isDirty)`)) === 'true');
+
+await reset();
+await ev(`(() => { _onCmChange(); switchTab(0); })()`);
+await sleep(700);
+check('the typing debounce does not copy the next note into the tab you left',
+  !(await ev(`tabs[1].content`)).includes('body-of-alpha'), await ev(`tabs[1].content`));
+
+await reset();
+fs.writeFileSync(`${VAULT}/notes/beta.md`, head + '# beta\n\nbody-of-beta from-share\n');
+await ev(`(() => { refreshOpenNotesFromDisk(['beta.md']); switchTab(0); })()`);
+await sleep(700);
+s = await shown();
+check('a sync refresh that ends after the tab changed stays out of the new tab', isNote(s, 'alpha'), JSON.stringify(s));
+
+check('no file holds another note', ['alpha', 'beta', 'gamma'].every(n => ['alpha', 'beta', 'gamma'].every(o => o === n || !disk(n).includes('body-of-' + o))));
+
+console.log(`\n${results.every(Boolean) ? `all ${results.length}` : `${results.filter(Boolean).length}/${results.length}`} passed`);
+process.exit(results.every(Boolean) ? 0 : 1);

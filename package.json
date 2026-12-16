@@ -44,6 +44,7 @@
     "test:redrop": "node test/media-redrop-single-home.cdp.mjs",
     "test:dropnote": "node test/media-drop-into-note-folder.cdp.mjs",
     "test:pdfdrop": "node test/pdf-drop-sidebar.cdp.mjs",
+    "test:tabrace": "node test/tab-switch-race.cdp.mjs",
     "test:noterefresh": "node test/open-note-refreshed-after-sync.cdp.mjs",
     "test:leftclick": "node test/editor-click-left-of-text.cdp.mjs",
     "test:footnote": "node test/footnote-link.cdp.mjs",

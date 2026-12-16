@@ -284,7 +284,11 @@ async function closeTab(idx, e) {
   renderTabBar();
 }
 
+// Bumped by every switchTab: one still waiting for its note's text can tell that a
+// newer one has taken over the editor.
+let _switchSeq = 0;
 async function switchTab(idx) {
+  const _seq = ++_switchSeq;
   // Any popup tied to the previous note (e.g. wiki-link autocomplete) must
   // not survive across notes.
   try { hideLinkPopup(); } catch(_) {}
@@ -478,7 +482,14 @@ async function switchTab(idx) {
 
   // Load content if not yet cached
   if (!tab.content && tab.path) {
-    tab.content = await window.inkwell.readNote(tab.path).catch(() => '');
+    const _path = tab.path;
+    const _read = await window.inkwell.readNote(_path).catch(() => '');
+    // Another tab was clicked while this note was being read: the editor is no longer
+    // ours. Carrying on put THIS note's text under the OTHER tab's title, and the next
+    // edit there would have saved it into that file (16/12/2026: search, click a result,
+    // click a tab already open). The tab stays empty and reads again when you return.
+    if (_seq !== _switchSeq || getActiveTab() !== tab || tab.path !== _path) return;
+    tab.content = _read;
     // Drop any legacy `<!-- amelie:colw -->` line (widths migrate to localStorage) so
     // the stray "amelie" text is gone from the source too — in memory only, no dirty
     // flag: the file is rewritten clean on the note's next real edit, not on open.
@@ -1370,7 +1381,10 @@ function _onCmChange() {
   // materialization were O(document) and caused multi-second stalls on big pastes;
   // they aren't needed while editing in CM — autosave reads editor.value directly.)
   clearTimeout(_cmLightTimer);
+  const _lightPath = tab && tab.path;
   _cmLightTimer = setTimeout(() => {
+    // Moved to another note in these 300ms: the editor's text is not this tab's.
+    if (getActiveTab() !== tab || (tab && tab.path !== _lightPath)) return;
     // Keep the in-memory tab content current so a programmatic reload can't revert
     // to a stale version (removing this in v907 caused pastes to vanish on reload).
     try { if (tab) tab.content = editor.value; } catch (_) {}
@@ -4081,14 +4095,24 @@ async function saveCurrentNote() {
   if (!tab.isDirty) return;
   const _saveT0 = (typeof performance !== 'undefined') ? performance.now() : 0;
   const _saveVal = editor.value;
-  await window.inkwell.writeNote(tab.path, _saveVal);
+  const _savePath = tab.path;
+  await window.inkwell.writeNote(_savePath, _saveVal);
   try { if (_cmActive && window.inkwell.debugLog) window.inkwell.debugLog('SAVE writeNote ' + Math.round(performance.now() - _saveT0) + 'ms len=' + _saveVal.length); } catch (_) {}
-  tab.content = editor.value;
-  tab.isDirty = false;
+  // The write takes a moment, and the editor may hold another note by now: what was
+  // saved is _saveVal, never "whatever is on screen". Reading the editor here gave the
+  // saved tab the text of the tab you had just moved to (16/12/2026).
+  if (tab.path !== _savePath) return;          // the tab went on to another note
+  const _onScreen = getActiveTab() === tab;
+  const _now = _onScreen ? editor.value : tab.content;
+  tab.content = _now;
+  tab.isDirty = _now !== _saveVal;             // typed during the write → still unsaved
   tab.modified = Date.now();
   noteSaved(tab);
-  updateNoteMeta(tab);
-  setSavedState(true);
+  if (_onScreen) {
+    updateNoteMeta(tab);
+    setSavedState(!tab.isDirty);
+    if (tab.isDirty) scheduleAutosave();
+  }
   renderTabBar();
 }
 
@@ -15879,7 +15903,6 @@ function updateSyncButtonVisibility() {
  */
 async function refreshOpenNotesFromDisk(paths) {
   const want = Array.isArray(paths) && paths.length ? new Set(paths) : null;
-  const active = getActiveTab();
   let held = 0;
   for (const t of tabs) {
     if (!t || t.type || !t.path) continue;
@@ -15887,10 +15910,15 @@ async function refreshOpenNotesFromDisk(paths) {
     // Dirty: leave it alone. Only say so when the pass really did write THIS file —
     // on a refreshAll there is no list to be sure with, and a guess would cry wolf.
     if (t.isDirty) { if (want) held++; continue; }
-    const fresh = await window.inkwell.readNote(t.path).catch(() => null);
+    const _path = t.path;
+    const fresh = await window.inkwell.readNote(_path).catch(() => null);
+    // Asked again after the read: meanwhile the tab can have moved to another note, or
+    // been typed in, and the tab on screen can be a different one.
+    if (t.path !== _path) continue;
+    if (t.isDirty) { if (want) held++; continue; }
     if (fresh == null || fresh === t.content) continue;
     t.content = fresh;
-    if (t !== active) continue;        // a background tab reads it when you go back
+    if (t !== getActiveTab()) continue;        // a background tab reads it when you go back
     // On screen now. The caret and the scroll stay where they were, clamped to what
     // is still there — the text under them just changed.
     const pos = Math.min(editor.selectionStart || 0, fresh.length);
