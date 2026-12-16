@@ -770,7 +770,9 @@ html.is-mac #titlebar { padding-left: 72px; }
    about 2.3 the eye cannot separate two colours at all), so hovering read as selecting.
    Mixing the text colour in lifts a dark theme and deepens a light one: always a step
    away from the plain row, in every theme, whatever the accent happens to be. */
-.tree-folder:hover, .tree-note:hover {
+/* Not while the right-click menu is open: only the row it acts on is marked (setupContextMenu).
+   :where() adds no weight, so the open/selected rows keep winning over the hover as before. */
+:where(body:not(.ctx-menu-open)) .tree-folder:hover, :where(body:not(.ctx-menu-open)) .tree-note:hover {
   background: color-mix(in srgb, var(--text-1) 10%, transparent);
 }
 /* A note has no folder icon/chevron, so its name sat ~23px left of the folder names on the

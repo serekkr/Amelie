@@ -3017,6 +3017,11 @@ function renderTree() {
   persistOpenFolders();
   // Restore the scroll position the rebuild wiped (see _savedScroll above).
   try { if (fileTree && _savedScroll) fileTree.scrollTop = _savedScroll; } catch (_) {}
+  // A redraw under an open context menu (a sync, a save) must not lose its row.
+  if (document.body.classList.contains('ctx-menu-open') && state.contextTarget) {
+    const hit = _treeRows().find(r => r.path === state.contextTarget.path);
+    if (hit) { hit.el.classList.add('ctx-target'); _placeCtxOutline(hit.el); }
+  }
 }
 
 // Every folder key in the tree, flat — what "open everything" has to put into
@@ -10174,7 +10179,16 @@ function setupContextMenu() {
   });
   // Clear the right-click target highlight on the next click — a menu item (action done)
   // or anywhere outside. Capture phase so it runs regardless of what the click lands on.
-  document.addEventListener('click', clearCtxTarget, true);
+  // Not on "Color…": the palette opens beside the menu, which is still acting on that row.
+  document.addEventListener('click', e => { if (!e.target.closest?.('#ctx-color')) clearCtxTarget(); }, true);
+  // While the menu is open the other rows do not light up under the pointer: the menu acts
+  // on the row that was right-clicked, and a second lit row says otherwise (16/12/2026).
+  // Watched rather than set by hand: the menu is closed from a dozen places.
+  new MutationObserver(() => {
+    const open = menu.style.display === 'block';
+    document.body.classList.toggle('ctx-menu-open', open);
+    if (!open) clearCtxTarget();
+  }).observe(menu, { attributes: true, attributeFilter: ['style'] });
 
   // Right-click on empty area of file tree → create note/folder at root
   $('file-tree').addEventListener('contextmenu', e => {
