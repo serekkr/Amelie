@@ -94,7 +94,7 @@
   "dependencies": {
     "hash-wasm": "^4.12.0",
     "pdf-lib": "^1.17.1",
-    "tar": "^8.1.7",
+    "tar": "^8.1.9",
     "webdav": "^5.5.0"
   },
   "build": {
@@ -149,6 +149,7 @@
     "http-cache-semantics": "^4.3.0",
     "fast-xml-parser": "^5.12.1",
     "dompurify": "^3.5.1",
+    "semver@^7.0.0": "^7.8.6",
     "tar": "$tar"
   }
 }
