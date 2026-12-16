@@ -106,7 +106,9 @@ const before = await colors();
 await arrives('{ half a fi');
 check('a damaged file: colours kept, file not overwritten', JSON.stringify(await colors()) === JSON.stringify(before) && fs.readFileSync(F, 'utf8') === '{ half a fi');
 fs.rmSync(F); await ev(`loadTree()`); await sleep(400);
-const m = fs.statSync(F).mtimeMs; await ev(`loadTree()`); await ev(`loadTree()`); await sleep(400);
+const w1 = fs.statSync(F).mtimeMs; await sleep(5000);
+check('written once more after the 3 s the sync cannot see', fs.statSync(F).mtimeMs > w1 + 3000);
+const m = fs.statSync(F).mtimeMs; await ev(`loadTree()`); await ev(`loadTree()`); await sleep(5000);
 check('nothing new: the file is not rewritten (no endless syncing)', fs.statSync(F).mtimeMs === m);
 
 console.log(`\n${results.every(Boolean) ? `all ${results.length}` : `${results.filter(Boolean).length}/${results.length}`} passed`);
