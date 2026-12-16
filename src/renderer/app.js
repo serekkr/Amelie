@@ -9733,23 +9733,6 @@ function mergeNoteColors(file) {
   return fileStale ? out : null;
 }
 let _noteColorsQueue = Promise.resolve();
-// The sync takes a file as changed only when it is more than 3 s newer than the last time it
-// synced it. A colour written within those 3 s — colouring several notes in a row, or
-// answering a file that has just come down — would stay on this device. So the file is
-// written once more when they are over.
-let _noteColorsConfirm = null;
-function _confirmNoteColors() {
-  clearTimeout(_noteColorsConfirm);
-  _noteColorsConfirm = setTimeout(() => {
-    _noteColorsQueue = _noteColorsQueue.then(async () => {
-      const file = await window.inkwell.readNoteColors();
-      if (!file) return;
-      const next = mergeNoteColors(file) || file;
-      _storeNoteColorsLocally();
-      await window.inkwell.writeNoteColors(next);
-    }).catch(() => {});
-  }, 4000);
-}
 // One at a time: two overlapping read-merge-writes would lose the first one's write.
 function loadNoteColorsFromVault(force = false) {
   const run = async () => {
@@ -9759,10 +9742,7 @@ function loadNoteColorsFromVault(force = false) {
     const next = mergeNoteColors(file);
     _storeNoteColorsLocally();
     // A colour just chosen is written at once; the rest waits for a sync in progress to end.
-    if (next && (force || !_syncEngineBusy)) {
-      await window.inkwell.writeNoteColors(next);
-      _confirmNoteColors();
-    } else if (next) _confirmNoteColors();
+    if (next && (force || !_syncEngineBusy)) await window.inkwell.writeNoteColors(next);
   };
   return (_noteColorsQueue = _noteColorsQueue.then(run, run).catch(() => {}));
 }

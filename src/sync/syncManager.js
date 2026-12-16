@@ -1018,11 +1018,12 @@ class SyncManager {
     if (localSig === this._twLocalSig && remoteSig === this._twRemoteSig) return;   // nothing moved
 
     await this.runTwoway({ manual: false });
-    // Re-baseline AFTER the pass: our own upload changed the remote, and without
-    // this every tick would see a difference and sync again forever.
-    this._twLocalSig = this._vaultSignature();
-    try { this._twRemoteSig = await this._twowayRemoteSignature(); }
-    catch (_) { this._twRemoteSig = undefined; }
+    // Remember what was seen BEFORE the pass, not after it: a note saved, or an edit
+    // arriving from the phone, while the pass ran used to be recorded as already synced
+    // and then waited for some other change (16/12/2026). What the pass itself moved
+    // costs one more pass at the next tick, which finds nothing to do and settles.
+    this._twLocalSig = localSig;
+    this._twRemoteSig = remoteSig;
   }
 
   /**
@@ -1786,6 +1787,9 @@ class SyncManager {
   static get _MARK_SYNC()   { return '.amelie-sync'; }
   /** How many WebDAV requests ride together. See the transfer loop in _twowayWebdav. */
   static get _WEBDAV_PAR() { return 6; }
+  // How much later than its own last recorded time a file must be to count as changed:
+  // only room for a time that loses its fractions on the way (see _twowayDecide).
+  static get _SAME_FILE_MS() { return 10; }
   static get _MARK_TEXT() {
     return {
       '.amelie-backup': 'This folder is used by Amelie as a BACKUP repository (notes, attachments, dated snapshots and .tar.gz archives).\nTo use this folder for another purpose, DELETE this file.\n',
@@ -2580,8 +2584,14 @@ class SyncManager {
    * Delete propagation only fires when propagateDeletes is on AND the file had a
    * baseline (was in sync before); a delete never beats a concurrent edit on the
    * other side (that side's edit is resurrected instead).
+   *
+   * Two tolerances, because there are two questions. TOL is for L against R, two
+   * different clocks. Against the BASELINE each side is compared with its own earlier
+   * time, same file and same clock, so any later time is a change: with the 3 s
+   * tolerance there, a note saved within 3 s of its last sync was skipped, and the skip
+   * then recorded the new time as synced — that edit never left (16/12/2026).
    */
-  _twowayDecide(L, R, base, firstRun, conflictCopies, propagateDeletes, TOL = 3000) {
+  _twowayDecide(L, R, base, firstRun, conflictCopies, propagateDeletes, TOL = 3000, SAME = SyncManager._SAME_FILE_MS) {
     const has = v => v != null;
     if (!has(L) && !has(R)) return { action: 'skip' };
     if (!has(L) && has(R)) {
@@ -2589,13 +2599,13 @@ class SyncManager {
       // (in sync before), a local disappearance = an on-purpose delete → remove
       // it on the share, UNLESS the remote changed since (edited elsewhere) →
       // resurrect that edit instead.
-      if (propagateDeletes && base) return (R > base.r + TOL) ? { action: 'download' } : { action: 'delete-remote' };
+      if (propagateDeletes && base) return (R > base.r + SAME) ? { action: 'download' } : { action: 'delete-remote' };
       return { action: 'download' };
     }
     if (has(L) && !has(R)) {
       // Present locally, absent remotely (mirror): deleted on the other PC →
       // remove here, unless we edited it locally since the baseline → keep mine.
-      if (propagateDeletes && base) return (L > base.l + TOL) ? { action: 'upload' } : { action: 'delete-local' };
+      if (propagateDeletes && base) return (L > base.l + SAME) ? { action: 'upload' } : { action: 'delete-local' };
       return { action: 'upload' };
     }
     // Both present. No baseline (first sync of the share, or a pre-existing
@@ -2605,14 +2615,32 @@ class SyncManager {
       if (Math.abs(L - R) <= TOL) return { action: 'adopt' };
       return L >= R ? { action: 'upload' } : { action: 'download' };
     }
-    const localChanged  = L > base.l + TOL;
-    const remoteChanged = R > base.r + TOL;
+    const localChanged  = L > base.l + SAME;
+    const remoteChanged = R > base.r + SAME;
     if (!localChanged && !remoteChanged) return { action: 'skip' };
     if (localChanged && !remoteChanged)  return { action: 'upload' };
     if (!localChanged && remoteChanged)  return { action: 'download' };
     if (conflictCopies) return { action: 'conflict', winner: L >= R ? 'local' : 'remote' };
     return L >= R ? { action: 'upload' } : { action: 'download' };
   }
+
+  /**
+   * After a pass: give the files WE uploaded the server's own time as baseline, instead
+   * of this PC's. Only those: pinning every file also marked as seen whatever another
+   * device had written while the pass ran, and that edit never came down (16/12/2026).
+   * No listing (`after` null) → keep our clock plus a margin, so a server a little ahead
+   * does not look edited; the next pass settles it on the real time.
+   */
+  static _pinOurs(st, ours, after) {
+    for (const rel of ours) {
+      if (!st[rel] || typeof st[rel] !== 'object') continue;
+      if (after && (rel in after)) st[rel].r = after[rel];
+      else if (!after) st[rel].r += 3000;
+    }
+  }
+
+  /** The time a file really has on this disk, or `fallback` if it cannot be read. */
+  static _mtimeOr(abs, fallback) { try { return fs.statSync(abs).mtimeMs; } catch (_) { return fallback; } }
 
   /**
    * Would a pass deleting `n` of `total` files be a mass delete worth stopping for?
@@ -2799,9 +2827,10 @@ class SyncManager {
     // dropped half-way) must NOT end as a success: it is reported once at the end,
     // after the state is saved (serekkr 08/12/2026).
     const xferFail = { n: 0, first: null };
+    const ours = new Set();   // uploaded by this pass: the only baselines carrying our clock
     const uploadRel = async (rel) => {
       // put creates the parent folders on the share automatically (mkdirp).
-      try { await this._smb(cfg, ['put', absOf(rel), base + '/' + rel], { timeout: 600000 }); return true; }
+      try { await this._smb(cfg, ['put', absOf(rel), base + '/' + rel], { timeout: 600000 }); ours.add(rel); return true; }
       catch (e) { xferFail.n++; if (!xferFail.first) xferFail.first = e.message; return false; }
     };
     const downloadRel = async (rel, destAbs) => {
@@ -2887,7 +2916,7 @@ class SyncManager {
       } else if (d.action === 'upload') {
         if (await uploadRel(rel)) { uploaded++; log.push(['up', rel]); st[rel] = { r: Date.now(), l: L }; }
       } else if (d.action === 'download') {
-        if (await downloadRel(rel)) { downloaded++; log.push(['down', rel]); try { const t = R / 1000; fs.utimesSync(absOf(rel), t, t); } catch (_) {} st[rel] = { r: R, l: R }; }
+        if (await downloadRel(rel)) { downloaded++; log.push(['down', rel]); try { const t = R / 1000; fs.utimesSync(absOf(rel), t, t); } catch (_) {} st[rel] = { r: R, l: SyncManager._mtimeOr(absOf(rel), R) }; }
       } else if (d.action === 'delete-remote') {
         if (await deleteRemoteRel(rel)) { deleted++; log.push(['del-remote', rel]); delete st[rel]; approvedDel.delete(rel); console.warn('[Two-way] deleted on share (propagated):', rel); }
       } else if (d.action === 'delete-local') {
@@ -2937,7 +2966,7 @@ class SyncManager {
           try { fs.unlinkSync(tmpAbs); } catch (_) {}
           try { fs.renameSync(abs, cAbs); } catch (_) {}
           if (await downloadRel(rel)) {
-            downloaded++; try { const t = R / 1000; fs.utimesSync(abs, t, t); } catch (_) {} st[rel] = { r: R, l: R };
+            downloaded++; try { const t = R / 1000; fs.utimesSync(abs, t, t); } catch (_) {} st[rel] = { r: R, l: SyncManager._mtimeOr(abs, R) };
             await pushConflictCopy(cRel);
             conflicts++; log.push(['conflict', rel, cRel]);
             console.warn('[Two-way] conflict on', rel, '→ kept both (remote wins)');
@@ -2955,11 +2984,11 @@ class SyncManager {
     // would resurrect a local deletion (delete misread as a remote edit) or cause
     // spurious re-downloads. Re-list once and pin baseline.r to the REAL remote
     // mtime so subsequent comparisons are against the server's own clock.
+    let pinned = false;
     try {
       const { map: after, dirs } = await this._smbListRecursive(cfg, base, { withDirs: true });
-      for (const rel of Object.keys(st)) {
-        if (st[rel] && typeof st[rel] === 'object' && (rel in after)) st[rel].r = after[rel];
-      }
+      SyncManager._pinOurs(st, ours, after);
+      pinned = true;
       // …and while the listing is in hand, take away the folders nothing is left in.
       // They are only there because files were put in them, so an empty one is the
       // shadow of a deletion — 162 of them stood on serekkr's share after a vault was
@@ -2986,6 +3015,7 @@ class SyncManager {
         }
       }
     } catch (_) {}
+    if (!pinned) SyncManager._pinOurs(st, ours, null);
 
     // Envelope vault header (.amelie-vault.json) — transport it alongside notes/
     // and attachments/ so a 2nd PC syncing this share adopts the wrapped DEK +
@@ -3157,6 +3187,7 @@ class SyncManager {
     };
     const remoteOf = (rel) => base + '/' + rel;
     const xferFail = { n: 0, first: null };   // see _twowaySamba
+    const ours = new Set();
     const uploadRel = async (rel) => {
       try {
         const abs = absOf(rel);
@@ -3171,12 +3202,13 @@ class SyncManager {
         if (big) {
           try {
             const ok = await this._webdavChunkedUpload(abs, (base + '/' + rel).replace(/^\/+/, ''), wcfg);
-            if (ok) return true;   // caricato a chunk; se false (non Nextcloud) cade al PUT singolo
+            if (ok) { ours.add(rel); return true; }   // caricato a chunk; se false (non Nextcloud) cade al PUT singolo
           } catch (e) {
             console.warn('[Two-way WebDAV] chunked upload failed, single PUT:', rel, e.message);
           }
         }
         await client.putFileContents(remoteOf(rel), fs.readFileSync(abs), { overwrite: true });
+        ours.add(rel);
         return true;
       } catch (e) { console.warn('[Two-way WebDAV] upload failed', rel, e.message); xferFail.n++; if (!xferFail.first) xferFail.first = SyncManager._webdavFailureText(e); return false; }
     };
@@ -3260,7 +3292,7 @@ class SyncManager {
       if (d.action === 'upload') {
         if (await uploadRel(rel)) { uploaded++; log.push(['up', rel]); st[rel] = { r: Date.now(), l: L }; }
       } else if (d.action === 'download') {
-        if (await downloadRel(rel)) { downloaded++; log.push(['down', rel]); try { const t = R / 1000; fs.utimesSync(absOf(rel), t, t); } catch (_) {} st[rel] = { r: R, l: R }; }
+        if (await downloadRel(rel)) { downloaded++; log.push(['down', rel]); try { const t = R / 1000; fs.utimesSync(absOf(rel), t, t); } catch (_) {} st[rel] = { r: R, l: SyncManager._mtimeOr(absOf(rel), R) }; }
       } else if (d.action === 'delete-remote') {
         if (await deleteRemoteRel(rel)) { deleted++; log.push(['del-remote', rel]); delete st[rel]; approvedDel.delete(rel); console.warn('[Two-way WebDAV] deleted on server (propagated):', rel); }
       } else if (d.action === 'delete-local') {
@@ -3319,7 +3351,7 @@ class SyncManager {
           try { fs.unlinkSync(tmpAbs); } catch (_) {}
           try { fs.renameSync(abs, cAbs); } catch (_) {}
           if (await downloadRel(rel)) {
-            downloaded++; try { const t = R / 1000; fs.utimesSync(abs, t, t); } catch (_) {} st[rel] = { r: R, l: R };
+            downloaded++; try { const t = R / 1000; fs.utimesSync(abs, t, t); } catch (_) {} st[rel] = { r: R, l: SyncManager._mtimeOr(abs, R) };
             await pushConflictCopy(cRel); conflicts++; log.push(['conflict', rel, cRel]);
             console.warn('[Two-way WebDAV] conflict on', rel, '→ kept both (remote wins)');
           } else { try { fs.renameSync(cAbs, abs); } catch (_) {} }
@@ -3333,10 +3365,8 @@ class SyncManager {
     // full listing is not cheap — 9 MB of XML off a vault this size.
     let after = null;
     if (uploaded > 0) {
-      try {
-        after = await this._webdavTwowayList(client, base);
-        for (const rel of Object.keys(st)) { if (st[rel] && typeof st[rel] === 'object' && (rel in after)) st[rel].r = after[rel]; }
-      } catch (_) {}
+      try { after = await this._webdavTwowayList(client, base); } catch (_) {}
+      SyncManager._pinOurs(st, ours, after);
     }
 
     // Envelope header (.amelie-vault.json) — newer mtime wins, never deleted.
