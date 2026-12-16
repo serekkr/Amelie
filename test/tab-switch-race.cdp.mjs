@@ -150,6 +150,37 @@ check('the same note in two tabs: what is saved in one is in the other', isNote(
 await reset();
 check('the editor takes no typing while a note is still being read', (await ev(`(async () => { const p = openTab({ path: 'gamma.md', name: 'gamma' }); const ro = _cmHandle.view.state.readOnly; await p; return ro + ' ' + _cmHandle.view.state.readOnly; })()`)) === 'true false');
 
+// Searching INSIDE a note (Ctrl+F), then changing tab: by click, by closing, by opening
+// another note. alpha holds the word 3 times, beta once, gamma never.
+{
+  const body = { alpha: 'zeta one\n\nzeta two\n\nzeta three', beta: 'only one zeta', gamma: 'none here' };
+  const seed = {};
+  for (const n of Object.keys(body)) fs.writeFileSync(`${VAULT}/notes/${n}.md`, seed[n] = head + `# ${n}\n\nbody-of-${n}\n\n${body[n]}\n`);
+  const find = w => ev(`(async () => { openNoteSearch(); const i = document.getElementById('note-search-input'); i.value = '${w}'; i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 200)); return document.getElementById('note-search-count').textContent; })()`);
+  const bar = () => ev(`JSON.stringify({ open: document.getElementById('note-search-bar').style.display === 'flex', n: noteSearchMatches.length, marks: previewContent.querySelectorAll('mark.note-search-highlight').length, cm: document.querySelectorAll('#cm-mount [class*="search"]').length })`).then(JSON.parse);
+  const ways = {
+    'clicking the other tab': [`document.querySelectorAll('#tab-list .note-tab')[0].click()`, 'alpha'],
+    'closing the tab': [`closeTab(1)`, 'alpha'],
+    'opening a note from the tree': [`openNote({ path: 'gamma.md', name: 'gamma' })`, 'gamma'],
+    'the next-note arrow': [`navigateNote('next')`, 'delta|gamma'],
+  };
+  for (const mode of ['edit', 'view']) {
+    for (const [how, [js, to]] of Object.entries(ways)) {
+      await reset(); await ev(`(setStickyViewMode('${mode}'), setViewMode('${mode}'), 0)`); await sleep(200);
+      const count = await find('zeta'); await ev(`(noteSearchStep(1), 0)`);
+      await ev(`(${js}, 0)`); await sleep(600);
+      const x = await shown(), b = await bar(), name = x.title;
+      check(`${mode}: search in the note, then ${how}: right note`, to.split('|').includes(name) && isNote(x, name) && (mode === 'edit' || !/body-of-beta/.test(await ev(`previewContent.textContent`))), count + ' ' + JSON.stringify(x));
+      check(`${mode}: ...and the old note's matches are gone`, !b.open && !b.n && !b.marks && !b.cm, JSON.stringify(b));
+      const again = await find('zeta');
+      check(`${mode}: ...searching again counts in THIS note`, name === 'alpha' ? /3$/.test(again) : !/[1-9]$/.test(again), again);
+      await ev(`(closeNoteSearch(), 0)`);
+    }
+  }
+  await ev(`(setStickyViewMode('edit'), setViewMode('edit'), 0)`); await sleep(500);
+  check('searching inside a note never changes a file', Object.keys(seed).every(n => disk(n) === seed[n]));
+}
+
 check('no file holds another note', ['alpha', 'beta', 'gamma'].every(n => ['alpha', 'beta', 'gamma'].every(o => o === n || !disk(n).includes('body-of-' + o))));
 
 console.log(`\n${results.every(Boolean) ? `all ${results.length}` : `${results.filter(Boolean).length}/${results.length}`} passed`);

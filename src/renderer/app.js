@@ -384,6 +384,10 @@ async function switchTab(idx) {
   // a different note, or any special view (draw/pdf). A same-note
   // refresh (sync, spurious re-open) keeps it: tab.path still matches _tocPath.
   if (tocVisible && (tab.type || tab.path !== _tocPath)) closeTOC();
+  // Same for the search inside the note: its matches are places in the note you are
+  // leaving. Left open, it showed that note's count over this one and Enter jumped to
+  // spots that had nothing to do with it. (currentPath is still the old note here.)
+  if ((tab.type || tab.path !== state.currentPath) && $('note-search-bar')?.style.display === 'flex') { try { closeNoteSearch(); } catch (_) {} }
 
   // CM engine: is this a reload of the note CM ALREADY has loaded (same path)?
   // Then it's a spurious re-open (sync/refresh) — we must NOT reset value/cursor/
