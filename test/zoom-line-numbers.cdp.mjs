@@ -71,7 +71,7 @@ const check = (n, pass, d = '') => { results.push(!!pass); console.log(`${pass ?
 
 const send = (method, params) => new Promise(res => { const my = ++id; pending.set(my, res); ws.send(JSON.stringify({ id: my, method, params })); });
 await ev(`(async () => { await _openByPath('a1.md'); setViewMode('edit'); })()`); await sleep(900);
-const off = () => ev(`(() => { const L = [...document.querySelectorAll('#cm-mount .cm-line')].map(e => e.getBoundingClientRect().top + parseFloat(getComputedStyle(e).paddingTop)), N = [...document.querySelectorAll('#cm-mount .cm-lineNumbers .cm-gutterElement')].filter(e => e.offsetHeight && getComputedStyle(e).visibility !== 'hidden'); const tops = N.map(e => e.getBoundingClientRect().top);
+const off = () => ev(`(() => { const L = [...document.querySelectorAll('#cm-mount .cm-line')].map(e => e.getBoundingClientRect().top), N = [...document.querySelectorAll('#cm-mount .cm-lineNumbers .cm-gutterElement')].filter(e => e.offsetHeight && getComputedStyle(e).visibility !== 'hidden'); const tops = N.map(e => e.getBoundingClientRect().top);
   return JSON.stringify({ px: getComputedStyle(document.querySelector('#cm-mount .cm-scroller')).fontSize, lines: L.length, nums: N.length, worst: Math.max(...L.map(t => Math.min(...tops.map(x => Math.abs(x - t))))) }); })()`).then(JSON.parse);
 const fine = async n => { const o = await off(); check(`${n} (${o.px})`, o.nums >= o.lines && o.worst < 6, o); };
 await fine('at the start');
