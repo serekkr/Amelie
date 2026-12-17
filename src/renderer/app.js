@@ -21253,7 +21253,7 @@ function _simpleRow(label, onClick, onRemove) {
 
 // Every FILE in the vault — notes, drawings, PDFs, photos, audio, video — newest
 // MODIFIED first. One walk of the tree, not one per row.
-const RECENT_MAX = 30;
+const RECENT_MAX = 100;
 function _recentFiles(limit = RECENT_MAX) {
   const out = [];
   (function walk(nodes) {
