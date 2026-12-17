@@ -83,6 +83,7 @@ for (const gap of [0, 40, 250]) {
   await key('0', 48, 1); await fine('Ctrl+0');
 }
 await key('-', 189, 3); await fine('Ctrl+-'); await key('=', 187, 6); await fine('Ctrl+='); await key('0', 48, 1); await fine('Ctrl+0');
+await key('=', 187, 14); await fine('all the way in'); await key('-', 189, 20); await fine('all the way out'); await key('0', 48, 1); await fine('Ctrl+0');
 // Another font has rows of another height too.
 await ev(`(() => { const a = loadAppearance(); a.editorFontSize = 19; applyAppearance(a); applyNoteZoom(); })()`); await sleep(600); await fine('font size changed in the settings');
 await ev(`(() => { const a = loadAppearance(); a.editorFontSize = 15; a.editorFont = 'spacemono'; applyAppearance(a); applyNoteZoom(); })()`); await sleep(900); await fine('another font');
