@@ -171,5 +171,12 @@ check(`and once the window is wide again the strip is exactly where it was (rule
   !!back && !!before && back.strip === before.strip && back.gap === before.gap && tight(back)
     && !(parseFloat(stored) > CAP), JSON.stringify({ before, back, stored }));
 
+// The create row's icons keep their size and place when the sidebar is dragged wider
+// (serekkr 17/12/2026: "devono rimanere fisse le dimensioni").
+const icons = W => ev(`(async () => { document.getElementById('sidebar').style.width = ${W ? `'${W}px'` : "''"}; await new Promise(r => setTimeout(r, 300));
+  return JSON.stringify([...document.querySelectorAll('#sidebar-views .sidebar-view-btn')].map(b => Math.round(b.getBoundingClientRect().left) + ':' + Math.round(b.getBoundingClientRect().width))); })()`);
+const narrowIcons = await icons(0), wideIcons = await icons(620); await icons(0);
+check(`the create row stays the same with the sidebar dragged wide (${narrowIcons})`, !!narrowIcons && narrowIcons === wideIcons, JSON.stringify({ narrowIcons, wideIcons }));
+
 console.log(`\n${results.every(Boolean) ? `all ${results.length} passed` : `${results.filter(Boolean).length}/${results.length} —`}`);
 process.exit(results.every(Boolean) ? 0 : 1);

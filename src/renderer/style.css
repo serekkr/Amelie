@@ -4298,7 +4298,13 @@ body.split-open .pane-flash::after {
      now that they are bare icons, a wider share just means more air around the icon,
      and the dividers are what set the rhythm. The trade-off is deliberate: drag the
      sidebar wide and the icons do spread out, because filling the row is the point. */
-  flex: 1 1 0; max-width: none;
+  /* FIXED width since 17/12/2026: dragging the sidebar wider spread the icons apart, and
+     serekkr wants the row to stay as it is ("devono rimanere fisse le dimensioni"). 30px is
+     the share each one had at the default width, so nothing moves there; wider, the spare
+     room stays at the end of the row. They may still give a little (down to min-width, which
+     setupResize reads as the narrowest a button may get) when a large icon size meets the
+     narrowest sidebar, as they always could. */
+  flex: 0 1 30px; min-width: 26px;
   display: flex; align-items: center; justify-content: center;
   /* Icons on their own: no --bg-2 fill, no border, no rounded corner (as in the note
      header and the search lens). */

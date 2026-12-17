@@ -16685,7 +16685,7 @@ function setupResize() {
     // one. The buttons now share the row equally with no cap (max-width: none →
     // parseFloat gives NaN), so fall back to 26: an 18px icon plus a little air, the
     // narrowest one should ever get before it starts looking clipped.
-    const cap = parseFloat(getComputedStyle(btns[0]).maxWidth) || 26;
+    const cap = parseFloat(getComputedStyle(btns[0]).minWidth) || 26;
     const need = padX + btns.length * cap + gap * (btns.length - 1);
     return Math.max(FLOOR_W, Math.ceil(need * z));
   }
