@@ -3079,8 +3079,10 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
    (serekkr, 29/10/2026). Scoped to #remote-kind-seg[data-remote] so the transport
    pills (WireGuard/OpenVPN) and the Restore button don't get one. */
 /* Room on the left so the label (esp. the longer "Samba (VPN)") doesn't crowd the dot. */
-/* Status dots (serekkr 08/12/2026): one dot per ACTIVE job, side by side — GREEN = backup on,
-   CYAN = sync on. Only sync on → one cyan dot; both → green + cyan; nothing on → NO dot;
+/* Status dots (serekkr 08/12/2026): one dot per ACTIVE job, side by side — GREEN = sync on,
+   CYAN = backup on (swapped 17/12/2026, "invertiamo il colore tra verde e ciano"). Both on →
+   green on the left, cyan on the right: the same order as the Sync and Backup cards below.
+   Only one on → one dot of its colour; nothing on → NO dot;
    on but untested → one grey dot. */
 #remote-kind-seg .vpn-type-btn[data-remote] { padding-left: 26px; }
 /* Room for TWO dots side by side on every pill, always: the label no longer moves right
@@ -3094,8 +3096,8 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
   content: ''; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
   width: 7px; height: 7px; border-radius: 50%; background: var(--text-3);
 }
-#remote-kind-seg .vpn-type-btn[data-remote].dest-bk::after { background: var(--green); box-shadow: 0 0 6px var(--green); }
-#remote-kind-seg .vpn-type-btn[data-remote].dest-sy:not(.dest-bk)::after { background: #2ec4d6; box-shadow: 0 0 6px #2ec4d6; }
+#remote-kind-seg .vpn-type-btn[data-remote].dest-bk::after { background: #2ec4d6; box-shadow: 0 0 6px #2ec4d6; }
+#remote-kind-seg .vpn-type-btn[data-remote].dest-sy::after { background: var(--green); box-shadow: 0 0 6px var(--green); }
 #remote-kind-seg .vpn-type-btn[data-remote].dest-bk.dest-sy::before { left: 21px; background: #2ec4d6; box-shadow: 0 0 6px #2ec4d6; }
 /* The row spans the panel: the three destinations share the width, Restore sits at the
    right end (serekkr 10/12/2026: "pulsanti più larghi, con tutto verso la destra"). */
@@ -5994,10 +5996,11 @@ input, textarea, [contenteditable="true"] {
 #settings-modal #cfg-remote-dailytime,
 #settings-modal #cfg-twoway-dailytime { min-width: 100px; }
 
-/* The SYNC switch is cyan, like the sync dot on the destination buttons (backup stays green):
+/* The BACKUP switch is cyan, like the backup dot on the destination buttons (sync is the plain
+   green of every switch; swapped 17/12/2026):
    one colour per job (serekkr 08/12/2026, "cosi si capisce meglio"). */
-#settings-modal .toggle input#cfg-sync-on:checked + .slider { background: color-mix(in srgb, #2ec4d6 45%, transparent); }
-#settings-modal .toggle input#cfg-sync-on:checked + .slider::before { background: #2ec4d6; }
+#settings-modal .toggle input#cfg-backup-remote-on:checked + .slider { background: color-mix(in srgb, #2ec4d6 45%, transparent); }
+#settings-modal .toggle input#cfg-backup-remote-on:checked + .slider::before { background: #2ec4d6; }
 
 /* Backup / Sync switch locked until the destination is saved + tested (serekkr 08/12/2026). */
 #settings-modal label.toggle.toggle-locked { opacity: .35; cursor: not-allowed; }

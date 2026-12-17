@@ -15423,7 +15423,7 @@ function remoteHasVpn() {
 // so it reflects the real state; one remote (Samba OR WebDAV) at a time, Local independent.
 function updateDestinationActiveIcons() {
   const s = (state.config && state.config.sync) || {};
-  // Two dots per destination (serekkr 08/12/2026): GREEN = backup on, CYAN = sync on.
+  // Two dots per destination (serekkr 08/12/2026): GREEN = sync on, CYAN = backup on (swapped 17/12).
   // Local has no sync, so only its backup dot.
   const tw = !!(s.twoway && s.twoway.enabled);
   const backup = {
