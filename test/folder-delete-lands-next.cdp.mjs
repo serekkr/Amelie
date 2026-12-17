@@ -81,6 +81,28 @@ say('deleting another folder leaves the view on B/b1.md', c === 'B/b1.md', c);
 await ev(`(async () => { await deleteNote(_findNode('B')); })()`); await sleep(1500);
 c = await cur();
 say('deleting the last folder lands on a note (zz-root.md), skipping the drawing', c === 'zz-root.md', c);
+// The folder's own rows fade at once with what is inside, and never come back while the
+// trash and the reload are still working (serekkr 17/12/2026: "effetto slow").
+for (const [inside, p] of [[true, 'D/dd/ss/deep.md'], [false, 'zz-root.md']]) {
+  fs.mkdirSync(`${VAULT}/notes/D/dd/ss`, { recursive: true });
+  fs.writeFileSync(`${VAULT}/notes/D/keep.md`, 'keep\n'); fs.writeFileSync(`${VAULT}/notes/D/dd/ss/deep.md`, 'deep\n'); await sleep(900);
+  const f = await ev(`(async () => {
+    for (const k of ['D', 'D/dd', 'D/dd/ss']) state.openFolders.add(k);
+    await loadTree(); await _openByPath(${JSON.stringify(p)}); await new Promise(r => setTimeout(r, 600));
+    const row = () => document.querySelector('#file-tree [data-folder="D/dd"]');
+    if (!row()) return { noRow: true };
+    const t0 = performance.now(); let gone = 0, back = false, faded = false, run = true;
+    (function look() { const r = row();
+      if (r) { if (gone) back = true; for (let e = r; e && e.id !== 'file-tree'; e = e.parentElement) if (+getComputedStyle(e).opacity < 1) faded = true; }
+      else if (!gone) gone = performance.now() - t0;
+      if (run) requestAnimationFrame(look); })();
+    await deleteNote(_findNode('D/dd')); await new Promise(r => setTimeout(r, 400)); run = false;
+    return { gone: Math.round(gone), back, faded, cur: state.currentPath, keep: !!document.querySelector('#file-tree [data-path="D/keep.md"]') };
+  })()`);
+  say(`deleting a folder (${inside ? 'holding' : 'not holding'} the open note): its rows fade, go, and stay gone`, f && f.faded && f.gone > 0 && !f.back && f.keep && !fs.existsSync(`${VAULT}/notes/D/dd`), JSON.stringify(f));
+  if (!inside) say('and the open note stays open', f && f.cur === p, JSON.stringify(f));
+  console.log('      ', JSON.stringify(f));
+}
 // the question counts notes and folders apart, with the right plurals
 const asks = await ev(`(async () => {
   const seen = []; showConfirmModal = async m => { seen.push(m); return false; };

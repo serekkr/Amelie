@@ -5166,11 +5166,12 @@ async function deleteNote(node, { bulk = false } = {}) {
   // "troppo diretta, aggressiva" (serekkr 10/12/2026). The rows below slide up with it.
   if (!bulk && fileTree) {
     try {
-      const pref = node.path + '/';
-      const rows = [...fileTree.querySelectorAll('[data-path]')].filter(el => {
-        const p = el.getAttribute('data-path');
-        return p === node.path || (p && p.startsWith(pref));
-      });
+      // A folder's row carries data-folder, and shares one wrapper with everything inside it:
+      // that folds as one piece. Looking for data-path alone folded the notes and left the
+      // folder rows standing until the trash and the reload were done.
+      const rows = node.type === 'folder'
+        ? [...fileTree.querySelectorAll('.tree-folder')].filter(el => el.dataset.folder === node.path).map(el => el.parentElement)
+        : [...fileTree.querySelectorAll('[data-path]')].filter(el => el.getAttribute('data-path') === node.path);
       await _foldAway(rows);
     } catch (_) {}
   }
@@ -5180,7 +5181,7 @@ async function deleteNote(node, { bulk = false } = {}) {
   // loadTree would take it away again: the row flashing back then vanishing is exactly the
   // "lo vedo ancora per un po', poi un refresh strano, non fluido" (serekkr 17/11/2026).
   // Removing it first means that single renderTree already paints the correct tree — one
-  // clean repaint, no loadTree, no flicker. Folders keep their own loadTree path below.
+  // clean repaint, no loadTree, no flicker. A folder too, once we know where to land.
   if (!bulk && node.type !== 'folder') _removeNodeFromState(node.path);
   removeFromTreeOrder(node.path);   // forget the deleted item's manual order
   if (node.type === 'folder') {
@@ -5189,15 +5190,22 @@ async function deleteNote(node, { bulk = false } = {}) {
     // loses the folder.
     const _viewingInside = !bulk && !!state.currentPath && state.currentPath.startsWith(node.path + '/');
     const _landOn = _viewingInside ? (_nextNoteAfterFolder(node.path)?.path || null) : null;
-    await window.inkwell.deleteFolder(node.path);
-    // Close any open tabs that live inside the deleted folder
+    if (!bulk) _removeNodeFromState(node.path);
+    // Same order as for a note: the view first, the (slow) trash after. The tabs inside go
+    // before anything else, so nothing is saved back into the folder on its way out.
     const prefix = node.path + '/';
+    let activeGone = false;
     for (let i = tabs.length - 1; i >= 0; i--) {
       if (tabs[i].path === node.path || (tabs[i].path && tabs[i].path.startsWith(prefix))) {
+        if (i === activeTabIdx) activeGone = true;
         tabs.splice(i, 1);
         if (activeTabIdx >= i) activeTabIdx--;
       }
     }
+    // Drop the folder (and descendants) from the persisted open-state set
+    state.openFolders.forEach(p => {
+      if (p === node.path || p.startsWith(prefix)) state.openFolders.delete(p);
+    });
     if (_landOn) {
       // The view was inside the folder: go to the next note below it, not to a random tab.
       if (tabs.length === 0) activeTabIdx = -1;
@@ -5206,15 +5214,13 @@ async function deleteNote(node, { bulk = false } = {}) {
       activeTabIdx = -1;
       state.currentPath = null;
       if (!bulk) { editorContainer.style.display = 'none'; emptyState.style.display = 'flex'; }
-    } else if (!bulk) {
+    } else if (!bulk && activeGone) {
       await switchTab(Math.min(Math.max(activeTabIdx, 0), tabs.length - 1));
     }
     if (!bulk) renderTabBar();
-    // Drop the folder (and descendants) from the persisted open-state set
-    state.openFolders.forEach(p => {
-      if (p === node.path || p.startsWith(prefix)) state.openFolders.delete(p);
-    });
-    if (!bulk) await loadTree();
+    // Reload even if the delete failed: the folder is still on disk then, and must show again.
+    try { await window.inkwell.deleteFolder(node.path); }
+    finally { if (!bulk) await loadTree(); }
     return;
   }
   if (isAttachNode(node)) {
