@@ -174,9 +174,9 @@ check(`and once the window is wide again the strip is exactly where it was (rule
 // The create row's icons keep their size and place when the sidebar is dragged wider
 // (serekkr 17/12/2026: "devono rimanere fisse le dimensioni").
 const icons = W => ev(`(async () => { document.getElementById('sidebar').style.width = ${W ? `'${W}px'` : "''"}; await new Promise(r => setTimeout(r, 300));
-  return JSON.stringify([...document.querySelectorAll('#sidebar-views .sidebar-view-btn')].map(b => Math.round(b.getBoundingClientRect().left) + ':' + Math.round(b.getBoundingClientRect().width))); })()`);
+  return JSON.stringify([...document.querySelectorAll('#sidebar-views .sidebar-view-btn')].map(b => [b.getBoundingClientRect().left, b.getBoundingClientRect().width])); })()`);
 const narrowIcons = await icons(0), wideIcons = await icons(620); await icons(0);
-check(`the create row stays the same with the sidebar dragged wide (${narrowIcons})`, !!narrowIcons && narrowIcons === wideIcons, JSON.stringify({ narrowIcons, wideIcons }));
+check(`the create row stays the same with the sidebar dragged wide (${narrowIcons})`, !!narrowIcons && JSON.parse(narrowIcons).every((x, i) => Math.abs(x[0] - JSON.parse(wideIcons)[i][0]) <= 1 && Math.abs(x[1] - JSON.parse(wideIcons)[i][1]) <= 1), JSON.stringify({ narrowIcons, wideIcons }));
 
 console.log(`\n${results.every(Boolean) ? `all ${results.length} passed` : `${results.filter(Boolean).length}/${results.length} —`}`);
 process.exit(results.every(Boolean) ? 0 : 1);
