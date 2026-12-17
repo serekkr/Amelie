@@ -19,6 +19,38 @@ I built Amelie because I wanted a Markdown app that did everything I needed: not
 
 <a href="https://www.buymeacoffee.com/serekkr" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="36" width="151"></a>
 
+## See it in action
+
+### Notes
+
+Colour a note, widen the table columns, write with emoji, search, resize a photo from its corner.
+
+<p align="center"><img src="docs/gifs/1-notes.gif" alt="Notes" width="860" /></p>
+
+### ToDo
+
+Add a task, tick it off, switch between board and list.
+
+<p align="center"><img src="docs/gifs/2-todo.gif" alt="ToDo" width="860" /></p>
+
+### PDF and drawings
+
+Export a note to PDF with a live preview, mark up a PDF, sketch a diagram.
+
+<p align="center"><img src="docs/gifs/3-pdf-and-draw.gif" alt="PDF and drawings" width="860" /></p>
+
+### Sync and backup
+
+Pick a destination, then sync and back up to your own server.
+
+<p align="center"><img src="docs/gifs/4-sync-and-backup.gif" alt="Sync and backup" width="860" /></p>
+
+### Android
+
+The same notes and tasks on the phone. Not in the releases yet.
+
+<p align="center"><img src="docs/gifs/5-android.gif" alt="Android" width="300" /></p>
+
 ## Features
 
 - **Notes** — plain Markdown files in a folder you choose; no account, no telemetry
