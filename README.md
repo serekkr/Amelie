@@ -21,9 +21,9 @@ I built Amelie because I wanted a Markdown app that did everything I needed: not
 
 ## See it in action
 
-Notes, ToDo, PDF and drawings, sync and backup:
+Notes, ToDo, PDF viewer and editor, drawings, sync and backup:
 
-<p align="center"><img src="docs/gifs/amelie-tour.gif" alt="A tour of Amelie: notes, ToDo, PDF and drawings, sync and backup" width="860" /></p>
+<p align="center"><img src="docs/gifs/amelie-tour.gif" alt="A tour of Amelie: notes, ToDo, PDF viewer and editor, drawings, sync and backup" width="860" /></p>
 
 ## Features
 
