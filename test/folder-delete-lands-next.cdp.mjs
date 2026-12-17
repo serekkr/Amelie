@@ -103,6 +103,31 @@ for (const [inside, p] of [[true, 'D/dd/ss/deep.md'], [false, 'zz-root.md']]) {
   if (!inside) say('and the open note stays open', f && f.cur === p, JSON.stringify(f));
   console.log('      ', JSON.stringify(f));
 }
+// Its pictures and PDFs go with it: they live in attachments/, and left behind they came up in
+// the root (serekkr 17/12/2026). One that a note elsewhere still uses stays.
+{
+  const A = `${VAULT}/attachments`;
+  for (const d of ['images', 'pdf']) fs.mkdirSync(`${A}/${d}`, { recursive: true });
+  for (const f of ['images/own.png', 'images/shared.png', 'images/deep.png', 'pdf/own.pdf', 'images/loose.png', 'images/todo.png']) fs.writeFileSync(`${A}/${f}`, 'x');
+  fs.mkdirSync(`${VAULT}/notes/P/sub`, { recursive: true });
+  fs.writeFileSync(`${VAULT}/notes/P/p1.md`, '![](attachments/images/own.png)\n![](attachments/images/shared.png)\n[doc](attachments/pdf/own.pdf)\n![](attachments/images/todo.png)\n');
+  fs.writeFileSync(`${VAULT}/notes/P/sub/p2.md`, '![](attachments/images/deep.png)\n');
+  fs.writeFileSync(`${VAULT}/notes/zz-root.md`, 'root\n![](attachments/images/shared.png)\n');
+  fs.writeFileSync(`${VAULT}/todo/today/t1.md`, 'call\n![](attachments/images/todo.png)\n');
+  await sleep(1200);
+  const r = await ev(`(async () => {
+    await loadTree(); state.openFolders.add('P'); renderTree(); await new Promise(r => setTimeout(r, 300));
+    const P = _findNode('P'); P.children.push({ type: 'image', path: 'attachments/images/loose.png', name: 'loose.png', attachmentName: 'images/loose.png' });
+    const asked = []; showConfirmModal = async m => { asked.push(m); return true; };
+    await deleteNote(P); await new Promise(r => setTimeout(r, 900));
+    return { asked, rootRows: [...document.querySelectorAll('#file-tree .tree-note')].map(e => e.dataset.path).filter(p => p.startsWith('attachments/')) };
+  })()`);
+  const gone = ['images/own.png', 'images/deep.png', 'pdf/own.pdf', 'images/loose.png'].filter(f => !fs.existsSync(`${A}/${f}`));
+  const kept = ['images/shared.png', 'images/todo.png'].filter(f => fs.existsSync(`${A}/${f}`));
+  say('deleting a folder takes the pictures and PDFs only it used, keeps those used elsewhere', gone.length === 4 && kept.length === 2 && !fs.existsSync(`${VAULT}/notes/P`), JSON.stringify({ gone, kept }));
+  say('and the question counts them', r && /\(6 files, 1 folder\)/.test(r.asked[0] || ''), JSON.stringify(r));
+  say('nothing of theirs turns up in the root', r && !r.rootRows.some(p => /own|deep|loose/.test(p)), JSON.stringify(r));
+}
 // the question counts notes and folders apart, with the right plurals
 const asks = await ev(`(async () => {
   const seen = []; showConfirmModal = async m => { seen.push(m); return false; };

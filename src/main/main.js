@@ -3733,11 +3733,61 @@ ipcMain.handle('fs:createFolder', async (_, folderPath) => {
   return true;
 });
 
-ipcMain.handle('fs:deleteFolder', async (_, folderPath) => {
+// The pictures, recordings and PDFs that belong to a folder. They live in attachments/, not in
+// the folder, so trashing the folder left them behind, and with no note using them any more
+// they came up at the top of the tree (serekkr 17/12/2026: "continuo a trovarvi immagini e
+// pdf nella root"). Theirs: linked by a note inside, or shown in it (`shown`, from the tree:
+// a file no note uses that was put there by hand). Never one that a note elsewhere — or a
+// ToDo — still links. A note that cannot be read (locked, damaged) means nothing is taken:
+// leaving a file behind costs a row, taking one a note still needs costs the file.
+function folderOwnedAttachments(folderPath, shown = []) {
+  const inside = new Set(), outside = new Set();
+  const prefix = path.join(NOTES_DIR, folderPath) + path.sep;
+  const scan = (dir, todo) => {
+    let items;
+    try { items = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
+    for (const it of items) {
+      const abs = path.join(dir, it.name);
+      if (it.isDirectory()) { scan(abs, todo); continue; }
+      const enc = it.name.endsWith(ENC_EXT), name = stripEnc(it.name);
+      if (!todo && !name.endsWith('.md') && !name.endsWith('.draw') && !(enc && !path.extname(name))) continue;
+      if (todo && !/\.(md|json|txt)$/i.test(name)) continue;
+      if (enc && !ENCRYPTION_KEY) throw new Error('locked');
+      const raw = fs.readFileSync(abs, 'utf8');
+      const text = enc ? decryptContent(raw, ENCRYPTION_KEY) : raw;
+      const into = !todo && abs.startsWith(prefix) ? inside : outside;
+      for (const ref of attachmentRefsIn(text)) into.add(ref);
+    }
+  };
+  try { scan(NOTES_DIR, false); if (fs.existsSync(todoRoot())) scan(todoRoot(), true); }
+  catch (_) { return []; }
+  for (const p of shown) { const n = String(p || '').replace(/^attachments\//, ''); if (n) inside.add(n); }
+  const root = path.resolve(ATTACHMENTS_DIR) + path.sep, out = [];
+  for (const n of inside) {
+    if (outside.has(n)) continue;
+    const full = path.resolve(ATTACHMENTS_DIR, n);
+    if (!full.startsWith(root) || !attachmentTaken(full)) continue;
+    out.push(n);
+  }
+  return out.sort();
+}
+ipcMain.handle('fs:folderAttachments', async (_, folderPath, shown) => {
+  if (!NOTES_DIR || !ATTACHMENTS_DIR || !path.join(NOTES_DIR, String(folderPath || '')).startsWith(NOTES_DIR + path.sep)) return [];
+  return folderOwnedAttachments(String(folderPath), Array.isArray(shown) ? shown : []);
+});
+
+ipcMain.handle('fs:deleteFolder', async (_, folderPath, shown) => {
   const fullPath = path.join(NOTES_DIR, folderPath);
   _ownWrite(fullPath);   // our own delete — the UI refreshes itself; the watcher skips this folder
   // Guard: must be strictly inside NOTES_DIR (never the vault root itself)
   if (!fullPath.startsWith(NOTES_DIR + path.sep)) throw new Error('Invalid path');
+  // Its files first, while the notes that link them are still there to be read.
+  const own = ATTACHMENTS_DIR ? folderOwnedAttachments(folderPath, Array.isArray(shown) ? shown : []) : [];
+  for (const n of own) {
+    const full = path.resolve(ATTACHMENTS_DIR, n);
+    _ownWrite(full);
+    try { await trashOrRemove(encDisk(full)); } catch (e) { console.warn('[delete] attachment kept:', n, e && e.message); }
+  }
   await trashOrRemove(fullPath, { recursive: true });
   if (syncManager) syncManager.scheduleSync();
   return true;

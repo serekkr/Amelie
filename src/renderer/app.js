@@ -5173,6 +5173,14 @@ function _plural(key, n) {
   return cat === 'few' && forms.length > 2 ? forms[1] : forms[forms.length - 1];
 }
 
+// The attachments the tree shows inside a folder: they go with it (main.js:
+// folderOwnedAttachments decides, and keeps any that a note elsewhere still uses).
+function _folderShownFiles(node) {
+  const out = [];
+  (function walk(ns) { for (const c of ns || []) { if (c.type === 'folder') walk(c.children); else if (isAttachNode(c) && c.path) out.push(c.path); } })(node.children);
+  return out;
+}
+
 async function deleteNote(node, { bulk = false } = {}) {
   // A NOTE goes through without asking — serekkr's choice of 12/10/2026, and what makes
   // it safe is that delete goes to the system trash (main.js: trashOrRemove).
@@ -5186,13 +5194,18 @@ async function deleteNote(node, { bulk = false } = {}) {
   // `bulk` skips it: deleteTreeSelection has already asked once for the whole set.
   if (!bulk && node.type === 'folder') {
     let files = 0, folders = 0, onlyNotes = true;
+    const seen = new Set();
     (function conta(nodes) {
       for (const c of nodes || []) {
         if (c.type === 'folder') folders++;
-        else { files++; if (!/\.md$/i.test(c.path || '')) onlyNotes = false; }
+        else if (!seen.has(c.path)) { seen.add(c.path); files++; if (!/\.md$/i.test(c.path || '')) onlyNotes = false; }
         conta(c.children);
       }
     })(node.children);
+    // The pictures and PDFs that go with it (see _folderShownFiles): counted with the rest.
+    let extra = [];
+    try { extra = await window.inkwell.folderAttachments(node.path, _folderShownFiles(node)); } catch (_) {}
+    for (const a of extra || []) if (!seen.has('attachments/' + a)) { seen.add('attachments/' + a); files++; onlyNotes = false; }
     const dentro = files + folders;
     // "8 notes, 4 folders": "12 items" did not match what one counts in the tree.
     const what = [files && _plural(onlyNotes ? 'tree.n_notes' : 'tree.n_files', files),
@@ -5266,7 +5279,7 @@ async function deleteNote(node, { bulk = false } = {}) {
     }
     if (!bulk) renderTabBar();
     // Reload even if the delete failed: the folder is still on disk then, and must show again.
-    try { await window.inkwell.deleteFolder(node.path); }
+    try { await window.inkwell.deleteFolder(node.path, _folderShownFiles(node)); }
     finally { if (!bulk) await loadTree(); }
     return;
   }

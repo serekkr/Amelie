@@ -98,7 +98,8 @@ contextBridge.exposeInMainWorld('inkwell', {
   deleteNote: (p) => invoke('fs:deleteNote', p),
   undoDelete: () => invoke('fs:undoDelete'),   // put the last deleted note back
   createFolder: (p) => invoke('fs:createFolder', p),
-  deleteFolder: (p) => invoke('fs:deleteFolder', p),
+  deleteFolder: (p, shown) => invoke('fs:deleteFolder', p, shown),
+  folderAttachments: (p, shown) => invoke('fs:folderAttachments', p, shown),
   renameNote: (o, n) => invoke('fs:renameNote', o, n),
   exportWithFiles: (basePath, isFolder) => invoke('export:withFiles', basePath, isFolder),  // note/folder + its attachments → chosen folder
 
