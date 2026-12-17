@@ -72,6 +72,7 @@ let ENCRYPTION_KEY = null;
 const NOTES_DIR = _NOTES_DIR, ATTACHMENTS_DIR = _ATTACHMENTS_DIR;
 const decryptContent = () => { throw new Error('not encrypted in this test'); };
 const _noteCreatedISO = (p, stat) => stat.mtime.toISOString();
+const _noteModifiedISO = _noteCreatedISO;
 ${extractLine('isOwnTempOrHidden')}
 ${extractLine('VIDEO_EXT_RE')}
 ${extractLine('AUDIO_EXT_RE')}

@@ -1278,6 +1278,19 @@ function _noteCreatedISO(filePath, stat) {
   return (stat.birthtime && stat.birthtime.getTime() > 0 ? stat.birthtime : stat.ctime).toISOString();
 }
 
+// "Modified" for the sidebar, Recent and the note's date line: the date written IN the note,
+// which only an edit moves. The file's own date also moves when the sync brings the note
+// down, and notes nobody had touched since 2025 sat at the top of Recent (serekkr,
+// 17/12/2026). Same minute → the file's date, which has the seconds (it decides the order).
+function _noteModifiedISO(filePath, stat) {
+  try {
+    const m = ENCRYPTION_KEY ? null : _readModifiedHead(filePath);
+    const t = m ? new Date(m.replace(' ', 'T')).getTime() : NaN;
+    if (!isNaN(t) && Math.abs(stat.mtimeMs - t) >= 120000) return new Date(t).toISOString();
+  } catch (_) {}
+  return stat.mtime.toISOString();
+}
+
 function readNoteContent(relPath) {
   const filePath = noteFilePath(relPath);
   _assertRealInside(NOTES_DIR, filePath);   // reject a note that symlinks outside the vault
@@ -6103,7 +6116,7 @@ function listNotesRecursive(dir, base = '', place = null) {
           type: isDraw ? 'draw' : 'note',
           name: isDraw ? logicalName.replace('.draw', '') : logicalName.replace('.md', ''),
           path: relLogical,
-          modified: stat.mtime.toISOString(),
+          modified: isDraw ? stat.mtime.toISOString() : _noteModifiedISO(fullPath, stat),
           // Notes: created comes from the frontmatter (stable across the atomic
           // save's inode swap); draws/no-frontmatter fall back to the fs time.
           created: isDraw ? (stat.birthtime && stat.birthtime.getTime() > 0 ? stat.birthtime : stat.ctime).toISOString()

@@ -35,8 +35,13 @@
 
     let api = null;              // ExcalidrawImperativeAPI
     let pendingLoad = null;
-    let suppressChange = 0;      // >0 while WE are loading a scene, so the
-                                 // resulting onChange isn't reported as a user edit
+    // Which drawing is in the canvas (the parent's number for it), what it looks like
+    // saved, and whether the person has touched it since it was loaded. A change is an
+    // EDIT only after a touch and only if the scene really differs: Excalidraw also
+    // reports changes of its own (the load itself, fonts arriving, a selection), and
+    // saving those rewrote every drawing that was merely opened.
+    let sceneId = null, lastJson = null, touched = false;
+    for (const t of ['pointerdown', 'keydown', 'paste', 'cut', 'drop']) window.addEventListener(t, () => { touched = true; }, true);
     const post = (msg) => window.parent.postMessage(msg, '*');
 
     // ── File format ──────────────────────────────────────────────────────────
@@ -47,8 +52,11 @@
     const isTldrawFile = (o) => !!o && typeof o === 'object' && !Array.isArray(o)
       && ('store' in o) && ('schema' in o);
 
-    function loadData(json) {
+    function loadData({ json, id }) {
       if (!api || !json) return;
+      // From here on nothing belongs to the drawing that was here before. If this one
+      // cannot be read the sheet stays nobody's (null): it is never saved anywhere.
+      sceneId = null; lastJson = null; touched = false;
       let scene;
       try {
         scene = JSON.parse(json);
@@ -65,14 +73,14 @@
       try {
         // `restore` fills in defaults and migrates older Excalidraw scenes.
         const data = restore(scene && typeof scene === 'object' ? scene : {}, null, null);
-        suppressChange++;
-        api.updateScene({ elements: data.elements || [] });
+        // NEVER: opening a drawing is not a step Ctrl+Z can undo. As one, it brought the
+        // PREVIOUS drawing back into this file.
+        api.updateScene({ elements: data.elements || [], captureUpdate: 'NEVER' });
+        api.history.clear();
+        sceneId = id;
         if (data.files && Object.keys(data.files).length) api.addFiles(Object.values(data.files));
         window.__tickCompositor?.();   // a whole scene just arrived — repaint it
-        // Release the guard after React has flushed the resulting onChange.
-        setTimeout(() => { suppressChange = Math.max(0, suppressChange - 1); }, 0);
       } catch (e) {
-        suppressChange = Math.max(0, suppressChange - 1);
         console.error('[canvas] load failed', e);
         post({ type: 'CANVAS_LOAD_ERROR', reason: 'restore-failed' });
       }
@@ -99,10 +107,12 @@
           // The scene moved: make sure the frame on screen is redrawn from it
           // (the tick is idle unless something like this asks for it).
           window.__tickCompositor?.();
-          if (suppressChange > 0) return;
+          if (sceneId === null) return;
           try {
             const json = serializeAsJSON(elements, appState, files || {}, 'local');
-            post({ type: 'CANVAS_CHANGE', json });
+            const edited = touched && json !== lastJson;
+            lastJson = json;
+            post({ type: 'CANVAS_CHANGE', json, id: sceneId, edited });
           } catch (e) { console.error('[canvas] serialize failed', e); }
         },
       });
@@ -114,14 +124,15 @@
       const msg = e.data;
 
       if (msg?.type === 'LOAD_DATA' && msg.json) {
-        if (api) loadData(msg.json);
-        else pendingLoad = msg.json;
+        if (api) loadData(msg);
+        else pendingLoad = msg;
         return;
       }
 
       if (!api) return;
 
       if (msg?.type === 'ADD_NOTE') {
+        touched = true;
         const { label, snippet, tags } = msg;
         const titleText = label || 'Nota';
         const bodyText  = snippet ? snippet.slice(0, 120) : '';

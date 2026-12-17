@@ -417,7 +417,7 @@ async function switchTab(idx) {
     activeCanvasPath = tab.path;
     _liveCanvasJson = null;   // new drawing on screen → drop the previous live snapshot
     state.currentPath = tab.path;
-    if (canvasIframeReady && tab.path) _sendDrawToIframe(tab.path);
+    if (canvasIframeReady && tab.path) _sendDrawToIframe(tab);
     renderTabBar();
     renderTree();
     return;
@@ -16678,7 +16678,32 @@ function findNote(nodes, path) {
 
 // ─── Canvas (Excalidraw iframe) ───────────────────────────────────────────────
 
-let canvasSaveTimer = null;
+// A drawing's save belongs to ITS tab, not to whatever is on screen when the timer fires:
+// going quickly from one drawing to another used to write the first, or an empty sheet,
+// over the second (17/12/2026: a real drawing was blanked that way). The canvas gets a
+// number with each drawing and sends it back with every change; the number leads to the
+// tab, whose path is always the current one, so a rename in between is fine too.
+const _drawLoads = new Map();     // number → tab
+const _drawPending = new Map();   // tab → { json, timer }
+let _drawLoadSeq = 0;
+async function _saveDraw(tab) {
+  const p = _drawPending.get(tab);
+  if (!p) return;
+  clearTimeout(p.timer);
+  const node = _findNode(tab.path);
+  if (!node) { _drawPending.delete(tab); return; }   // deleted meanwhile: do not bring it back
+  try {
+    await window.inkwell.writeNote(tab.path, p.json);
+    node.modified = new Date().toISOString();
+  } catch (e) { console.error('[canvas] save failed', e); showToast('✗ ' + (e && e.message || e), 5000); }
+  if (_drawPending.get(tab) === p) _drawPending.delete(tab);
+}
+function _flushDraws() { for (const tab of [..._drawPending.keys()]) _saveDraw(tab); }
+// Anything done outside the canvas (another file, a rename, a move, closing) saves first.
+document.addEventListener('pointerdown', _flushDraws, true);
+document.addEventListener('keydown', _flushDraws, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) _flushDraws(); });
+window.addEventListener('beforeunload', _flushDraws);
 let activeCanvasPath = null;
 // Latest LIVE snapshot of the on-screen drawing (from CANVAS_CHANGE). Export reads
 // this instead of the disk file, which can lag up to the 1.5s autosave debounce
@@ -16753,7 +16778,8 @@ function setupCanvas() {
     if (msg?.type === 'CANVAS_READY') {
       canvasIframeReady = true;
       _iframeCompositorKicked = false;
-      if (activeCanvasPath) _sendDrawToIframe(activeCanvasPath);
+      const t = getActiveTab();
+      if (t && t.type === 'canvas' && t.path) _sendDrawToIframe(t);
     }
     // The canvas refused the file. Say so and STOP tracking it as the active
     // drawing: otherwise the empty editor would autosave over the real file and
@@ -16763,23 +16789,23 @@ function setupCanvas() {
         ? window.i18n.t('canvas.legacy_tldraw')
         : window.i18n.t('canvas.load_failed');
       showToast('✗ ' + why, 6000);
-      if (canvasSaveTimer) { clearTimeout(canvasSaveTimer); canvasSaveTimer = null; }
       activeCanvasPath = null;
       _liveCanvasJson = null;
       return;
     }
-    if (msg?.type === 'CANVAS_CHANGE' && msg.json && activeCanvasPath) {
-      _liveCanvasJson = msg.json;   // keep the freshest snapshot for export
+    if (msg?.type === 'CANVAS_CHANGE' && msg.json) {
+      const tab = _drawLoads.get(msg.id);
+      if (!tab) return;
+      if (tab === getActiveTab()) _liveCanvasJson = msg.json;   // keep the freshest snapshot for export
       // Kick compositor on first render so dark background becomes visible
       if (!_iframeCompositorKicked) {
         _iframeCompositorKicked = true;
         setTimeout(_kickIframeCompositor, 200);
         setTimeout(_kickIframeCompositor, 700);
       }
-      if (canvasSaveTimer) clearTimeout(canvasSaveTimer);
-      canvasSaveTimer = setTimeout(async () => {
-        try { await window.inkwell.writeNote(activeCanvasPath, msg.json); } catch(_) {}
-      }, 1500);
+      if (!msg.edited) return;   // only looked at: the file stays as it is
+      clearTimeout(_drawPending.get(tab)?.timer);
+      _drawPending.set(tab, { json: msg.json, timer: setTimeout(() => _saveDraw(tab), 1500) });
     }
   });
 
@@ -16789,11 +16815,25 @@ function setupCanvas() {
   });
 }
 
-async function _sendDrawToIframe(filePath) {
-  try {
-    const json = await window.inkwell.readNote(filePath).catch(() => null);
-    $('canvas-iframe').contentWindow?.postMessage({ type: 'LOAD_DATA', json: json || EMPTY_DRAW }, '*');
-  } catch(_) {}
+async function _sendDrawToIframe(tab) {
+  const id = ++_drawLoadSeq;
+  const send = (json, n) => $('canvas-iframe').contentWindow?.postMessage({ type: 'LOAD_DATA', json, id: n }, '*');
+  let json = _drawPending.get(tab)?.json;   // not on disk yet: these are the fresh strokes
+  if (json === undefined) {
+    try { json = await window.inkwell.readNote(tab.path); }
+    catch (e) {
+      if (id !== _drawLoadSeq) return;
+      // It used to open as an empty sheet, and the first stroke replaced the drawing.
+      console.error('[canvas] read failed', e);
+      send(EMPTY_DRAW, null);
+      showToast('✗ ' + window.i18n.t('canvas.load_failed'), 6000);
+      return;
+    }
+  }
+  // Another drawing was opened while this one was being read: that one is on its way.
+  if (id !== _drawLoadSeq || getActiveTab() !== tab) return;
+  _drawLoads.clear(); _drawLoads.set(id, tab);
+  send(json || EMPTY_DRAW, id);
 }
 
 async function newDraw() {
