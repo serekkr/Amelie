@@ -6001,6 +6001,9 @@ input, textarea, [contenteditable="true"] {
    one colour per job (serekkr 08/12/2026, "cosi si capisce meglio"). */
 #settings-modal .toggle input#cfg-backup-remote-on:checked + .slider { background: color-mix(in srgb, #2ec4d6 45%, transparent); }
 #settings-modal .toggle input#cfg-backup-remote-on:checked + .slider::before { background: #2ec4d6; }
+/* "Conflict copies" too (serekkr 17/12/2026: "anche il pulsante di conflict farlo azzurro"). */
+#settings-modal .toggle input#cfg-twoway-fullsync:checked + .slider { background: color-mix(in srgb, #2ec4d6 45%, transparent); }
+#settings-modal .toggle input#cfg-twoway-fullsync:checked + .slider::before { background: #2ec4d6; }
 
 /* Backup / Sync switch locked until the destination is saved + tested (serekkr 08/12/2026). */
 #settings-modal label.toggle.toggle-locked { opacity: .35; cursor: not-allowed; }
