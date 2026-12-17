@@ -21716,7 +21716,9 @@ function updateBackupDestLines(times, savedWhich) {
     // Only the time of the destination being VIEWED (serekkr 08/12/2026: Samba showed
     // WebDAV's sync of yesterday). The older single lastTwowayAt does not say which
     // destination it was, so it is not used: "Never synced" until that destination syncs.
-    if (sl) { const by = t.lastTwowayAtByKind || {};
+    // A finished BACKUP brings only its own times: without this the line fell back to "Never
+    // synced" right after "Back up now" (17/12/2026).
+    if (sl && 'lastTwowayAtByKind' in t) { const by = t.lastTwowayAtByKind || {};
       const ws = kind === 'local' ? null : (by[kind] || null);
       const w = sl.querySelector('.lastsync-when'); if (w) w.textContent = ws ? _fmtDateTimeDMYS(ws) : '—';
       const h = sl.querySelector('.lastsync-has'), n = sl.querySelector('.lastsync-none');
