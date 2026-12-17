@@ -143,6 +143,39 @@ const C = JSON.parse(col);
 check('delete column: la colonna B sparisce', C.afterDel === true, C);
 check('delete column: undo la ripristina', C.afterUndo === true, C);
 
+// 6) "Add row above" / "below", with REAL mouse clicks on every row — the header too: there
+// it did nothing at all, and said nothing (serekkr, 17/12/2026: "add row above non va").
+const mouse = (type, x, y, button) => new Promise(r => { const my = ++id; pending.set(my, r); ws.send(JSON.stringify({ id: my, method: 'Input.dispatchMouseEvent', params: { type, x, y, button, buttons: type === 'mousePressed' ? (button === 'right' ? 2 : 1) : 0, clickCount: 1 } })); });
+const clickAt = async (js, button) => { const [x, y] = JSON.parse(await ev(`(()=>{const r=(${js}).getBoundingClientRect();return JSON.stringify([r.left+r.width/2,r.top+r.height/2])})()`)); await mouse('mousePressed', x, y, button); await mouse('mouseReleased', x, y, button); await sleep(250); };
+const grid = () => ev(`JSON.stringify([...document.querySelectorAll('#preview-content table')[0].querySelectorAll('tr')].map(r=>[...r.querySelectorAll('th,td')].map(c=>c.textContent.replace(/​/g,'').trim()).join()))`).then(JSON.parse);
+const src = () => ev(`editor.value`);
+const cellOf = t => `[...document.querySelectorAll('#preview-content th, #preview-content td')].find(c=>c.textContent.trim()==='${t}')`;
+const G0 = ['A,B,C', 'a1,b1,c1', 'a2,b2,c2', 'a3,b3,c3'], E = ',,';
+for (const [t, at] of [['B', 0], ['b1', 1], ['b2', 2], ['b3', 3]]) {
+  for (const [btn, off] of [['above', 0], ['below', 1]]) {
+    const t0 = await src();
+    await ev(`(${cellOf(t)}.scrollIntoView({block:'center'}),0)`); await sleep(120);
+    await clickAt(cellOf(t), 'right'); await clickAt(`document.getElementById('tctx-add-row-${btn}')`, 'left'); await sleep(200);
+    const want = G0.slice(); want.splice(at + off, 0, E);
+    const got = await grid();
+    check(`add row ${btn} on row ${t}: an empty row exactly there, the others untouched`, JSON.stringify(got) === JSON.stringify(want), got);
+    await ev(`(document.getElementById('btn-undo').click(),0)`); await sleep(300);
+    check('...and one undo takes it back', (await src()) === t0, await src());
+  }
+}
+
+// 7) The same on a table written without outer pipes, and with alignments; then typing in
+// the new top row lands there.
+for (const [name, tbl, want] of [['no outer pipes', 'A | B\n---|---\na1 | b1', [',', 'A,B', 'a1,b1']], ['alignments', '| A | B |\n|:--|--:|\n| a1 | b1 |', [',', 'A,B', 'a1,b1']]]) {
+  await ev(`(editor.value='# T\\n\\n'+${JSON.stringify(tbl)}+'\\n\\nafter\\n',updatePreview(),0)`); await sleep(300);
+  await clickAt(cellOf('A'), 'right'); await clickAt(`document.getElementById('tctx-add-row-above')`, 'left'); await sleep(200);
+  check(`add row above the first row, table with ${name}`, JSON.stringify(await grid()) === JSON.stringify(want), [await grid(), await src()]);
+}
+check('alignments are kept', /\n\|:--\|--:\|\n/.test(await src()), await src());
+await clickAt(`document.querySelector('#preview-content table tr th')`, 'left');
+await ev(`(document.execCommand('insertText', false, 'nuovo'), document.activeElement.blur(), 0)`); await sleep(300);
+check('what is typed in the new top row is saved there', /\|\s*nuovo\s*\|[^\n]*\n\|:--\|--:\|\n\| A \| B \|/.test(await src()), await src());
+
 const failed = results.filter(r => !r).length;
 console.log(`\n${results.length - failed}/${results.length} passed`);
 try { process.kill(-child.pid, 'SIGKILL'); } catch (_) {}

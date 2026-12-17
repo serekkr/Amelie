@@ -19462,8 +19462,16 @@ function tableEditRow(action) {
     const insertAt = info.rowIdx === 0 ? start + 2 : mdRowIdx + 1;
     newLines.splice(insertAt, 0, emptyRow);
   } else if (action === 'add-above') {
-    if (info.rowIdx === 0) return; // can't add above header
-    newLines.splice(mdRowIdx, 0, emptyRow);
+    if (info.rowIdx === 0) {
+      // Above the FIRST row: markdown wants the first line to be the header, so the empty
+      // row takes that place and the old header becomes the first row of data. It used to
+      // return here without a word (serekkr, 17/12/2026: "add row above non va").
+      // The separator is rewritten only if its cells would no longer match (`a | b` with
+      // no outer pipes), or the table would stop being one.
+      let sep = lines[start + 1];
+      if (_mdRowCells(sep).length !== _mdRowCells(emptyRow).length) sep = '| ' + sep.trim().replace(/^\||\|$/g, '').trim() + ' |';
+      newLines.splice(start, 2, emptyRow, sep, lines[start]);
+    } else newLines.splice(mdRowIdx, 0, emptyRow);
   } else if (action === 'delete') {
     if (info.rowIdx === 0) return; // don't delete header
     newLines.splice(mdRowIdx, 1);
