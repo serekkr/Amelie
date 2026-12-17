@@ -132,6 +132,11 @@
      you choose for the app: proportional code is unreadable. --editor-font itself now follows
      your choice (applyAppearance sets it), so these use their own variable. */
   --code-font: 'Roboto Mono', monospace;
+  /* Code BLOCKS are set a step smaller than the note (14px against 15): the letters are as
+     tall, but monospace is wider, and at the same size a block read as bigger type
+     (serekkr, 17/12/2026: "lo voglio uguale"). The row keeps its height: the line-height is
+     divided by the same number, in both edit and view. */
+  --code-scale: .9334;
   /* The weight of the NOTE TEXT — editor textarea, highlight overlay, CodeMirror,
      both line-number gutters and the rendered view. One variable because those six
      surfaces are stacked on top of each other: if two of them disagree by a single
@@ -1757,7 +1762,8 @@ kbd {
    of the edit/view toggle — which is the rule the old proportional choice existed to
    protect, kept here while changing what the two agree ON. */
 #cm-mount .cm-codeblock { background: var(--code-bg); padding-left: 2ch; padding-right: 2ch;
-  font-family: var(--code-font); }
+  font-family: var(--code-font); font-size: calc(1em * var(--code-scale));
+  line-height: calc(var(--editor-line-height) / var(--code-scale)); }
 /* Markdown table lines in edit mode: the monospace code font so the padded cells
    (auto-aligned when the caret leaves the table, see tableFormatPlugin) line up into
    real columns instead of the ragged pipes a proportional font gives. */
@@ -2098,7 +2104,7 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
      sides of the toggle still agree. They just agree on monospace now.
      Stated HERE and not inherited: the UA stylesheet says `pre { font-family: monospace }`
      and a declaration beats an inherited value. */
-  font-family: var(--code-font);
+  font-family: var(--code-font); font-size: calc(1em * var(--code-scale));
   /* The box spans the full width of the text column, aligned to the text
      margins (no overflow past the start/end edges). */
   border-radius: 7px; padding: 16px 20px;
@@ -2115,7 +2121,7 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
      `overflow-x: auto` resta come ultima rete: non dovrebbe piu' scattare, ma se
      qualcosa sfora e' meglio poterlo raggiungere che perderlo sotto il bordo. */
   white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: auto;
-  margin: 1em 0;
+  margin: calc(1em / var(--code-scale)) 0;
 }
 #preview-content pre code {
   background: none; border: none; padding: 0; color: var(--text-0);
@@ -2127,7 +2133,7 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
      as a chip inside a sentence, not as a block. Consequence to accept: pick a
      proportional font for notes and view-mode code follows it, exactly as edit mode
      already does. */
-  font-family: inherit; font-size: 1em; line-height: var(--editor-line-height);
+  font-family: inherit; font-size: 1em; line-height: calc(var(--editor-line-height) / var(--code-scale));
 }
 #preview-content blockquote {
   border-left: 3px solid var(--accent-dim); margin: 1em 0;
