@@ -128,6 +128,28 @@ for (const [inside, p] of [[true, 'D/dd/ss/deep.md'], [false, 'zz-root.md']]) {
   say('and the question counts them', r && /\(6 files, 1 folder\)/.test(r.asked[0] || ''), JSON.stringify(r));
   say('nothing of theirs turns up in the root', r && !r.rootRows.some(p => /own|deep|loose/.test(p)), JSON.stringify(r));
 }
+// A single note: the same, and "undo" (Ctrl+Z) brings the note back WITH its pictures.
+{
+  const A = `${VAULT}/attachments`;
+  for (const f of ['images/n-own.png', 'images/n-shared.png', 'pdf/n-own.pdf']) fs.writeFileSync(`${A}/${f}`, 'bytes of ' + f);
+  fs.mkdirSync(`${VAULT}/notes/Q`, { recursive: true });
+  fs.writeFileSync(`${VAULT}/notes/Q/q1.md`, '![](attachments/images/n-own.png)\n![](attachments/images/n-shared.png)\n[doc](attachments/pdf/n-own.pdf)\n');
+  fs.writeFileSync(`${VAULT}/notes/Q/q2.md`, 'other\n![](attachments/images/n-shared.png)\n');
+  await sleep(1000);
+  const r = await ev(`(async () => {
+    await loadTree(); state.openFolders.add('Q'); renderTree(); await new Promise(r => setTimeout(r, 300));
+    await _openByPath('attachments/pdf/n-own.pdf'); await _openByPath('Q/q1.md'); await new Promise(r => setTimeout(r, 400));
+    await deleteNote(_findNode('Q/q1.md')); await new Promise(r => setTimeout(r, 900));
+    return { rows: [...document.querySelectorAll('#file-tree .tree-note')].map(e => e.dataset.path).filter(p => /n-own/.test(p)), tabs: tabs.map(t => t.path), cur: state.currentPath };
+  })()`);
+  const after = ['images/n-own.png', 'pdf/n-own.pdf', 'images/n-shared.png'].map(f => fs.existsSync(`${A}/${f}`));
+  say('deleting a note takes the pictures and PDFs only it used, keeps the shared one', !fs.existsSync(`${VAULT}/notes/Q/q1.md`) && after.join() === 'false,false,true', JSON.stringify(after));
+  say('their rows and tabs go too', r && !r.rows.length && !r.tabs.some(p => /n-own/.test(p)) && r.cur === 'Q/q2.md', JSON.stringify(r));
+  await ev(`restoreLastDeletedNote()`); await sleep(1200);
+  const back = ['images/n-own.png', 'pdf/n-own.pdf'].map(f => fs.existsSync(`${A}/${f}`) && fs.readFileSync(`${A}/${f}`, 'utf8') === 'bytes of ' + f);
+  say('undo brings the note back with its pictures and PDF, byte for byte', fs.existsSync(`${VAULT}/notes/Q/q1.md`) && back.every(Boolean), JSON.stringify(back));
+  say('and the PDF row is back in the tree', !!(await ev(`!!document.querySelector('#file-tree [data-path="attachments/pdf/n-own.pdf"]')`)));
+}
 // the question counts notes and folders apart, with the right plurals
 const asks = await ev(`(async () => {
   const seen = []; showConfirmModal = async m => { seen.push(m); return false; };

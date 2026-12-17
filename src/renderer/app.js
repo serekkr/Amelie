@@ -5342,8 +5342,9 @@ async function deleteNote(node, { bulk = false } = {}) {
     }
     if (!bulk) renderTabBar();
   }
+  let res = null;
   try {
-    await window.inkwell.deleteNote(node.path);
+    res = await window.inkwell.deleteNote(node.path);
   } catch (e) {
     // The row was already removed optimistically; a failed delete means the file is still
     // on disk, so rebuild from disk to bring the row back and stay truthful.
@@ -5360,6 +5361,15 @@ async function deleteNote(node, { bulk = false } = {}) {
     // highlight is on the open note and drop any orphaned bookmark. No re-read, no flash.
     _paintActiveTreeNote();
     pruneSidebarOrphans();
+  }
+  // Its pictures and PDFs went with it (main.js: ownedAttachments): their rows and tabs too.
+  const went = (res && Array.isArray(res.attachments) ? res.attachments : []).map(n => 'attachments/' + n);
+  if (went.length) {
+    for (let i = tabs.length - 1; i >= 0; i--) if (went.includes(tabs[i].path)) {
+      if (bulk || i !== activeTabIdx) { tabs.splice(i, 1); if (activeTabIdx > i) activeTabIdx--; } else await closeTab(i);
+    }
+    went.forEach(p => { _removeNodeFromState(p); removeFromTreeOrder(p); });
+    if (!bulk) { renderTree(); renderTabBar(); }
   }
   // The next-tree-item jump already happened up front (see _jumpToNext), before the
   // trash call, so the view never waited on it.

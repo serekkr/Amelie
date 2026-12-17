@@ -3680,9 +3680,27 @@ ipcMain.handle('fs:deleteNote', async (_, filePath) => {
   // the note byte-for-byte.
   try { _lastDelNote = { relPath: filePath, bytes: fs.readFileSync(fullPath) }; }
   catch (_) { _lastDelNote = null; }
+  // The pictures and PDFs only this note used go with it (as with a folder): left behind they
+  // came up in the root. A copy of each is kept for "undo", which puts them back with the note.
+  const undoDir = path.join(app.getPath('userData'), 'undo-delete');
+  try { fs.rmSync(undoDir, { recursive: true, force: true }); } catch (_) {}
+  const gone = [];
+  const own = ATTACHMENTS_DIR ? ownedAttachments(abs => abs === fullPath) : [];
+  for (const n of own) {
+    const disk = encDisk(path.resolve(ATTACHMENTS_DIR, n));
+    const keep = path.join(undoDir, String(gone.length), path.basename(disk));
+    try {
+      fs.mkdirSync(path.dirname(keep), { recursive: true });
+      fs.copyFileSync(disk, keep);
+      _ownWrite(disk);
+      await trashOrRemove(disk);
+      gone.push({ name: n, disk: path.relative(ATTACHMENTS_DIR, disk), keep });
+    } catch (e) { console.warn('[delete] attachment kept:', n, e && e.message); }
+  }
+  if (_lastDelNote) _lastDelNote.attachments = gone;
   await trashOrRemove(fullPath);
   if (syncManager) syncManager.scheduleSync();
-  return true;
+  return { attachments: gone.map(g => g.name) };
 });
 
 // Put the last deleted note back. Writes the exact bytes we stashed to the same path —
@@ -3706,6 +3724,15 @@ ipcMain.handle('fs:undoDelete', async () => {
     fs.mkdirSync(path.dirname(full), { recursive: true });   // the note's folder may itself be gone
     fs.writeFileSync(full, d.bytes);
   } catch (e) { console.error('[undo] restore failed:', e && e.message); return null; }
+  // Its pictures and PDFs, where they were — unless a file of that name has arrived since.
+  for (const a of d.attachments || []) {
+    try {
+      const to = path.resolve(ATTACHMENTS_DIR, a.disk);
+      if (!to.startsWith(path.resolve(ATTACHMENTS_DIR) + path.sep) || attachmentTaken(path.resolve(ATTACHMENTS_DIR, a.name))) continue;
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      fs.copyFileSync(a.keep, to);
+    } catch (e) { console.warn('[undo] attachment not restored:', a.name, e && e.message); }
+  }
   if (syncManager) syncManager.scheduleSync();
   return { path: rel, name: path.basename(rel).replace(/\.md$/i, '') };
 });
@@ -3741,8 +3768,12 @@ ipcMain.handle('fs:createFolder', async (_, folderPath) => {
 // ToDo — still links. A note that cannot be read (locked, damaged) means nothing is taken:
 // leaving a file behind costs a row, taking one a note still needs costs the file.
 function folderOwnedAttachments(folderPath, shown = []) {
-  const inside = new Set(), outside = new Set();
   const prefix = path.join(NOTES_DIR, folderPath) + path.sep;
+  return ownedAttachments(abs => abs.startsWith(prefix), shown);
+}
+// The same for any set of notes: `isInside(absPath)` says which notes are going.
+function ownedAttachments(isInside, shown = []) {
+  const inside = new Set(), outside = new Set();
   const scan = (dir, todo) => {
     let items;
     try { items = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
@@ -3755,7 +3786,7 @@ function folderOwnedAttachments(folderPath, shown = []) {
       if (enc && !ENCRYPTION_KEY) throw new Error('locked');
       const raw = fs.readFileSync(abs, 'utf8');
       const text = enc ? decryptContent(raw, ENCRYPTION_KEY) : raw;
-      const into = !todo && abs.startsWith(prefix) ? inside : outside;
+      const into = !todo && isInside(abs) ? inside : outside;
       for (const ref of attachmentRefsIn(text)) into.add(ref);
     }
   };
