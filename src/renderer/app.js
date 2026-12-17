@@ -5085,7 +5085,12 @@ function _nextOpenableItem(path, doomed = (p) => p === path) {
   let i = _lastTreeRow?.path === path ? flat.findIndex(n => n.path === path && n.folder === _lastTreeRow.folder) : -1;
   if (i === -1) i = flat.findIndex(n => n.path === path);
   if (i === -1) return null;
-  return flat.slice(i + 1).find(n => !doomed(n.path)) || flat.slice(0, i).reverse().find(n => !doomed(n.path)) || null;
+  const below = flat.slice(i + 1).filter(n => !doomed(n.path)), above = flat.slice(0, i).reverse().filter(n => !doomed(n.path));
+  // Stay in the folder: below, else above. Only an emptied folder sends the view elsewhere —
+  // deleting the last note of one used to open the first of the next, unfolding it all the
+  // way down (serekkr, 17/12/2026: "vedo una nota senza aver cliccato niente").
+  const here = n => n.folder === flat[i].folder;
+  return below.find(here) || above.find(here) || below[0] || above[0] || null;
 }
 
 // Remove a node (note/attachment, by path) from state.notes IN PLACE — no DOM work, no
@@ -5111,6 +5116,16 @@ function _paintActiveTreeNote() {
   });
 }
 
+// A counted noun in the app's language. The string holds its plural forms split by "|", in the
+// order one|other, or one|few|many where the language has three (Polish, Romanian).
+function _plural(key, n) {
+  const forms = window.i18n.t(key, { n }).split('|');
+  let cat = n === 1 ? 'one' : 'other';
+  try { cat = new Intl.PluralRules(window.i18n.getCurrentLang()).select(n); } catch (_) {}
+  if (cat === 'one') return forms[0];
+  return cat === 'few' && forms.length > 2 ? forms[1] : forms[forms.length - 1];
+}
+
 async function deleteNote(node, { bulk = false } = {}) {
   // A NOTE goes through without asking — serekkr's choice of 12/10/2026, and what makes
   // it safe is that delete goes to the system trash (main.js: trashOrRemove).
@@ -5123,11 +5138,21 @@ async function deleteNote(node, { bulk = false } = {}) {
   // ctx-delete and the Canc key) and a guard on one of them is a guard on neither.
   // `bulk` skips it: deleteTreeSelection has already asked once for the whole set.
   if (!bulk && node.type === 'folder') {
-    let dentro = 0;
-    (function conta(nodes) { for (const c of nodes || []) { dentro++; conta(c.children); } })(node.children);
+    let files = 0, folders = 0, onlyNotes = true;
+    (function conta(nodes) {
+      for (const c of nodes || []) {
+        if (c.type === 'folder') folders++;
+        else { files++; if (!/\.md$/i.test(c.path || '')) onlyNotes = false; }
+        conta(c.children);
+      }
+    })(node.children);
+    const dentro = files + folders;
+    // "8 notes, 4 folders": "12 items" did not match what one counts in the tree.
+    const what = [files && _plural(onlyNotes ? 'tree.n_notes' : 'tree.n_files', files),
+                  folders && _plural('tree.n_folders', folders)].filter(Boolean).join(', ');
     const chiave = dentro ? 'tree.delete_folder_n_confirm' : 'tree.delete_folder_confirm';
     const nome = node.name || String(node.path || '').split('/').pop();
-    if (!(await showConfirmModal(window.i18n.t(chiave, { name: nome, n: dentro })))) return;
+    if (!(await showConfirmModal(window.i18n.t(chiave, { name: nome, what })))) return;
   }
   // Deleting the item currently ON SCREEN? Remember the next tree item (any type)
   // so the view lands on it instead of going blank. Only when it is the one shown.

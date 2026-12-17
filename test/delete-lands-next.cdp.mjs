@@ -1,4 +1,5 @@
-// Deleting what is on screen lands on the item BELOW it in the tree.
+// Deleting what is on screen lands on the item BELOW it in the same folder, or the one above
+// when it was the folder's last; another folder only once this one is empty.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -89,7 +90,7 @@ for (const others of [[], ['a1.md', 'a5.md']]) {
     for (const p of all) {
       if (others.length && others.includes(p)) continue;
       await fresh(others);
-      const r = await rows(), k = r.indexOf(p), want = r[k + 1] || r[k - 1];
+      const r = (await rows()).filter(x => x.startsWith('dir/') === p.startsWith('dir/')), k = r.indexOf(p), want = r[k + 1] || r[k - 1];
       await ev(`(${row(p)}.click(), 0)`); await sleep(350);
       const opened = await onScreen();
       if (how === 'menu') await ev(`(state.contextTarget = _findNode(${JSON.stringify(p)}), 0)`);
@@ -121,6 +122,12 @@ const list = await rows(); const below = list[list.indexOf('a2.md') + 1];
 await del('Canc'); await sleep(900);
 check('with a search on -> the next of the filtered list', !!below && (await onScreen()) === below, [list, await onScreen()]);
 await ev(`(searchInput.value = '', searchInput.dispatchEvent(new Event('input')), 0)`);
+// The folder's only note: nothing left there, so the view goes on to the next one down.
+await fresh([]);
+await ev(`(async () => { for (const p of ['dir/d1.md', 'dir/d2.md']) await deleteNote(_findNode(p)); ${row('dir/d3.md')}.click(); await new Promise(r => setTimeout(r, 300)); })()`);
+const left = await rows();
+await del('Canc'); await sleep(900);
+check('the only note of a folder -> a note outside it', left.includes('dir/d3.md') && !/^(dir\/|$)/.test(await onScreen()), [left, await onScreen()]);
 // An item that is NOT on screen: the view stays where it is.
 await fresh(['a1.md']);
 await ev(`(async () => { state.contextTarget = _findNode('attachments/pdf/a2x.pdf'); document.getElementById('ctx-delete').click(); })()`); await sleep(900);

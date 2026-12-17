@@ -81,6 +81,15 @@ say('deleting another folder leaves the view on B/b1.md', c === 'B/b1.md', c);
 await ev(`(async () => { await deleteNote(_findNode('B')); })()`); await sleep(1500);
 c = await cur();
 say('deleting the last folder lands on a note (zz-root.md), skipping the drawing', c === 'zz-root.md', c);
+// the question counts notes and folders apart, with the right plurals
+const asks = await ev(`(async () => {
+  const seen = []; showConfirmModal = async m => { seen.push(m); return false; };
+  const f = (p, c) => ({ type: 'folder', path: p, name: p, children: c }), n = p => ({ type: 'note', path: p });
+  await deleteNote(f('X', [n('X/a.md'), n('X/b.md'), f('X/s', [n('X/s/c.md')])]));
+  await deleteNote(f('X', [n('X/a.md')])); await deleteNote(f('X', [n('X/a.md'), n('X/d.draw')])); await deleteNote(f('X', []));
+  const was = window.i18n.getCurrentLang(); await window.i18n.applyLanguage('pl'); seen.push(_plural('tree.n_notes', 3), _plural('tree.n_notes', 5)); await window.i18n.applyLanguage(was);
+  return seen; })()`);
+say('the folder question says how many notes and folders', Array.isArray(asks) && /\(3 notes, 1 folder\)/.test(asks[0]) && /\(1 note\)/.test(asks[1]) && /\(2 files\)/.test(asks[2]) && !/\(/.test(asks[3]) && asks[4] === '3 notatki' && asks[5] === '5 notatek', JSON.stringify(asks));
 // the confirm text no longer talks about the trash
 const msg = await ev(`window.i18n.t('tree.delete_folder_n_confirm', { name: 'X', n: 2 })`);
 say('the folder confirm does not mention the trash', !/trash|cestino/i.test(msg), msg);
