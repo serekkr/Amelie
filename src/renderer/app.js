@@ -4594,8 +4594,11 @@ function showMassDeleteModal(info) {
   $('massdel-title').textContent = t('sync.massdel_title', vars);
   $('massdel-msg').textContent = t(`sync.massdel_${side}`, vars);
   const ex = Array.isArray(info.examples) ? info.examples : [];
-  $('massdel-examples').textContent = ex.length
-    ? t('sync.massdel_examples') + '\n' + ex.join('\n') + (info.count > ex.length ? '\n…' : '') : '';
+  // Every file, as on the phone; the box scrolls when they are many (serekkr 17/12/2026: it
+  // showed five and "…"). "For example" only if the list is still a part of them.
+  const names = ex.map(r => String(r).replace(/^notes\//, ''));
+  $('massdel-examples').textContent = !names.length ? ''
+    : info.count > names.length ? t('sync.massdel_examples') + '\n' + names.join('\n') + '\n…' : names.join('\n');
   $('massdel-note').textContent = t('sync.massdel_note');
   const btn = { cancel: $('massdel-cancel'), restore: $('massdel-restore'), delete: $('massdel-delete') };
   btn.cancel.textContent = t('sync.massdel_cancel');

@@ -6199,3 +6199,6 @@ html:not([data-amelie-platform="android"]) #todo-view-list:not(.kanban) .todo-ma
 #tab-sync .sync-section-body { padding-bottom: 12px; }
 #ssb-sync, #ssb-backup { gap: 10px !important; }
 #ssb-remote { gap: 8px !important; }
+
+/* The files a held sync would delete: all of them, in a box that scrolls when they are many. */
+#massdel-examples { max-height: 32vh; overflow-y: auto; }

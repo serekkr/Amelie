@@ -2691,7 +2691,7 @@ class SyncManager {
       console.warn(`[Two-way] would delete ${hits.length} of ${total} files (${where}) — asking first`);
       this._progress({ op: 'twoway', phase: 'waiting', total: hits.length });
       const choice = await this._askMassDelete({ where, count: hits.length, total, target,
-                                                 examples: hits.slice(0, 5).map(p => p.rel) });
+                                                 examples: hits.map(p => p.rel) });   // all of them: the list scrolls (17/12/2026)
       if (choice === 'delete') {
         if (where === 'remote') approvedRemote.push(...hits.map(h => h.rel));
         continue;

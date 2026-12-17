@@ -120,7 +120,7 @@ const localNotes = () => fs.readdirSync(NOTES, { recursive: true }).filter((f) =
   check('and a held pass ends it without claiming anything moved', m.prog.at(-1).final && m.prog.at(-1).error === true, JSON.stringify(m.prog.at(-1)));
   check('with the numbers and where', m.asked[0]?.count === 20 && m.asked[0]?.total === 20
     && m.asked[0]?.target === '192.168.30.10/saturn/amelie/sync', JSON.stringify(m.asked[0]));
-  check('and a few names to recognise them by', m.asked[0]?.examples?.length === 5, JSON.stringify(m.asked[0]?.examples));
+  check('and every name, to see which files they are', m.asked[0]?.examples?.length === 20, JSON.stringify(m.asked[0]?.examples));
   check('"do nothing" deletes nothing on the share', Object.keys(share).length === 20 && !calls.includes('del'), JSON.stringify(calls));
   check('and transfers nothing either — not even the new note', !calls.includes('put') && !calls.includes('get'), JSON.stringify(calls));
   check('the pass reports it was held, not that it synced', r.success === false && m.sent.at(-1)?.heldDeletes?.count === 20,
