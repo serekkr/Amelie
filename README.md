@@ -21,35 +21,15 @@ I built Amelie because I wanted a Markdown app that did everything I needed: not
 
 ## See it in action
 
-### Notes
+Notes, ToDo, PDF and drawings, sync and backup:
 
-Colour a note, widen the table columns, write with emoji, search, resize a photo from its corner.
-
-<p align="center"><img src="docs/gifs/1-notes.gif" alt="Notes" width="860" /></p>
-
-### ToDo
-
-Add a task, tick it off, switch between board and list.
-
-<p align="center"><img src="docs/gifs/2-todo.gif" alt="ToDo" width="860" /></p>
-
-### PDF and drawings
-
-Export a note to PDF with a live preview, mark up a PDF, sketch a diagram.
-
-<p align="center"><img src="docs/gifs/3-pdf-and-draw.gif" alt="PDF and drawings" width="860" /></p>
-
-### Sync and backup
-
-Pick a destination, then sync and back up to your own server.
-
-<p align="center"><img src="docs/gifs/4-sync-and-backup.gif" alt="Sync and backup" width="860" /></p>
+<p align="center"><img src="docs/gifs/amelie-tour.gif" alt="A tour of Amelie: notes, ToDo, PDF and drawings, sync and backup" width="860" /></p>
 
 ### Android
 
 The same notes and tasks on the phone. Not in the releases yet.
 
-<p align="center"><img src="docs/gifs/5-android.gif" alt="Android" width="300" /></p>
+<p align="center"><img src="docs/gifs/amelie-android.gif" alt="Amelie on Android" width="300" /></p>
 
 ## Features
 
