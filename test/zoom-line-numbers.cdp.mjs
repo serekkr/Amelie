@@ -92,5 +92,35 @@ await ev(`(() => { const a = loadAppearance(); a.editorFont = 'inter'; applyAppe
 await ev(`(setViewMode('preview'), 0)`); await sleep(300); await key('-', 189, 4); await ev(`(setViewMode('edit'), 0)`); await sleep(600); await fine('zoomed out in reading mode, then Edit');
 await ev(`(setViewMode('preview'), 0)`); await sleep(300); await key('0', 48, 1); await ev(`(setViewMode('edit'), 0)`); await sleep(600); await fine('back to 100% in reading mode, then Edit');
 
+// Row by row, every kind of line, in a short note and down a long one: the middle of each number
+// against the middle of the row of text it counts, and no number skipped or repeated.
+const mixed = '# Titolo grande\n\n## Titolo medio che continua fino ad andare a capo quando il testo diventa molto grande davvero\n\n### Piccolo\n\n- uno\n- due\n  - tre\n- [ ] da fare\n\n> citazione\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n```bash\ndocker exec -it keyGen bash --con-una-riga-molto-lunga-che-va-a-capo /root/license-volume/cartella/altra/cartella/ancora\n# un commento nel codice, lungo abbastanza da andare a capo quando il testo diventa grande, e poi ancora un poco\nls\n```\n\n' + 'molte parole che vanno a capo '.repeat(12) + '\n\n**grassetto** e `codice` nella frase\n\n';
+fs.writeFileSync(`${VAULT}/notes/m1.md`, head + mixed); fs.writeFileSync(`${VAULT}/notes/m2.md`, head + mixed.repeat(25)); await ev(`loadTree()`); await sleep(800);
+const rowsOf = () => ev(`(() => {
+  const gut = [...document.querySelectorAll('#cm-mount .cm-lineNumbers .cm-gutterElement')].filter(e => e.offsetHeight && getComputedStyle(e).visibility !== 'hidden');
+  const px = parseFloat(getComputedStyle(document.querySelector('#cm-mount .cm-scroller')).fontSize), bad = []; let seen = 0, prev = null;
+  const box = document.querySelector('#cm-mount .cm-scroller').getBoundingClientRect(), lines = [...document.querySelectorAll('#cm-mount .cm-line')].filter(l => { const b = l.getBoundingClientRect(); return b.bottom > box.top && b.top < box.bottom; });
+  for (const l of lines) {
+    const b = l.getBoundingClientRect(), g = gut.find(e => Math.abs(e.getBoundingClientRect().top - b.top) < 3);
+    if (!g) { bad.push(['no number', l.textContent.slice(0, 30)]); continue; }
+    const nums = [...g.querySelectorAll('.cm-vlnums > div')];
+    for (const n of nums) { if (prev !== null && +n.textContent !== prev + 1) bad.push(['count', prev, n.textContent]); prev = +n.textContent; }
+    const R = document.createRange(); R.selectNodeContents(l);
+    const mids = []; for (const c of R.getClientRects()) { if (c.width < 1) continue; const m = (c.top + c.bottom) / 2; if (!mids.some(x => Math.abs(x - m) < px * .7)) mids.push(m); }
+    if (!mids.length) continue; seen++;
+    if (mids.length !== nums.length) { bad.push(['rows', mids.length, 'numbers', nums.length, l.textContent.slice(0, 30)]); continue; }
+    mids.sort((x, y) => x - y).forEach((m, i) => { const c = nums[i].getBoundingClientRect(), d = (c.top + c.bottom) / 2 - m; if (Math.abs(d) > px * .35) bad.push(['off', +(d / px).toFixed(2), 'row', i + 1, l.textContent.slice(0, 30)]); });
+  }
+  return JSON.stringify({ px, seen, bad: bad.slice(0, 8), nbad: bad.length }); })()`).then(JSON.parse);
+for (const f of ['m1.md', 'm2.md']) {
+  await ev(`(async () => { _noteZoom = 100; applyNoteZoom(); await _openByPath('${f}'); setViewMode('edit'); })()`); await sleep(900);
+  for (const z of [100, 60, 80, 130, 160, 220, 100]) for (const where of f === 'm2.md' ? [0, .5, 1] : [0]) {
+    await ev(`(() => { const s = document.querySelector('#cm-mount .cm-scroller'); s.scrollTop = (s.scrollHeight - s.clientHeight) * ${where}; })()`); await sleep(250);
+    await ev(`(_noteZoom = ${z}, applyNoteZoom(), 0)`); await sleep(500);
+    const o = await rowsOf(); check(`${f} at ${z}%, ${['top', 'middle', 'bottom'][where * 2]}: ${o.seen} lines`, o.seen > 3 && !o.nbad, o);
+    if (process.env.SHOTS && f === 'm1.md' && z !== 100) fs.writeFileSync(`${process.env.SHOTS}/m-${z}.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
+  }
+}
+
 console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
 process.exit(results.every(Boolean) ? 0 : 1);

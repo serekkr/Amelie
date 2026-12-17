@@ -19614,13 +19614,14 @@
   var cbLast = Decoration.line({ class: "cm-codeblock cm-cb-last" });
   var FENCE_RE = /^\s*(```|~~~)/;
   var VisualLineNumbers = class extends GutterMarker {
-    constructor(first, rows) {
+    constructor(first, rows, factor) {
       super();
       this.first = first;
       this.rows = rows;
+      this.factor = factor;
     }
     eq(other) {
-      return other.first === this.first && other.rows === this.rows;
+      return other.first === this.first && other.rows === this.rows && other.factor === this.factor;
     }
     toDOM() {
       const wrap = document.createElement("div");
@@ -19628,38 +19629,42 @@
       for (let i2 = 0; i2 < this.rows; i2++) {
         const d = document.createElement("div");
         d.textContent = String(this.first + i2);
+        if (this.factor !== 1) d.style.lineHeight = `calc(var(--editor-line-height) * ${this.factor})`;
         wrap.appendChild(d);
       }
       return wrap;
     }
   };
-  function _headingRowFactor(text) {
-    const m = /^(#{1,6})(?:\s|$)/.exec(text);
-    if (!m) return 1;
+  function _headingRowFactor(view, block) {
+    const line = view.state.doc.lineAt(block.from);
+    const m = /^(#{1,6})(?:\s|$)/.exec(line.text);
+    if (!m || _inFence(view.state.field(fenceField), line.from)) return 1;
     const l = m[1].length;
     return l === 1 ? 1.9 : l === 2 ? 1.45 : l === 3 ? 1.15 : 1;
   }
-  function _visualRows(block, doc2, lh) {
-    const f = _headingRowFactor(doc2.lineAt(block.from).text);
-    return Math.max(1, Math.round(block.height / (lh * f)));
+  var _visualRows = (block, lh, factor) => Math.max(1, Math.round(block.height / (lh * factor)));
+  function _rowHeight(view) {
+    const h = parseFloat(getComputedStyle(view.contentDOM).lineHeight);
+    return h > 0 ? h : view.defaultLineHeight || 1;
   }
   var visualRowNumbers = ViewPlugin.fromClass(class {
     constructor(view) {
       this.first = /* @__PURE__ */ new Map();
+      this.lh = _rowHeight(view);
       this.compute(view);
     }
     update(u) {
+      if (!u.docChanged && u.geometryChanged) this.lh = _rowHeight(u.view);
       if (u.docChanged || u.viewportChanged || u.geometryChanged) this.compute(u.view);
     }
     compute(view) {
-      const lh = view.defaultLineHeight || 1;
-      const doc2 = view.state.doc;
+      const lh = this.lh;
       const blocks = view.viewportLineBlocks;
       const map = /* @__PURE__ */ new Map();
       let n = blocks.length ? Math.round(blocks[0].top / lh) + 1 : 1;
       for (const b of blocks) {
         map.set(b.from, n);
-        n += _visualRows(b, doc2, lh);
+        n += _visualRows(b, lh, _headingRowFactor(view, b));
       }
       this.first = map;
     }
@@ -19668,11 +19673,12 @@
     return [visualRowNumbers, gutter({
       class: "cm-lineNumbers cm-vlnums-gutter",
       lineMarker(view, block) {
-        const lh = view.defaultLineHeight || 1;
-        const rows = _visualRows(block, view.state.doc, lh);
         const plugin = view.plugin(visualRowNumbers);
+        const lh = plugin?.lh || view.defaultLineHeight || 1;
+        const factor = _headingRowFactor(view, block);
+        const rows = _visualRows(block, lh, factor);
         const first = plugin?.first.get(block.from) ?? Math.round(block.top / lh) + 1;
-        return new VisualLineNumbers(first, rows);
+        return new VisualLineNumbers(first, rows, factor);
       },
       // Recomputed when the geometry moves, not only when the text changes: a window
       // resize rewraps everything and therefore renumbers everything.

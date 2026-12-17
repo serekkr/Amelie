@@ -91,14 +91,17 @@ const FENCE_RE = /^\s*(```|~~~)/;
 // own height map (block.height and block.top over the height of one row), so wrapping,
 // scrolling and font changes are accounted for without measuring text here.
 class VisualLineNumbers extends GutterMarker {
-  constructor(first, rows) { super(); this.first = first; this.rows = rows; }
-  eq(other) { return other.first === this.first && other.rows === this.rows; }
+  constructor(first, rows, factor) { super(); this.first = first; this.rows = rows; this.factor = factor; }
+  eq(other) { return other.first === this.first && other.rows === this.rows && other.factor === this.factor; }
   toDOM() {
     const wrap = document.createElement('div');
     wrap.className = 'cm-vlnums';
     for (let i = 0; i < this.rows; i++) {
       const d = document.createElement('div');
       d.textContent = String(this.first + i);
+      // A heading's rows are taller: so are the rows of its numbers, or the number sits high
+      // beside it and a second one lands between the two lines.
+      if (this.factor !== 1) d.style.lineHeight = `calc(var(--editor-line-height) * ${this.factor})`;
       wrap.appendChild(d);
     }
     return wrap;
@@ -117,30 +120,37 @@ class VisualLineNumbers extends GutterMarker {
 // ~1.9×/1.45×/1.15× the base line height; dividing by the BASE height would count it
 // as 2 visual rows and print a doubled / skipped number in the gutter (serekkr,
 // 29/10/2026). Divide by the line's OWN row height instead, so a non-wrapped heading
-// is 1 row and a wrapped one still counts its wraps. (A `#` inside a code block is not
-// enlarged, so its real height is 1× and this still yields 1 — no fence check needed.)
-function _headingRowFactor(text) {
-  const m = /^(#{1,6})(?:\s|$)/.exec(text);
-  if (!m) return 1;
+// is 1 row and a wrapped one still counts its wraps. A `#` inside a code block is a comment:
+// not enlarged (headingSizePlugin skips it too), so a wrapped one counts every row.
+function _headingRowFactor(view, block) {
+  const line = view.state.doc.lineAt(block.from);
+  const m = /^(#{1,6})(?:\s|$)/.exec(line.text);
+  if (!m || _inFence(view.state.field(fenceField), line.from)) return 1;
   const l = m[1].length;
   return l === 1 ? 1.9 : l === 2 ? 1.45 : l === 3 ? 1.15 : 1;
 }
-function _visualRows(block, doc, lh) {
-  const f = _headingRowFactor(doc.lineAt(block.from).text);
-  return Math.max(1, Math.round(block.height / (lh * f)));
+const _visualRows = (block, lh, factor) => Math.max(1, Math.round(block.height / (lh * factor)));
+// One plain row, from the stylesheet. Not view.defaultLineHeight: CodeMirror takes that from
+// the first short line it finds on screen, and in a note that opens with a title that is the
+// TITLE — 1.9 rows — so a paragraph over five rows got three numbers (17/12/2026).
+function _rowHeight(view) {
+  const h = parseFloat(getComputedStyle(view.contentDOM).lineHeight);
+  return h > 0 ? h : (view.defaultLineHeight || 1);
 }
 const visualRowNumbers = ViewPlugin.fromClass(class {
-  constructor(view) { this.first = new Map(); this.compute(view); }
-  update(u) { if (u.docChanged || u.viewportChanged || u.geometryChanged) this.compute(u.view); }
+  constructor(view) { this.first = new Map(); this.lh = _rowHeight(view); this.compute(view); }
+  update(u) {
+    if (!u.docChanged && u.geometryChanged) this.lh = _rowHeight(u.view);   // not at every key
+    if (u.docChanged || u.viewportChanged || u.geometryChanged) this.compute(u.view);
+  }
   compute(view) {
-    const lh = view.defaultLineHeight || 1;
-    const doc = view.state.doc;
+    const lh = this.lh;
     const blocks = view.viewportLineBlocks;
     const map = new Map();
     let n = blocks.length ? Math.round(blocks[0].top / lh) + 1 : 1;
     for (const b of blocks) {
       map.set(b.from, n);
-      n += _visualRows(b, doc, lh);
+      n += _visualRows(b, lh, _headingRowFactor(view, b));
     }
     this.first = map;
   }
@@ -150,11 +160,12 @@ function visualLineNumbers() {
   return [visualRowNumbers, gutter({
     class: 'cm-lineNumbers cm-vlnums-gutter',
     lineMarker(view, block) {
-      const lh = view.defaultLineHeight || 1;
-      const rows = _visualRows(block, view.state.doc, lh);
       const plugin = view.plugin(visualRowNumbers);
+      const lh = plugin?.lh || view.defaultLineHeight || 1;
+      const factor = _headingRowFactor(view, block);
+      const rows = _visualRows(block, lh, factor);
       const first = plugin?.first.get(block.from) ?? (Math.round(block.top / lh) + 1);
-      return new VisualLineNumbers(first, rows);
+      return new VisualLineNumbers(first, rows, factor);
     },
     // Recomputed when the geometry moves, not only when the text changes: a window
     // resize rewraps everything and therefore renumbers everything.
