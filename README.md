@@ -25,12 +25,6 @@ Notes, ToDo, PDF and drawings, sync and backup:
 
 <p align="center"><img src="docs/gifs/amelie-tour.gif" alt="A tour of Amelie: notes, ToDo, PDF and drawings, sync and backup" width="860" /></p>
 
-### Android
-
-The same notes and tasks on the phone. Not in the releases yet.
-
-<p align="center"><img src="docs/gifs/amelie-android.gif" alt="Amelie on Android" width="300" /></p>
-
 ## Features
 
 - **Notes** — plain Markdown files in a folder you choose; no account, no telemetry
