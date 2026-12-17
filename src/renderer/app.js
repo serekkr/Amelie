@@ -3630,6 +3630,76 @@ function makeFolderEl(node, parentArray, folderPath = '') {
   return wrap;
 }
 
+// Open a row of the tree and leave the keyboard on it: a click, or the up/down arrows.
+function _openFromTree(node, folderPath, el) {
+  _lastTreeRow = { path: node.path, folder: folderPath || '' };
+  // preventScroll: senza, il browser riporta la riga in vista e l'elenco sobbalza.
+  try { el?.focus({ preventScroll: true }); } catch (_) {}
+  // Hold the focus on the row for the whole open (see _keepTreeFocus): the open path
+  // focuses the editor from a couple of places, the last one in a rAF after the render.
+  _keepTreeFocus = true;
+  return Promise.resolve(openNote(node)).finally(() => {
+    // Let any trailing rAF editor.focus() run (and be suppressed) before we stop.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      _keepTreeFocus = false;
+      // The open re-renders the tree, so the row we clicked is replaced and focus drops to
+      // <body>. Settle it back onto the CURRENT row for this path (not the stale `el`) so the
+      // selection stays visible and Canc has its target — unless the user has meanwhile
+      // clicked into the editor or a field (then leave them).
+      try {
+        const a = document.activeElement;
+        const inEditable = a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+        if (!inEditable) {
+          const row = [...fileTree.querySelectorAll('[data-path]')].find(r => r.dataset.path === node.path);
+          if (row && row !== a) row.focus({ preventScroll: true });
+        }
+      } catch (_) {}
+    }));
+  });
+}
+
+// Up/down in the tree: the note above or below, opened as a click would (serekkr 17/12/2026).
+// Only notes, like the < > buttons: a PDF, a drawing or a picture opens a tab of its own, and
+// walking past a few would leave them all open. Only rows on screen: a closed folder stays
+// closed. It works while the tree is the last place clicked; in the text the arrows move the
+// caret as always.
+let _treeKeys = false, _arrowTo = null, _arrowBusy = false;
+async function _treeArrow(dir) {
+  const rows = _treeRows().filter(r => r.el.offsetHeight);
+  const folderOf = el => el.parentElement?.closest('.tree-folder-children')?.previousElementSibling?.dataset.folder || '';
+  const at = p => {   // an attachment can be listed twice: the row last clicked counts
+    const same = rows.filter(r => r.path === p);
+    return rows.indexOf(same.find(r => _lastTreeRow?.path === p && folderOf(r.el) === _lastTreeRow.folder) || same[0]);
+  };
+  let i = at(_arrowTo?.path || state.selectedFolder || state.selAnchor);
+  if (i === -1) i = at(state.currentPath);
+  if (i === -1) return;
+  const isNote = r => r.el.classList.contains('tree-note') && /\.(md|markdown|txt)$/i.test(r.path);
+  for (i += dir; rows[i] && !isNote(rows[i]);) i += dir;
+  if (!rows[i]) return;
+  // The highlight moves at once; with the key held down only the note you stop on is read.
+  const { el, path } = rows[i];
+  _arrowTo = { path, folder: folderOf(el) };
+  clearMultiSel(); clearFolderTarget();
+  fileTree.querySelectorAll('.tree-note.active').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  el.scrollIntoView({ block: 'nearest' });
+  if (_arrowBusy) return;
+  _arrowBusy = true;
+  try {
+    while (_arrowTo) {
+      const to = _arrowTo, node = _findNode(to.path);
+      state.selAnchor = to.path;
+      if (node) {
+        const row = _treeRows().find(r => r.path === to.path && folderOf(r.el) === to.folder);
+        try { await _openFromTree(node, to.folder, row?.el); } catch (_) {}
+        await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      }
+      if (_arrowTo === to) _arrowTo = null;
+    }
+  } finally { _arrowBusy = false; _arrowTo = null; _paintActiveTreeNote(); }
+}
+
 function makeNoteEl(node, parentArray, folderPath = '') {
   const el = document.createElement('div');
   const isActive = node.path === state.currentPath;
@@ -3672,30 +3742,7 @@ function makeNoteEl(node, parentArray, folderPath = '') {
   el.addEventListener('click', (e) => {
     // Shift/Ctrl+click picks rows; it must not also open the note.
     if (handleTreeSelectClick(e, node.path)) return;
-    _lastTreeRow = { path: node.path, folder: folderPath || '' };
-    // preventScroll: senza, il browser riporta la riga in vista e l'elenco sobbalza.
-    try { el.focus({ preventScroll: true }); } catch (_) {}
-    // Hold the focus on the row for the whole open (see _keepTreeFocus): the open path
-    // focuses the editor from a couple of places, the last one in a rAF after the render.
-    _keepTreeFocus = true;
-    Promise.resolve(openNote(node)).finally(() => {
-      // Let any trailing rAF editor.focus() run (and be suppressed) before we stop.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        _keepTreeFocus = false;
-        // The open re-renders the tree, so the row we clicked is replaced and focus drops to
-        // <body>. Settle it back onto the CURRENT row for this path (not the stale `el`) so the
-        // selection stays visible and Canc has its target — unless the user has meanwhile
-        // clicked into the editor or a field (then leave them).
-        try {
-          const a = document.activeElement;
-          const inEditable = a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
-          if (!inEditable) {
-            const row = [...fileTree.querySelectorAll('[data-path]')].find(r => r.dataset.path === node.path);
-            if (row && row !== a) row.focus({ preventScroll: true });
-          }
-        } catch (_) {}
-      }));
-    });
+    _openFromTree(node, folderPath, el);
   });
   el.addEventListener('contextmenu', e => { _lastTreeRow = { path: node.path, folder: folderPath || '' }; showContextMenu(e, node); });
 
@@ -12004,6 +12051,22 @@ function setupSettings() {
       if (f && f !== document.body && (f.isContentEditable || /^(INPUT|TEXTAREA)$/.test(f.tagName))) { try { f.blur(); } catch (_) {} }
     }
   });
+
+  // Up/down walk the notes of the tree (see _treeArrow). Capture: an open drawing listens for
+  // the arrows too, and would move its shapes.
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target?.closest?.('#context-menu')) _treeKeys = !!e.target?.closest?.('#file-tree');
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!_treeKeys || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    const a = document.activeElement;
+    if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+    if (!fileTree.offsetHeight || [...document.querySelectorAll('.modal, #confirm-modal, #input-modal, #context-menu')]
+      .some(m => getComputedStyle(m).display !== 'none')) return;
+    e.preventDefault(); e.stopPropagation();
+    _treeArrow(e.key === 'ArrowDown' ? 1 : -1);
+  }, true);
 
   // Sync section accordion headers
   // Samba belongs here and was missing: while the pills existed they expanded the
