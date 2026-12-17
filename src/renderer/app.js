@@ -6248,7 +6248,14 @@ function applyNoteZoom() {
   // AFTER the new font size has been laid out. A single rAF can fire before the
   // textarea has reflowed at the new size (leaving boxes sized for the old
   // font), so we redecorate across two frames and once more on a short timeout.
-  const redo = () => { try { decorateEditorCodeBlocks(); } catch (_) {} };
+  // CodeMirror does not see a font that changes from outside: it kept the old row heights, and
+  // the line numbers stood at the spacing of the zoom before (serekkr 17/12/2026). A plain
+  // requestMeasure is not enough: in a note shorter than the pane the content box keeps its
+  // height, so CM looks no further. "refresh" is what CM sets itself when its fonts load.
+  const redo = () => {
+    try { const v = _cmHandle?.view; if (v) { v.viewState.mustMeasureContent = 'refresh'; v.requestMeasure(); } } catch (_) {}
+    try { decorateEditorCodeBlocks(); } catch (_) {}
+  };
   try {
     requestAnimationFrame(() => { redo(); requestAnimationFrame(redo); });
     setTimeout(redo, 60);
