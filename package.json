@@ -45,6 +45,7 @@
     "test:dropnote": "node test/media-drop-into-note-folder.cdp.mjs",
     "test:pdfdrop": "node test/pdf-drop-sidebar.cdp.mjs",
     "test:tabrace": "node test/tab-switch-race.cdp.mjs",
+    "test:delnext": "node test/delete-lands-next.cdp.mjs",
     "test:ctxhover": "node test/ctx-menu-hover.cdp.mjs",
     "test:pdfcolor": "node test/pdf-color.cdp.mjs",
     "test:colorsync": "node test/note-colors-sync.cdp.mjs",

@@ -3310,6 +3310,8 @@ async function deleteTreeSelection(target = null) {
   // of the way, the per-item code below finds nothing to splice, which is what makes it
   // safe to run several deletions at the same time.
   const doomed = (p) => tops.some(t => p === t.path || p.startsWith(t.path + '/'));
+  // The one on screen goes too: land on the first item left below it.
+  const landOn = state.currentPath && doomed(state.currentPath) ? _nextOpenableItem(state.currentPath, doomed) : null;
   for (let i = tabs.length - 1; i >= 0; i--) {
     if (tabs[i].path && doomed(tabs[i].path)) { tabs.splice(i, 1); if (activeTabIdx >= i) activeTabIdx--; }
   }
@@ -3329,8 +3331,13 @@ async function deleteTreeSelection(target = null) {
   await Promise.all(Array.from({ length: Math.min(6, queue.length) }, worker));
   // Everything the per-item path skipped, once: the tab bar, the note to land on if the
   // open one went with them, and ONE re-read of the vault.
-  if (tabs.length === 0) {
-    activeTabIdx = -1; state.currentPath = null;
+  if (tabs.length === 0) activeTabIdx = -1;
+  if (landOn && _findNode(landOn.path)) {
+    _lastTreeRow = landOn;
+    await _openByPath(landOn.path);
+  } else if (tabs.length === 0) {
+    state.currentPath = null;
+    hideAllSpecialViews();
     editorContainer.style.display = 'none'; emptyState.style.display = 'flex';
   } else if (activeTabIdx >= 0 && tabs[activeTabIdx] && tabs[activeTabIdx].path !== state.currentPath) {
     await switchTab(Math.min(Math.max(activeTabIdx, 0), tabs.length - 1));
@@ -3665,6 +3672,7 @@ function makeNoteEl(node, parentArray, folderPath = '') {
   el.addEventListener('click', (e) => {
     // Shift/Ctrl+click picks rows; it must not also open the note.
     if (handleTreeSelectClick(e, node.path)) return;
+    _lastTreeRow = { path: node.path, folder: folderPath || '' };
     // preventScroll: senza, il browser riporta la riga in vista e l'elenco sobbalza.
     try { el.focus({ preventScroll: true }); } catch (_) {}
     // Hold the focus on the row for the whole open (see _keepTreeFocus): the open path
@@ -3689,7 +3697,7 @@ function makeNoteEl(node, parentArray, folderPath = '') {
       }));
     });
   });
-  el.addEventListener('contextmenu', e => showContextMenu(e, node));
+  el.addEventListener('contextmenu', e => { _lastTreeRow = { path: node.path, folder: folderPath || '' }; showContextMenu(e, node); });
 
   // Files (notes, draws, pdfs, images) are all freely re-orderable via drag.
   // PDFs/images live in attachments/ on disk, so they only ever REORDER — they
@@ -5060,11 +5068,24 @@ function _softReveal() {
   } catch (_) {}
 }
 
-function _nextOpenableItem(path) {
-  const flat = flattenTree(state.notes).filter(n => n.type !== 'folder' && n.path);
-  const i = flat.findIndex(n => n.path === path);
+// The item to show once `path` is gone: the one BELOW it in the tree, or the one above when
+// it was the last. `doomed` says what else goes with it (several deleted at once).
+// The same attachment is listed in every folder whose notes use it, so the row you clicked
+// counts (_lastTreeRow), not the first place the file turns up: that one is further up, and
+// the view jumped there. With a search on, "below" is below in the filtered list.
+let _lastTreeRow = null;   // { path, folder } of the last file row clicked
+function _nextOpenableItem(path, doomed = (p) => p === path) {
+  const flat = [];
+  (function walk(nodes, folder) {
+    for (const n of nodes || []) {
+      if (n.type === 'folder') walk(n.children, n.path);
+      else if (n.path) flat.push({ path: n.path, folder });
+    }
+  })(state.searchQuery?.trim() ? filterTree(state.notes, state.searchQuery.trim()) : state.notes, '');
+  let i = _lastTreeRow?.path === path ? flat.findIndex(n => n.path === path && n.folder === _lastTreeRow.folder) : -1;
+  if (i === -1) i = flat.findIndex(n => n.path === path);
   if (i === -1) return null;
-  return flat[i + 1] || flat[i - 1] || null;
+  return flat.slice(i + 1).find(n => !doomed(n.path)) || flat.slice(0, i).reverse().find(n => !doomed(n.path)) || null;
 }
 
 // Remove a node (note/attachment, by path) from state.notes IN PLACE — no DOM work, no
@@ -5111,7 +5132,9 @@ async function deleteNote(node, { bulk = false } = {}) {
   // Deleting the item currently ON SCREEN? Remember the next tree item (any type)
   // so the view lands on it instead of going blank. Only when it is the one shown.
   const _viewingThis = !bulk && node.type !== 'folder' && !!state.currentPath && state.currentPath === node.path;
-  const _nextPath = _viewingThis ? (_nextOpenableItem(node.path)?.path || null) : null;
+  const _next = _viewingThis ? _nextOpenableItem(node.path) : null;
+  const _nextPath = _next?.path || null;
+  if (_next) _lastTreeRow = _next;   // Canc again goes on from there
   // Take the row away BEFORE the system-trash call (~250 ms): on a single delete the item
   // you clicked used to sit in the tree the whole time, which read as lag. It folds away
   // (fade + collapse, ~170 ms) instead of vanishing in one frame, which read as abrupt —
@@ -5178,8 +5201,10 @@ async function deleteNote(node, { bulk = false } = {}) {
       else closeTab(tabIdx);
     }
     if (!bulk) await loadTree();
-    // Was viewing this attachment and it closed to nothing → jump to the next item.
-    if (_viewingThis && _nextPath && activeTabIdx === -1) { await _openByPath(_nextPath); _softReveal(); }
+    // It was on screen → the item below it, as for a note. This used to happen only with no
+    // other tab open: with one, the view went back to the last tab used, often a file further
+    // up (serekkr, 17/12/2026: "va su quello di sopra, non quello di sotto").
+    if (_viewingThis && _nextPath) { await _openByPath(_nextPath); _softReveal(); }
     return;
   }
   // Update the VIEW first, THEN delete on disk: jumping to the neighbour used to
