@@ -68,6 +68,7 @@
     "test:syncsamba": "node test/sync-samba-no-vpn.cdp.mjs",
     "test:images": "node test/images-foldered.cdp.mjs",
     "test:tablecols": "node test/table-columns-fit.cdp.mjs",
+    "test:tablenowrap": "node test/table-resize-no-wrap.cdp.mjs",
     "test:tableclip": "node test/table-clipboard.cdp.mjs",
     "test:tablereading": "node test/table-reading-mode.cdp.mjs",
     "test:fencemask": "node test/editor-code-fence-mask.cdp.mjs",

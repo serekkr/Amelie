@@ -8146,11 +8146,18 @@ function setupTableColumnResize(table, tableIdx, widths) {
     // (localStorage) are deliberately left untouched here — the next drag rewrites
     // them with numbers that hold.
     if (allSet) {
-      const resolved = headerCells.map(c => Math.round(c.getBoundingClientRect().width));
+      const resolved = headerCells.map(c => Math.ceil(c.getBoundingClientRect().width - 0.01));   // up: never under the text
       if (resolved.some((w, i) => w > clamped[i] + 1)) {
         cols.forEach((col, i) => { if (resolved[i]) col.style.width = resolved[i] + 'px'; });
         table.style.width = resolved.reduce((sum, w) => sum + w, 0) + 'px';
       }
+    }
+    // The table's own box is wider than its columns by the outer half of the collapsed
+    // border (1px in all). Pinned to the bare total, the columns were squeezed by that
+    // pixel and a text that fitted went to a second line (18/12/2026): add the edge.
+    if (allSet) {
+      const edge = table.getBoundingClientRect().width - headerCells.reduce((s, c) => s + c.getBoundingClientRect().width, 0);
+      if (edge > 0.01 && edge < 8) table.style.width = (parseFloat(table.style.width) + edge) + 'px';
     }
   }
   table.dataset.tableIdx = String(tableIdx);
@@ -8597,8 +8604,10 @@ function startColumnResize(e, table, cols, cells, colIdx, isLast) {
     // table shoots off-screen mid-drag (then snaps back on release). Snapshotting the
     // rendered (already-clamped) widths keeps the table exactly where it looks (v1.0.614).
     const natural = cells.map(c => c.getBoundingClientRect().width);
+    // Exact, not rounded: 92.09 rounded to 92 sent the last word of a column the drag
+    // does not even touch onto a second line (serekkr 17/12/2026, fixed 18/12).
     cols.forEach((col, i) => {
-      col.style.width = Math.round(natural[i]) + 'px';
+      col.style.width = natural[i] + 'px';
     });
     table.style.tableLayout = 'fixed';
     // Pin table to current total so dragging the last column actually moves
@@ -8662,7 +8671,8 @@ function startColumnResize(e, table, cols, cells, colIdx, isLast) {
     if (!engaged) return;
     document.body.style.cursor = prevCursor;
     document.body.style.userSelect = prevSelect;
-    const finalWidths = cols.map(c => Math.round(parseFloat(c.style.width) || 0));
+    // Rounded UP when stored: a width rounded down can be a hair narrower than its text.
+    const finalWidths = cols.map(c => Math.ceil((parseFloat(c.style.width) || 0) - 0.01));
     const tableIdx = parseInt(table.dataset.tableIdx, 10);
     persistTableColumnWidths(tableIdx, finalWidths);
   };
@@ -14758,8 +14768,11 @@ function alignSambaButtonsRow() {
   const ir = imp.getBoundingClientRect(), br = btns.getBoundingClientRect();
   if (ir.right + 16 > br.left) return set(0);                          // would overlap: own row
   const naturalTop = br.top + _sbRowShift;                               // where it sits unshifted
-  const sp = $('cfg-smb-pass');   // same rule as WebDAV, so the two match to the sub-pixel
-  const shift = vis(sp) ? naturalTop - (sp.getBoundingClientRect().bottom + SB_GAP) : naturalTop - (ir.top + (ir.height - br.height) / 2);   // centre on the import button
+  // Centred on the Import VPN button itself. It used to be placed SB_GAP under the password
+  // field, on the guess that the import button sat there too; it sits 16px under it, so the
+  // buttons ended up 4px higher than "Import VPN configuration" (17/12/2026). WebDAV goes
+  // through here as well (the Samba block keeps its boxes), so the two still match.
+  const shift = naturalTop - (ir.top + (ir.height - br.height) / 2);
   set(shift > 0 ? shift : 0);
 }
 (() => {
