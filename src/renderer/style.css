@@ -50,7 +50,9 @@
      the selected row, the folders), and it differs per theme, so on `amber` the ring
      would have come out #c9a96e anyway and on `rose` violet. One colour, stated.
      Overridden on `light`, where sand on cream is too faint. */
-  --focus-ring: #c9a96e;
+  /* 18/12/2026: sand → dark grey. Pressing Tab in the notes panel, serekkr found the sand
+     ring "giallo brutto"; picked #484f58 out of sand, darker sands and greys. */
+  --focus-ring: #484f58;
   /* Headings & links — themable: every [data-theme] block (built-in or custom)
      can override these; without an override the classic palette applies. */
   /* Heading ladder (view mode): distinct, common hues per level, no green (green is
