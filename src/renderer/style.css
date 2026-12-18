@@ -573,9 +573,13 @@ html { accent-color: var(--accent); }
    Text fields are left out on purpose: they already answer a focus by lighting
    their border (`#search-input:focus`, `.field-group input:focus` and the rest),
    and a ring around them on top of that is one signal too many. */
+/* `*` too, last in the list: Chromium also lets Tab reach a box that SCROLLS, with no
+   tabindex at all — the notes list (#file-tree) once it holds more notes than fit. It
+   matched none of the selectors here and got the browser's yellow ring (serekkr
+   18/12/2026: "vedo ancora il giallo"). Text fields are taken back out just below. */
 :where(button, select, a[href], summary, [tabindex]:not([tabindex="-1"]),
        input[type="checkbox"], input[type="radio"], input[type="range"],
-       input[type="file"], input[type="color"]):focus-visible {
+       input[type="file"], input[type="color"], *):focus-visible {
   /* `!important`, deliberately and only here. Twenty-odd rules in this file say
      `outline: none` on a select, a slider or a search box — they were written to
      kill the browser's own ugly ring, back when there was nothing to put in its
