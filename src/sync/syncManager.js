@@ -285,6 +285,8 @@ class SyncManager {
   // file. The last SYNC_REPORTS_KEEP passes that moved anything are kept on disk,
   // so they outlive a restart; a pass that moved nothing leaves no report.
   static get SYNC_REPORTS_KEEP() { return 20; }
+  // Automatic two-way pass that hit a network fault: retry after these waits, then report.
+  static get TWOWAY_RETRY_DELAYS_MS() { return [30 * 1000, 60 * 1000]; }
   _syncReportsPath() { return path.join(path.dirname(this.configFile), 'sync-reports.json'); }
   /** Totals of a pass's log. PURE. */
   static reportCounts(log) {
@@ -872,6 +874,7 @@ class SyncManager {
   _stopTimers() {
     if (this._backupTimer) { clearInterval(this._backupTimer); this._backupTimer = null; }
     if (this._twowayTimer) { clearInterval(this._twowayTimer); this._twowayTimer = null; }
+    if (this._twowayRetryTimer) { clearTimeout(this._twowayRetryTimer); this._twowayRetryTimer = null; }
   }
 
   // SMB/WebDAV passwords are stored encrypted at rest as { __sec } (OS keyring)
@@ -1401,12 +1404,14 @@ class SyncManager {
   // Scheduled two-way sync (read remote + update local + push).
   // `manual` distinguishes the toolbar Sync button from the scheduled run — only
   // the label in the notifications bell depends on it.
-  async runTwoway({ manual = false } = {}) {
+  async runTwoway({ manual = false, _retry = 0 } = {}) {
     if (this._syncPausedPlaintext()) return { success: false, skipped: true, plaintextOpen: true, error: 'Cifratura a riposo disattivata: sync in pausa per non esporre i file in chiaro sullo share. Attiva "Cifra i file a riposo" nelle impostazioni Vault per sincronizzare.' };
     if (this._busy()) return { success: false, error: 'Already syncing' };
     // A manual backup holding the next slot gets it — see runBackup.
     if (!manual && this._backupWaiting) return { success: false, error: 'Backup waiting' };
     if (!this.config.sync?.twoway?.enabled) return { success: false, error: 'Two-way disabled' };
+    // Any pass that actually starts replaces a retry still waiting (see the catch below).
+    if (this._twowayRetryTimer) { clearTimeout(this._twowayRetryTimer); this._twowayRetryTimer = null; }
     // An empty vault is not synced: against recorded baselines it would delete
     // the whole remote folder, and pulling it back undoes a fresh start. See
     // _vaultIsEmpty. Announced once for the timer passes, every time when pressed.
@@ -1473,6 +1478,21 @@ class SyncManager {
       const report = this._saveTwowayReport({ manual, error: SyncManager._publicError(e.message) });
       if (report) meta.report = report;
       if (e.heldDeletes) meta.heldDeletes = e.heldDeletes;
+      // Network not there YET (e.g. 21/12/2026 09:07, just after the PC woke: DNS
+      // EAI_AGAIN, fine 15 min later): an automatic pass retries after 30 s and then
+      // 60 s before saying "sync failed". Only network faults — a wrong password or a
+      // missing folder speaks at once — and never a pass you pressed. Any other pass
+      // that starts in the meantime cancels the retry.
+      const delays = SyncManager.TWOWAY_RETRY_DELAYS_MS;
+      if (!manual && _retry < delays.length && !e.heldDeletes && SyncManager._isNetworkFault(e.message)) {
+        console.warn(`[Sync] Two-way: network not reachable, retry ${_retry + 1}/${delays.length} in ${delays[_retry] / 1000} s`);
+        this._setStatus('idle', null, meta);
+        this._twowayRetryTimer = setTimeout(() => {
+          this._twowayRetryTimer = null;
+          this.runTwoway({ manual: false, _retry: _retry + 1 }).catch(() => {});
+        }, delays[_retry]);
+        return { success: false, retrying: true, error: SyncManager._publicError(e.message) };
+      }
       this._setStatus('error', e.message, meta);
       return { success: false, error: SyncManager._publicError(e.message) };
     }
@@ -1870,6 +1890,11 @@ class SyncManager {
    * sentences the renderer already translates (MAIN_ERROR_TEXTS in app.js), so
    * they read in the user's language.
    */
+  /** A fault that can pass by itself: server/share not reachable (see the texts below). */
+  static _isNetworkFault(msg) {
+    return /Server irraggiungibile|can't connect|timed out|non raggiungibile|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|ECONNRESET|socket hang up|fetch failed|network timeout/i.test(String(msg || ''));
+  }
+
   static _webdavFailureText(e) {
     const msg = String((e && e.message) || e || '');
     const code = String((e && (e.code || (e.cause && e.cause.code))) || '');
