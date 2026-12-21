@@ -5668,6 +5668,13 @@ html[data-amelie-platform="android"] #app-tooltip.in-panel {
 /* !important: lo sfondo a riposo è impostato INLINE sul pulsante, e lo stile inline batte
    una normale regola :hover — senza !important l'hover non si vedeva (serekkr 12/11/2026). */
 #confirm-modal-ok:hover, #confirm-modal-cancel:hover { background: var(--bg-3) !important; color: var(--text-0); }
+/* "Sposta in…" / "Aggiungi a…": Cancel e OK come quelli della conferma (sfondo --bg-4, testo
+   chiaro: Cancel prima si leggeva appena), con hover e un'ombra quando lo premi; stesso
+   hover per "chiudi cartelle" (serekkr 21/12/2026). !important: gli stili a riposo sono inline. */
+#move-modal-ok, #move-modal-cancel { background: var(--bg-4) !important; color: var(--text-0) !important; transition: background .15s, color .15s, border-color .15s; }
+#move-modal-collapse { transition: background .15s, color .15s, border-color .15s; }
+#move-modal-ok:hover, #move-modal-cancel:hover, #move-modal-collapse:hover { background: var(--bg-3) !important; color: var(--text-0) !important; border-color: var(--accent) !important; }
+#move-modal-ok:active, #move-modal-cancel:active, #move-modal-collapse:active { background: var(--bg-2) !important; }
 .export-select {
   background: var(--bg-2); border: 1px solid var(--border); border-radius: 6px;
   color: var(--text-0); font-family: var(--ui-font); font-size: 12px;
