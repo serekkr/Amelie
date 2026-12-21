@@ -4397,6 +4397,8 @@ function showFolderPickerModal(label, { excludePath = null, currentParent = null
     };
     const rootRow = makeRow('', window.i18n.t('move.root'), false);
     rootRow.classList.add('move-row-root');
+    // Root del vault: icona a disco (come la / nei file manager di Linux), non la cartella (serekkr 21/12/2026).
+    rootRow.querySelector('.tree-folder-icon').innerHTML = '<svg class="fi-root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/></svg>';
     if (cur !== '' || allowHere) rootRow.addEventListener('click', () => pick(rootRow, ''));
     list.appendChild(rootRow);
     const excluded = (p) => excludePath && (p === excludePath || p.startsWith(excludePath + '/'));

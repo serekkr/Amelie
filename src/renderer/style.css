@@ -5947,8 +5947,10 @@ input, textarea, [contenteditable="true"] {
 #move-modal .tree-folder.move-row-here:hover { background: transparent; }
 /* Every folder keeps its chevron/triangle even with no subfolders, exactly as in the note
    tree (serekkr 08/12/2026: without it "media" did not read as a folder). */
-/* "(vault root)": no folder icon, the name lines up with the top-level folder names. */
-#move-modal .move-row-root .tree-folder-icon { visibility: hidden; }
+/* "Root Vault": a drive icon (like / in a Linux file manager) and a stronger name, so the
+   vault root reads as the top of the tree (serekkr 21/12/2026; was a small "(vault root)"). */
+#move-modal .move-row-root .tree-folder-icon .fi-root { display: block !important; color: var(--text-2); }
+#move-modal .move-row-root .tree-name { font-weight: 600; }
 
 /* Smooth switches inside Settings (serekkr 08/12/2026, "non e fluido il passaggio … fai la
    stessa cosa anche per le altre opzioni"): a tab, or a Backup destination (Local / Samba /
