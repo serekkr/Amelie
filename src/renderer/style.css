@@ -1002,6 +1002,9 @@ html.is-mac #titlebar { padding-left: 72px; }
    di una cartella top-level). Il wrap di ogni cartella è un <div> senza classe:
    #file-tree > div > .tree-folder-children è quindi SOLO il contenitore di primo livello. */
 #file-tree > div > .tree-folder-children::before { display: none; }
+/* Cartella APERTA ma VUOTA (es. appena creata): il box della guida ha altezza negativa e
+   restava solo il braccio, una striscia orizzontale sotto il nome (serekkr 24/12/2026). */
+.tree-folder-children:not(:has(> *))::before { display: none; }
 /* Niente reazione in hover sulla guida/curva (serekkr 12/11/2026, "non ha senso l'highlight
    della curva, levalo"): resta una hairline quieta. */
 
