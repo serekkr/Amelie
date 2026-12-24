@@ -4650,6 +4650,10 @@ body.split-open .pane-flash::after {
 .pdf-editing.pdf-tool-text .pdf-obj-text { box-shadow: 0 0 0 1px var(--accent-dim); }
 .pdf-editing .pdf-obj-text.sel { box-shadow: 0 0 0 2px var(--accent); }
 .pdf-obj-text.editing { box-shadow: 0 0 0 1px var(--accent); cursor: text; background: rgba(255,255,255,.6); }
+/* Testo selezionato nei riquadri aggiunti al PDF e nei campi dei moduli: giallo chiarissimo,
+   quasi trasparente, invece del blu scuro della selezione dell'app (serekkr 24/12/2026). */
+.pdf-obj-text::selection, .pdf-obj-text ::selection,
+.annotationLayer input::selection, .annotationLayer textarea::selection { background: rgba(255, 221, 87, .35); color: inherit; }
 .pdf-obj-img { cursor: move; }
 .pdf-obj-img img { width: 100%; height: 100%; display: block; pointer-events: none; }
 /* Added objects are always clickable (to select them for Delete/Backspace), regardless
