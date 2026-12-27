@@ -22793,6 +22793,13 @@ function logSyncEventNotif(data) {
   // made a conflict copy — whatever the interval. Otherwise the half-minute passes
   // stay out of the bell, as before.
   const rep = data.op === 'twoway' ? data.report : null;
+  // A sync that went through settles the sync errors before it: they stay in the list, read
+  // and in their place by time, instead of sitting on top as if they were happening now
+  // (serekkr 27/12/2026). Not for an empty vault, which contacts nobody.
+  if (data.op === 'twoway' && data.status === 'ok' && !data.empty) {
+    for (const e of _eventNotifs) if (e && !e.ok && (e.op === 'twoway' || e.key === 'notif.twoway_failed')) { e.unread = false; e.settled = true; }
+    _saveEventNotifs(); updateNotifBell();
+  }
   // serekkr, 20/10/2026: EVERY sync must leave a line in the Notifications section, the quiet
   // automatic passes included (they used to be filtered out of the bell). To keep the list
   // from filling with identical lines every interval, automatic entries COALESCE — a pass
@@ -22832,6 +22839,7 @@ function logSyncEventNotif(data) {
     const h = data.heldDeletes;
     addEventNotif(window.i18n.t(h.where === 'local' ? 'notif.twoway_held_local' : 'notif.twoway_held_remote',
       { n: h.count, total: h.total, target: h.target || '' }), false);
+    if (!_notifHidden) { _eventNotifs[0].op = 'twoway'; _saveEventNotifs(); }   // no key: this is how a good sync finds it
   } else {
     // NOT the "completed" label: it produced lines like "Manual sync completed:
     // two-way: name the remote folder" — an announcement of success carrying its
@@ -22903,7 +22911,7 @@ function addEventNotif(text, ok = true, dests = '', key = '', report = null, coa
   // _eventNotifs[0] meant each pass saw the OTHER type on top, never coalesced, and the
   // bell stacked a fresh "backup"/"sync completed" every interval (serekkr, 22/10/2026).
   // Found: refresh it and move it to the top with the new time, without bumping unread.
-  const idx = (coalesce && key) ? _eventNotifs.findIndex(e => e && e.key === key) : -1;
+  const idx = (coalesce && key) ? _eventNotifs.findIndex(e => e && e.key === key && !e.settled) : -1;   // settled: a new failure is news
   if (idx >= 0) {
     // Refreshing a line does not make it news again, nor does it make unread news read.
     if (_eventNotifs[idx].unread && !quiet) entry.unread = true;

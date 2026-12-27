@@ -76,6 +76,24 @@ say('a failed sync still rings', (await ev(`document.getElementById('notif-badge
 // Automatic sync and automatic backup that went fine: log only, the bell stays as it is
 // (11/12/2026). Nor does a manual one: the bell is for errors only.
 const badge = () => ev(`(() => { const b = document.getElementById('notif-badge'); return getComputedStyle(b).display === 'none' ? '0' : b.textContent; })()`);
+// A later good sync settles the sync errors, held deletes included; nothing else (27/12/2026).
+await ev(`logSyncEventNotif({ op: 'twoway', status: 'error', manual: true, error: 'x', heldDeletes: { where: 'remote', count: 816, total: 900, target: 'host/dir' } })`);
+await ev(`logSyncEventNotif({ op: 'backup', status: 'error', manual: true, error: 'disk full' })`); await sleep(300);
+say('failed sync, held deletes, failed backup: three', (await badge()) === '3', await badge());
+await ev(`logSyncEventNotif({ op: 'twoway', status: 'ok', manual: false, unchanged: true, empty: true })`); await sleep(200);
+say('an empty vault settles nothing', (await badge()) === '3', await badge());
+await ev(`logSyncEventNotif({ op: 'backup', status: 'ok', manual: true, dests: ['local'] })`); await sleep(200);
+say('a good backup does not settle sync errors', (await badge()) === '3', await badge());
+await ev(`logSyncEventNotif({ op: 'twoway', status: 'ok', manual: false, unchanged: true })`); await sleep(300);
+say('a good sync leaves only the backup error', (await badge()) === '1', await badge());
+const settled = await rows();
+say('the settled errors stay listed, below the good sync', settled[0].startsWith('*✗') && settled.findIndex(x => /816/.test(x)) > settled.findIndex(x => x.startsWith('✓')) && settled.some(x => /^✗ Sync failed/.test(x)), JSON.stringify(settled));
+say('and stay read after a restart', (await ev(`JSON.parse(localStorage.getItem('amelie-event-notifs')).filter(e => e.unread).length`)) === 1);
+await ev(`logSyncEventNotif({ op: 'twoway', status: 'error', manual: false, error: 'again' })`); await sleep(200);
+say('a NEW automatic failure after that rings again, on its own line', (await badge()) === '2' && (await rows()).filter(x => /✗ Sync failed/.test(x)).length === 2, JSON.stringify(await rows()));
+await ev(`logSyncEventNotif({ op: 'twoway', status: 'error', manual: false, error: 'still' })`); await sleep(200);
+say('and one that keeps failing stays one line', (await badge()) === '2' && (await rows()).filter(x => /✗ Sync failed/.test(x)).length === 2, JSON.stringify(await rows()));
+await ev(`(() => { _eventNotifs = _eventNotifs.filter(e => !e.unread); _saveEventNotifs(); updateNotifBell(); renderNotificationsView(); })()`); await sleep(200);
 const b0 = await badge();
 await ev(`logSyncEventNotif({ op: 'twoway', status: 'ok', manual: false, dests: ['webdav'] })`); await sleep(300);
 await ev(`logSyncEventNotif({ op: 'backup', status: 'ok', manual: false, dests: ['local'] })`); await sleep(300);
