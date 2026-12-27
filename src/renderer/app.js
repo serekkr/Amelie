@@ -557,6 +557,12 @@ async function switchTab(idx) {
   }
 
   applyEditorHighlight();
+  // The caret goes back NOW, not only in the frame below: on a busy machine that frame comes
+  // after the first keys, and putting the caret back then split what was being typed
+  // ("[0.60]" became ".60][0", 27/12/2026).
+  const _caretAt = tab.cursorPos || 0;
+  if (!_cmSameNote) { try { editor.setSelectionRange(_caretAt, _caretAt); } catch (_) {} }
+  const _docLen = editor.value.length;
   if (!_cmSameNote) editor.scrollTop = tab.scrollPos || 0;
 
   updateNoteMeta(tab);
@@ -586,7 +592,8 @@ async function switchTab(idx) {
     } catch (_) { return false; } })();
     if (state.viewMode === 'edit' && !(_splitPath && _focusedPane === 'split') && !_cmSameNote && !_nellAlbero && !_keepTreeFocus) {
       editor.focus();
-      try { editor.setSelectionRange(tab.cursorPos || 0, tab.cursorPos || 0); } catch(_) {}
+      // Only if nothing was typed or moved since, and this is still the note on screen.
+      try { if (_seq === _switchSeq && editor.value.length === _docLen && editor.selectionStart === _caretAt) editor.setSelectionRange(_caretAt, _caretAt); } catch(_) {}
     }
     try { refreshAttachmentChips(); } catch(_) {}
     // Recompute the code-block backgrounds/copy buttons NOW that layout is ready:
@@ -18575,12 +18582,18 @@ async function applyPdfPageOps(asNew) {
 // transferred ArrayBuffer, none of which is reclaimed until .destroy() is called.
 // Without this, every PDF open/close left the previous doc (and each merge
 // source's doc + raw bytes) leaking until GC. Call on reopen and on PDF close.
+//
+// In pdf.js 6 destroy() lives on the loading task, no longer on the document: calling
+// `doc.destroy?.()` did nothing, silently, and every PDF opened left its worker and its
+// bytes behind (28 opens of a 60 MB file: 1.3 GB, 27/12/2026).
+function _closePdfDoc(doc) { try { doc?.loadingTask?.destroy()?.catch(() => {}); } catch (_) {} }
 async function _destroyPdfDoc() {
   if (_pdfPageIO) { try { _pdfPageIO.disconnect(); } catch (_) {} _pdfPageIO = null; }
-  try { await _pdfDoc?.destroy?.(); } catch (_) {}
-  _pdfDoc = null;
-  for (const k in _pdfMergeSources) { try { await _pdfMergeSources[k]?.doc?.destroy?.(); } catch (_) {} }
-  _pdfMergeSources = {};
+  // Taken off the globals first: closing takes a moment, and a PDF opened meanwhile must
+  // not have its own document cleared here.
+  const old = [_pdfDoc, ...Object.values(_pdfMergeSources).map(m => m?.doc)];
+  _pdfDoc = null; _pdfMergeSources = {};
+  for (const d of old) _closePdfDoc(d);   // not awaited: the next PDF need not wait for the old one to shut
 }
 
 async function renderPdfPages(attachmentName, container) {
@@ -18591,6 +18604,7 @@ async function renderPdfPages(attachmentName, container) {
   const myToken = ++_pdfRenderToken;
   _pdfContainer = container;
   await _destroyPdfDoc();   // release the previously-open PDF before loading the next
+  if (myToken !== _pdfRenderToken) return;   // another PDF was opened while this one waited: the name below is ITS
   _pdfZoom = 1.0;
   _pdfAttName = attachmentName;   // for the annotation editor's save
   _pdfAnnots = [];
@@ -18624,8 +18638,9 @@ async function renderPdfPages(attachmentName, container) {
         `${escHtml(window.i18n.t('pdf.empty'))}</div>`;
       return;
     }
-    const doc = await pdfjsLib.getDocument({ data }).promise;
-    if (myToken !== _pdfRenderToken) { try { await doc.destroy(); } catch (_) {} return; }   // superseded while parsing
+    const task = pdfjsLib.getDocument({ data });
+    const doc = await task.promise.catch(e => { task.destroy().catch(() => {}); throw e; });   // a broken PDF leaves no worker behind either
+    if (myToken !== _pdfRenderToken) { _closePdfDoc(doc); return; }   // superseded while parsing
     _pdfDoc = doc;
     _initPdfPagePlan();   // reset the page-ops plan to the identity of the new doc
     await _renderPdfDoc();
