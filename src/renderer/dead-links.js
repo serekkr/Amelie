@@ -9,7 +9,7 @@
   const MEDIA = /\.(png|jpe?g|gif|webp|svg|bmp|tiff?|mp3|wav|m4a|flac|aac|opus|wma|weba|mp4|webm|mkv|mov|m4v|avi|wmv|mpeg|pdf)$/i;
   // [label](attachments/…) with an optional ! before, "title" inside and {width=…} after.
   // One level of brackets inside the address: "photo (1).png".
-  const LINK = /(!?)\[([^\]\n]*)\]\(((?:inkwell:\/\/)?attachments\/(?:[^()\s]|\([^()\s]*\))+)(?:[ \t]+"[^"\n]*")?\)(?:\{[^}\n]*\})?/g;
+  const LINK = /(!?)\[([^\]\n]*)\]\(((?:inkwell:\/\/)?attachments\/(?:[^()\s]|\([^()\s]*\))+)(?:[ \t]+"[^"\n]*")?\)(?:\{[^{}\n]*\})?/g;
   const ICONS = /^(?:📷|🎵|🎬|📎)?$/u;
 
   function refOf(url) {

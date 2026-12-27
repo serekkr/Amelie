@@ -25,4 +25,5 @@ eq('table row stays a row', '| ![📷](attachments/images/gone.png) | b |', '|  
 eq('dead and good together', '![a](attachments/images/gone.png)![b](attachments/images/ok.png)', '![b](attachments/images/ok.png)', 1);
 eq('after a closed fence', '```\nx\n```\n![a](attachments/images/gone.png)\nz', '```\nx\n```\nz', 1);
 eq('CRLF line', 'a\r\n![a](attachments/images/gone.png)\r\nb', 'a\r\nb', 1);
+{ const t = Date.now(); clean('[a](attachments/x.png){'.repeat(2e4), () => false); const ms = Date.now() - t; if (ms > 1000) bad++; console.log(`${ms > 1000 ? 'FAIL' : 'PASS'}  a hostile 460 KB note does not stall it (${ms} ms)`); }
 console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
