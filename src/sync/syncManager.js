@@ -107,6 +107,7 @@ class SyncManager {
     // shortcut so the next scheduled pass actually runs.
     const prevDests = this._backupDestSignature(this.config);
     const prevTargets = this._enabledDestTargets(this.config);
+    this._twCleanSig = null;   // the sync folder may be another one now
     this.config = newConfig;
     const newTargets = this._enabledDestTargets(newConfig);
     if (this._backupDestSignature(newConfig) !== prevDests) this._lastBackupSig = null;
@@ -1434,8 +1435,13 @@ class SyncManager {
     this._progress({ op: 'twoway', phase: 'listing', manual: !!manual });
     this._twowayLog = null;
     let moved = 0;
+    const sigBefore = this._vaultSignature();
     try {
       const twoway = await this._syncTwoway();
+      // The vault the server is known to match, for syncBeforeQuit(). Taken BEFORE the
+      // pass, so an edit made while it ran still counts as unsent; a pass that wrote
+      // here leaves it unknown.
+      this._twCleanSig = (twoway && (twoway.downloaded || twoway.deleted || twoway.conflicts)) ? null : sigBefore;
       moved = (twoway && ((twoway.uploaded || 0) + (twoway.downloaded || 0) + (twoway.deleted || 0))) || 0;
       this.lastSync = new Date().toISOString();
       this._recordTwowayState();   // so the next start knows if one is overdue
@@ -1496,6 +1502,45 @@ class SyncManager {
       this._setStatus('error', e.message, meta);
       return { success: false, error: SyncManager._publicError(e.message) };
     }
+  }
+
+  // Longest Amelie stays alive, windowless, to finish the closing sync.
+  static get QUIT_SYNC_MAX_MS() { return 60 * 1000; }
+
+  /**
+   * One last two-way pass when Amelie closes, only if the vault changed since the last
+   * good one. The timer dies with the app: on 27/12/2026 a PDF added at 12:03 reached the
+   * server at 14:33, when Amelie was next opened, and the phone could not have it before.
+   *
+   * NOT an upload per edit (serekkr: too many writes on the server): one pass per close.
+   * Nothing to send → no request at all. A fixed daily time stays the user's choice.
+   * Runs with no window, so a mass delete is answered 'cancel' and nothing is deleted.
+   * Never throws, never outlasts `maxMs`; what did not go up goes at the next start.
+   */
+  async syncBeforeQuit({ maxMs = SyncManager.QUIT_SYNC_MAX_MS } = {}) {
+    this._stopAutoSync();
+    this._cancelFirstBackup();
+    this._cancelCatchUp();
+    const due = () => !!this.config?.sync?.enabled && this._twowayConfigured() && !this._twowayDailyTime()
+      && !this._plaintextOpen && !this._vaultIsEmpty() && this._vaultSignature() !== this._twCleanSig;
+    let timer = null;
+    try {
+      if (!due()) return { ran: false };
+      const run = (async () => {
+        // A pass already in flight may be sending the very change: let it end, look again.
+        if (!(await this._awaitTurn(maxMs))) return { ran: false, timeout: true };
+        if (!due()) return { ran: false };
+        console.log('[Sync] Closing: sending the last changes...');
+        // No retry timers: there is no later for this process.
+        const r = await this.runTwoway({ manual: false, _retry: SyncManager.TWOWAY_RETRY_DELAYS_MS.length });
+        return { ran: true, success: !!r.success, error: r.error };
+      })();
+      const limit = new Promise(r => { timer = setTimeout(() => r({ ran: true, success: false, timeout: true }), maxMs); });
+      return await Promise.race([run, limit]);
+    } catch (e) {
+      console.error('[Sync] Closing sync failed:', e);
+      return { ran: true, success: false, error: e.message };
+    } finally { if (timer) clearTimeout(timer); }
   }
 
   /**

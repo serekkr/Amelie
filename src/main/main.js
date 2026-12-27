@@ -80,10 +80,14 @@ if (process.platform === 'linux' && !process.env.GTK_IM_MODULE) {
 // flight. Measured after this change: 0 out of 60. The window-raising of the
 // instance that DID keep the lock is unaffected — it runs over there, in the
 // 'second-instance' handler below.
+let _quitWork = null;   // { skip } while the closing work runs (see 'will-quit')
 if (!app.requestSingleInstanceLock()) {
   app.exit(0);
 } else {
   app.on('second-instance', () => {
+    // Reopened while the closing sync runs: no window is left to raise. Stop waiting
+    // and start again; the new instance sends whatever did not go up.
+    if (_quitWork) { app.relaunch(); _quitWork.skip(); return; }
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.show();
@@ -1905,14 +1909,13 @@ app.on('window-all-closed', () => {
 // Guaranteed teardown: when Amelie closes we unmount the share and bring down the
 // WireGuard tunnel. Without this, a tunnel with broad AllowedIPs stays active and
 // can "block" the whole PC's network even after the app is closed.
-// before-quit doesn't await Promises, so we block the exit once
-// (preventDefault), run the async teardown, then call quit() again.
+// Quit events don't await Promises, so 'will-quit' blocks the exit once
+// (preventDefault), runs the async work, then calls quit() again.
 let _amelieShuttingDown = false;
-app.on('before-quit', (event) => {
+app.on('before-quit', () => {
   if (_amelieShuttingDown) return;        // second call: let it exit
   if (process.env.AMELIE_TEST === '1') return;  // test instance: never touch the tunnel
   _amelieShuttingDown = true;
-  event.preventDefault();
   try { scrubRecentDocuments(); } catch (_) {}   // leave no vault trace in "recent files"
   try { cleanupOpenTemp(); } catch (_) {}        // wipe any decrypted attachments opened externally
   // "Plaintext while open" mode: re-encrypt the WHOLE vault on disk before exit
@@ -1924,8 +1927,26 @@ app.on('before-quit', (event) => {
       if (r && !r.ok) console.error('[enc] re-encrypt on quit: ' + r.failed.length + ' file(s) failed, kept plaintext:', r.failed.map(f => f.file).join(', '));
     } catch (e) { console.error('[enc] re-encrypt on quit failed:', e.message); }
   }
+});
+
+// 'will-quit' comes after every window is gone, so what the windows save while closing
+// is on disk before the last sync reads the vault. The tunnel goes down after it: the
+// share may be on the other side.
+let _quitWorkDone = false;
+app.on('will-quit', (event) => {
+  if (_quitWorkDone) return;
+  const test = process.env.AMELIE_TEST === '1';
+  if (test && process.env.AMELIE_TEST_QUITSYNC !== '1') return;
+  event.preventDefault();
+  if (_quitWork) return;                  // asked to quit again while it runs
+  let skip;
+  const skipped = new Promise(r => { skip = r; });
+  _quitWork = { skip };
   (async () => {
-    try { await wgManager.shutdown(); } catch(_) {}
+    try { if (syncManager) await Promise.race([syncManager.syncBeforeQuit(), skipped]); }
+    catch (e) { console.error('[Sync] closing sync:', e.message); }
+    if (!test) { try { await wgManager.shutdown(); } catch(_) {} }
+    _quitWorkDone = true;
     app.quit();
   })();
 });
