@@ -6887,7 +6887,12 @@ function insertAttachmentRef(name, at, { inline = false } = {}) {
     // after the ")" and you keep typing on the same line.
     const pos  = at != null ? at : editor.selectionStart;
     const prev = pos > 0 ? editor.value[pos - 1] : '';
-    const lead = (prev && prev !== ' ' && prev !== '\n' && prev !== '\t') ? ' ' : '';
+    let lead = (prev && prev !== ' ' && prev !== '\n' && prev !== '\t') ? ' ' : '';
+    // Right after a code fence (```), the link goes on the line BELOW: on the same line
+    // the fence stops being one, and the block swallows the picture and what follows.
+    const before = editor.value.slice(editor.value.lastIndexOf('\n', pos - 1) + 1, pos);
+    const atEol  = pos >= editor.value.length || editor.value[pos] === '\n';
+    if (pos > 0 && atEol && /^\s*(`{3,}|~{3,})[^`]*$/.test(before)) lead = '\n';
     ref = `${lead}${bang}[${icon}](${url})`;
   } else {
     // DROP / sidebar / dialog / recording: the attachment gets its own line.

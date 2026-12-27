@@ -96,4 +96,15 @@ const before = (await text()).length;
 await ctrlV();
 const t3 = await text();
 check('a path that is not an attachment is pasted as text, once', t3.split('/usr/bin/env').length === 2 && t3.length === before + '/usr/bin/env'.length, JSON.stringify(t3.slice(-40)));
+
+// 4. A photo right after a code block goes on the line BELOW the closing fence (27/12/2026):
+// on the same line the fence stopped closing, and the block swallowed the picture.
+const ref = async (body, at) => ev(`(() => { _cmHandle.setValue(${JSON.stringify(body)}); const p = ${at ?? 'editor.value.length'}; _cmHandle.setSelection(p, p); insertAttachmentRef('images/x.png', null, { inline: true }); return editor.value; })()`);
+const L = '![📷](attachments/images/x.png)';
+for (const f of ['```', '~~~', '````']) {
+  const b = `${f}js\ncodice\n${f}`;
+  const got = await ref(b); check(`a photo after ${f} goes on its own line`, got === `${b}\n${L}`, JSON.stringify(got));
+}
+const mid = await ref('testo qui'); check('after ordinary text it stays on the line', mid === `testo qui ${L}`, JSON.stringify(mid));
+const inl = await ref('usa ```x``` qui'); check('inline code is not a fence', inl === `usa \`\`\`x\`\`\` qui ${L}`, JSON.stringify(inl));
 done();

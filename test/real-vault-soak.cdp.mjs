@@ -146,7 +146,8 @@ for (let i = 0; i < mdOnDisk.length; i += 40) {
   for (const r of got) {
     if (r.err || r.cur !== r.p) { notOpened.push(`${r.p} (${r.err || 'current=' + r.cur})`); continue; }
     openTimes.push(r.ms);
-    const want = stripFm(fs.readFileSync(`${VAULT}/notes/${r.p}`, 'utf8'));
+    // Old "amelie:colw" width lines are left out of the editor on purpose (_migrateStripColwComments).
+    const want = stripFm(fs.readFileSync(`${VAULT}/notes/${r.p}`, 'utf8')).replace(/^[ \t]*<!--\s*amelie:colw=[\d,]+\s*-->[ \t]*\r?\n/gm, '');
     if (r.h !== sha(want)) mismatch.push({ p: r.p, len: r.len, want });
   }
 }
@@ -181,7 +182,9 @@ const mdShape = (body) => {
     if (inFence && /^\s{0,3}(```|~~~)\S/.test(l)) continue;
     // An opening ``` whose info string holds a backtick is inline code (CommonMark), e.g.
     // "```I lost my root.txt```" on one line — not a fence.
-    if (/^\s{0,3}(```|~~~)/.test(l) && (inFence || !/^\s*```.*`/.test(l.replace(/^\s*```/, '```x')))) { inFence = !inFence; if (inFence) fences++; continue; }
+    // A line like "``` bash" INSIDE a block does not close it (CommonMark: a closing fence
+    // carries no language), so such a note holds one block there, not two.
+    if (/^\s{0,3}(```|~~~)/.test(l) && (inFence ? /^\s*(`{3,}|~{3,})\s*$/.test(l) : !/^\s*```.*`/.test(l.replace(/^\s*```/, '```x')))) { inFence = !inFence; if (inFence) fences++; continue; }
     if (inFence) continue;
     // GFM: a delimiter row under a header row with the SAME number of cells.
     const cells = (x) => x.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').length;
