@@ -58,6 +58,7 @@
     "test:footnote": "node test/footnote-link.cdp.mjs",
     "test:renamekeeps": "node test/rename-keeps-other-note.cdp.mjs",
     "test:longsafe": "node test/long-notes-and-encryption.cdp.mjs",
+    "test:encuse": "node test/encrypted-vault-in-use.cdp.mjs",
     "test:rename": "node test/attachment-rename.cdp.mjs",
     "test:mediatab": "node test/media-tab-plays.cdp.mjs",
     "test:notemedia": "node test/note-media-plays.cdp.mjs",

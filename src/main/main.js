@@ -785,8 +785,11 @@ function migrateNoteExt() {
     for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, item.name);
       if (item.isDirectory()) { walk(full); continue; }
-      if (!item.name.endsWith(LEGACY_ENC_EXT)) continue;
-      const dst = full.slice(0, -LEGACY_ENC_EXT.length) + ENC_EXT;
+      // Amelie for Android wrote foo.md.enc until 27/12/2026: it was listed here as
+      // "foo.md.md" and could not be opened. Same content, only the name differs.
+      const android = item.name.endsWith('.md' + ENC_EXT);
+      if (!android && !item.name.endsWith(LEGACY_ENC_EXT)) continue;
+      const dst = full.slice(0, -(android ? ('.md' + ENC_EXT) : LEGACY_ENC_EXT).length) + ENC_EXT;
       try {
         if (fs.existsSync(dst)) continue;   // never clobber an existing .enc
         fs.renameSync(full, dst);
