@@ -56,7 +56,7 @@
     "test:noterefresh": "node test/open-note-refreshed-after-sync.cdp.mjs",
     "test:leftclick": "node test/editor-click-left-of-text.cdp.mjs",
     "test:footnote": "node test/footnote-link.cdp.mjs",
-    "test:heavy": "for m in type fields undo load pdf clicks new text; do node test/heavy-use.cdp.mjs $m || exit 1; done",
+    "test:heavy": "for m in type fields undo load pdf clicks new text draw files tools buttons; do node test/heavy-use.cdp.mjs $m || exit 1; done",
     "test:cleanlinks": "node test/dead-links.test.mjs && node test/clean-links.cdp.mjs",
     "test:renamekeeps": "node test/rename-keeps-other-note.cdp.mjs",
     "test:longsafe": "node test/long-notes-and-encryption.cdp.mjs",

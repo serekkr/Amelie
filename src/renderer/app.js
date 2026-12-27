@@ -1149,22 +1149,27 @@ function enhanceCheckboxes() {
   });
 }
 
+// Which line of the note each box on screen comes from. Counting the `- [ ]` lines was
+// not enough: one written inside a code block is counted but draws no box, and `1. [ ]` or
+// `> - [ ]` draw one but were not counted, so the tick landed on ANOTHER line, even inside
+// the code (27/12/2026). The renderer itself is asked: every candidate line carries its
+// number (private-use characters, in a copy nobody sees) and what comes out next to each box says.
+const TASK_LINE_RE = /^((?:\s*>)*\s*(?:(?:[-*+]|\d{1,9}[.)])\s+)+)\[([ xX])\](\s.*)?$/;
+function taskLinesOnScreen(lines) {
+  const marked_ = lines.map((l, i) => l.replace(TASK_LINE_RE, (m, pre, mark, rest) => `${pre}[${mark}] \uE000${i}\uE001 ${(rest || '').trimStart()}`));
+  marked.setOptions({ breaks: true, gfm: true });
+  const html = marked.parse(_preprocessMarkdown(extractTableWidthMarkers(_previewBody(marked_.join('\n'))).cleanedBody));
+  return [...html.matchAll(/<input\b[^>]*type="checkbox"[^>]*>(?:\s|<p>)*(?:\uE000(\d+)\uE001)?/g)].map(m => m[1] === undefined ? -1 : +m[1]);
+}
+
 // Toggle the Nth checkbox (\`- [ ]\` / \`- [x]\`) in the note source,
 // save, and keep the preview/anchor consistent.
 function toggleCheckboxInSource(index, checked) {
   const tab = getActiveTab(); if (!tab) return;
   const lines = editor.value.split('\n');
-  let n = -1;
-  const re = /^(\s*[-*+]\s+)\[([ xX])\](\s.*)?$/;
-  for (let i = 0; i < lines.length; i++) {
-    if (re.test(lines[i])) {
-      n++;
-      if (n === index) {
-        lines[i] = lines[i].replace(re, (m, pre, _mark, rest) => pre + '[' + (checked ? 'x' : ' ') + ']' + (rest || ''));
-        break;
-      }
-    }
-  }
+  const at = taskLinesOnScreen(lines)[index];
+  if (at === undefined || at < 0) return;   // not a task of this note's text: touch nothing
+  lines[at] = lines[at].replace(TASK_LINE_RE, (m, pre, _mark, rest) => pre + '[' + (checked ? 'x' : ' ') + ']' + (rest || ''));
   const newVal = lines.join('\n');
   if (newVal === editor.value) return;
   editor.value = newVal;
@@ -5863,7 +5868,7 @@ function setupEditor() {
   // Per-file import cap (mirrors MAX_ATTACHMENT_BYTES in main). Import reads the
   // whole file into memory, so a huge file risks OOM — refuse it with a clear
   // message. Playback is streamed, so this only limits IMPORT, not viewing.
-  const MAX_ATTACH_BYTES = 512 * 1024 * 1024;   // 512 MB
+  const MAX_ATTACH_BYTES = 250 * 1024 * 1024;   // 250 MB
   const _tooBigToImport = (size) => {
     if (size != null && size > MAX_ATTACH_BYTES) { showToast(window.i18n.t('attach.too_large')); return true; }
     return false;
@@ -21190,9 +21195,9 @@ function setupFileDrop() {
     const importedPdfRel = [];                 // vault paths of the PDFs that landed
     for (const g of (hasDir ? [] : pdfFiles)) {
       const file = g.file;
-      // Reject >512 MB BEFORE reading the whole file into the renderer heap
+      // Reject >250 MB BEFORE reading the whole file into the renderer heap
       // (main also caps it, but only after the bytes already exist here).
-      if (file.size > 512 * 1024 * 1024) { showToast(window.i18n.t('attach.too_large')); continue; }
+      if (file.size > 250 * 1024 * 1024) { showToast(window.i18n.t('attach.too_large')); continue; }
       try {
         const buf = await file.arrayBuffer();
         const savedName = await window.inkwell.saveAttachment('pdf/' + file.name, new Uint8Array(buf));

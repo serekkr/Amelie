@@ -4,7 +4,9 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 // (results.samba.error, …); arrays are skipped (note lists can be thousands long).
 let _trErr = null;
 function _fixErr(v) {
-  if (!_trErr || !v || typeof v !== 'object' || Array.isArray(v)) return v;
+  // Bytes of a file: Object.keys below would list them one by one (60 MB took 6 seconds,
+  // and past ~130 MB it threw "Invalid array length": big PDFs did not open at all).
+  if (!_trErr || !v || typeof v !== 'object' || Array.isArray(v) || ArrayBuffer.isView(v) || v instanceof ArrayBuffer) return v;
   const one = o => { if (o && typeof o.error === 'string' && o.error) { try { o.error = _trErr(o.error); } catch (_) {} } };
   one(v);
   for (const k of Object.keys(v)) { const x = v[k]; if (x && typeof x === 'object' && !Array.isArray(x)) one(x); }

@@ -4027,7 +4027,7 @@ function _findIdenticalFile(dir, candidatePath) {
 // Hard per-file import cap. Import reads the whole file into memory (often a few
 // transient full-size Buffers, plus a re-encrypt concat), so an oversized file
 // risks OOM / Node's ~Buffer.MAX_LENGTH wall. Playback is streamed and unaffected.
-const MAX_ATTACHMENT_BYTES = 512 * 1024 * 1024;   // 512 MB
+const MAX_ATTACHMENT_BYTES = 250 * 1024 * 1024;   // 250 MB (serekkr 27/12/2026; it was 512)
 
 // ─── Does the content match the extension? (magic bytes) ─────────────────────
 // An extension is a claim, not evidence: an executable renamed fake.png was stored

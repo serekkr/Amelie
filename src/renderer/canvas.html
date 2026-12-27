@@ -42,6 +42,31 @@
     // saving those rewrote every drawing that was merely opened.
     let sceneId = null, lastJson = null, touched = false;
     for (const t of ['pointerdown', 'keydown', 'paste', 'cut', 'drop']) window.addEventListener(t, () => { touched = true; }, true);
+    // Excalidraw calls onChange at every pointer move and scroll step, and turning the
+    // scene into JSON (photos included) each time made a 20 MB drawing take half a second
+    // a step. So: only when something that gets SAVED has changed. An element's version
+    // and versionNonce change with every edit of it.
+    let lastKey = null, waiting = null, waitTimer = null, cost = 0, pointerHeld = false;
+    function sceneKey(elements, a, files) {
+      let k = elements.length;
+      for (const e of elements) k = (Math.imul(k, 31) + Math.imul(e.version, 7) + (e.versionNonce | 0) + (e.isDeleted ? 1 : 0)) | 0;
+      return [k, elements.length, Object.keys(files || {}).length, a.viewBackgroundColor, a.gridSize, a.gridStep, a.gridModeEnabled].join('|');
+    }
+    function sendWaiting() {
+      clearTimeout(waitTimer); waitTimer = null;
+      const w = waiting; waiting = null;
+      if (!w || w.id !== sceneId) return;
+      try {
+        const t0 = performance.now();
+        const json = serializeAsJSON(w.elements, w.appState, w.files || {}, 'local');
+        const edited = touched && json !== lastJson;
+        lastJson = json; lastKey = w.key;
+        post({ type: 'CANVAS_CHANGE', json, id: sceneId, edited });
+        cost = performance.now() - t0;
+      } catch (e) { console.error('[canvas] serialize failed', e); }
+    }
+    window.addEventListener('pointerdown', () => { pointerHeld = true; }, true);
+    for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, () => { pointerHeld = false; setTimeout(sendWaiting, 0); }, true);
     const post = (msg) => window.parent.postMessage(msg, '*');
 
     // ── File format ──────────────────────────────────────────────────────────
@@ -56,7 +81,7 @@
       if (!api || !json) return;
       // From here on nothing belongs to the drawing that was here before. If this one
       // cannot be read the sheet stays nobody's (null): it is never saved anywhere.
-      sceneId = null; lastJson = null; touched = false;
+      sceneId = null; lastJson = null; touched = false; lastKey = null; waiting = null;
       let scene;
       try {
         scene = JSON.parse(json);
@@ -108,12 +133,12 @@
           // (the tick is idle unless something like this asks for it).
           window.__tickCompositor?.();
           if (sceneId === null) return;
-          try {
-            const json = serializeAsJSON(elements, appState, files || {}, 'local');
-            const edited = touched && json !== lastJson;
-            lastJson = json;
-            post({ type: 'CANVAS_CHANGE', json, id: sceneId, edited });
-          } catch (e) { console.error('[canvas] serialize failed', e); }
+          const key = sceneKey(elements, appState, files);
+          if (key === lastKey) return;
+          waiting = { elements, appState, files, key, id: sceneId };
+          // A heavy scene being dragged: not at every pixel. Letting go sends it at once.
+          if (pointerHeld && cost > 30) { if (!waitTimer) waitTimer = setTimeout(sendWaiting, cost * 10); }
+          else sendWaiting();
         },
       });
     }
