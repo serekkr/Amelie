@@ -4514,7 +4514,7 @@ function showFolderPickerModal(label, { excludePath = null, currentParent = null
 
 // In-theme confirmation dialog — replaces window.confirm() (which on Linux
 // shows an ugly native box with the old app icon). Returns a Promise<boolean>.
-function showConfirmModal(message) {
+function showConfirmModal(message, list = '') {
   return new Promise(resolve => {
     const modal = document.getElementById('confirm-modal');
     const msgEl = document.getElementById('confirm-modal-msg');
@@ -4522,6 +4522,8 @@ function showConfirmModal(message) {
     const cancelBtn = document.getElementById('confirm-modal-cancel');
     if (!modal || !msgEl || !okBtn || !cancelBtn) { resolve(window.confirm(message)); return; }
     msgEl.textContent = message;
+    const listEl = document.getElementById('confirm-modal-list');
+    if (listEl) { listEl.textContent = list; listEl.style.display = list ? '' : 'none'; listEl.scrollTop = 0; }
     modal.style.display = 'flex';
     setTimeout(() => okBtn.focus(), 60);
     const cleanup = (val) => {
@@ -19248,34 +19250,24 @@ function setupSecurityTab() {
   // passphrase is never persisted, so there's no keyring/obfuscation to manage.
 
   // Enable encryption — single cipher (AES-256-GCM), shown as a static label.
-  // Remove unused attachments: ONE button for media AND PDFs (serekkr 06/12/2026).
-  // Dry-run first (apply=false) → confirm showing the per-kind breakdown → only then
-  // delete. The backend spares anything a note references or that sits in the sidebar
-  // root; attachments left only in a folder (or nowhere) and unreferenced are swept.
-  document.getElementById('btn-remove-unused')?.addEventListener('click', async () => {
-    const btn = document.getElementById('btn-remove-unused');
-    const fmtBytes = (b) => b < 1024 ? b + ' B'
-      : b < 1024 * 1024 ? (b / 1024).toFixed(0) + ' KB'
-      : (b / (1024 * 1024)).toFixed(1) + ' MB';
-    if (btn) btn.disabled = true;
+  // Clean up links: look first, show every note and link, and only then change those.
+  document.getElementById('btn-clean-links')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btn-clean-links');
+    const T = (k, v) => window.i18n.t('vault_settings.clean_links_' + k, v);
+    btn.disabled = true;
     try {
-      const scan = await window.inkwell.removeUnused(false);
-      if (!scan || !scan.count) { showToast(window.i18n.t('vault_settings.unused_none')); return; }
-      const ok = await showConfirmModal(window.i18n.t('vault_settings.unused_confirm', {
-        count: scan.count,
-        media: (scan.media && scan.media.count) || 0,
-        pdfs: (scan.pdfs && scan.pdfs.count) || 0,
-        size: fmtBytes(scan.bytes),
-      }));
-      if (!ok) return;
-      const res = await window.inkwell.removeUnused(true);
-      showToast(window.i18n.t('vault_settings.unused_done', { count: res.count, size: fmtBytes(res.bytes) }));
-      try { await openSecurityTab(); } catch (_) {}                 // refresh content stats
-    } catch (_) {
-      showToast(window.i18n.t('vault_settings.unused_scan_err'));
-    } finally {
-      if (btn) btn.disabled = false;
-    }
+      const open = getActiveTab();   // what was just typed counts too
+      if (open && open.path && open.isDirty && _editorIsOf(open)) await saveCurrentNote();
+      const scan = await window.inkwell.cleanLinks();
+      if (!scan.count) { showToast(T('none')); return; }
+      const list = scan.notes.map(n => n.note + '\n' + n.refs.map(r => '   ✕ ' + r).join('\n')).join('\n');
+      if (!await showConfirmModal(T('confirm', { count: scan.count, notes: scan.notes.length }), list)) return;
+      const res = await window.inkwell.cleanLinks(scan.notes.map(({ note, refs }) => ({ note, refs })));
+      await refreshOpenNotesFromDisk(res.notes.map(n => n.note));
+      showToast(T('done', { count: res.count, notes: res.notes.length }));
+    } catch (e) {
+      showToast('✗ ' + T(/BUSY/.test(e && e.message) ? 'busy' : 'err'));
+    } finally { btn.disabled = false; }
   });
 
   // Map a vault IPC error to a localized message. The main process returns a

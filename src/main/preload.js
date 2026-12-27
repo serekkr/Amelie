@@ -135,7 +135,7 @@ contextBridge.exposeInMainWorld('inkwell', {
   // player be served by Chromium itself instead of by a localhost socket.
   attachmentLocalUrl: (rel) => invoke('attachment:localUrl', rel),
   deleteAttachment: (name) => invoke('attachment:delete', name),
-  removeUnused: (apply) => invoke('attachment:removeUnused', apply),
+  cleanLinks: (approved) => invoke('notes:cleanLinks', approved),
 
   // Config & Sync
   readConfig: () => invoke('config:read'),

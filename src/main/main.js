@@ -4149,15 +4149,10 @@ ipcMain.handle('attachment:save', async (_, originalName, buffer) => {
 
 // Which notes link a given attachment. The sidebar lists media as files of their own,
 // but a recording, a photo or a video usually BELONGS to a note — so finding one in the
-// search means "where do I use this?", and the answer is that note. Same reference scan
-// as the unused-media sweep, so the two always agree on what "linked" means.
-// Unlike the sweep, a note that cannot be read (vault locked, unreadable file) is SKIPPED
-// rather than aborting: the cost of missing one here is opening the file on its own, not
-// deleting something.
-// What "linked" MEANS, in one place. Three passes ask the question — this
-// lookup, the unused-media sweep, and the sidebar's folder placement — and they
-// must never disagree: a file the sweep calls unused must not be sitting inside
-// a folder because the placement thought some note used it.
+// search means "where do I use this?", and the answer is that note. A note that
+// cannot be read (vault locked, unreadable file) is skipped.
+// What "linked" MEANS, in one place: this lookup and the sidebar's folder placement
+// must never disagree.
 // `inkwell://attachments/x` needs no case of its own — it contains
 // `attachments/x`. Returns the LOGICAL names, the form links always carry.
 const ATT_REF_RE = /attachments\/([^)\s"'<>\]]+)/g;
@@ -4836,99 +4831,60 @@ ipcMain.handle('attachment:openDialog', async () => {
   return name;   // LOGICAL name (no .enc)
 });
 
-// ── Remove unused attachments (media + PDFs, one sweep) ──────────────────────
-// Delete images/videos/audio AND PDFs in attachments/ that NO note links to and that
-// are not kept in the sidebar ROOT. `apply=false` only reports what WOULD be deleted
-// (for a confirm dialog); `apply=true` deletes. ONE action/confirm, with a per-kind
-// breakdown (serekkr 06/12/2026: "non ha senso avere due opzioni separate").
-// Keep rule (same for media and PDFs): keep if a note references it OR it sits in the
-// sidebar ROOT; a FOLDER does NOT protect ("anche nelle cartelle non solo nella root").
-// SAFETY: if any note can't be read/decrypted we ABORT (throw) rather than risk
-// deleting an attachment referenced by a note we couldn't inspect.
-const UNUSED_IMG_RE = /\.(png|jpe?g|gif|webp|svg|bmp|tiff?)$/i;
-const PDF_EXT_RE = /\.pdf$/i;
-ipcMain.handle('attachment:removeUnused', async (_, apply) => {
-  if (!ATTACHMENTS_DIR || !fs.existsSync(ATTACHMENTS_DIR))
-    return { files: [], count: 0, bytes: 0, media: { count: 0, bytes: 0 }, pdfs: { count: 0, bytes: 0 } };
-
-  // 1) Every `attachments/…` reference across all notes (.md + encrypted + drawings).
-  const referenced = new Set();
-  const walkNotes = (dir) => {
-    let items;
-    try { items = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
-    for (const it of items) {
-      const abs = path.join(dir, it.name);
-      if (it.isDirectory()) { walkNotes(abs); continue; }
-      let encrypted = false;
-      if (it.name.endsWith(ENC_EXT)) {
-        if (!ENCRYPTION_KEY) throw new Error('locked');   // encrypted content but vault locked → abort
-        encrypted = true;
-      } else if (!it.name.endsWith('.md') && !it.name.endsWith('.draw')) {
-        continue;
-      }
-      let content;
-      try {
-        const raw = fs.readFileSync(abs, 'utf8');
-        content = encrypted ? decryptContent(raw, ENCRYPTION_KEY) : raw;
-      } catch (_) {
-        throw new Error('unreadable');                    // can't inspect a note → abort, don't delete
-      }
-      for (const ref of attachmentRefsIn(content)) referenced.add(ref);
+// ── Clean up links ───────────────────────────────────────────────────────────
+// Take out of the notes the links to photos, videos, audio and PDFs that no longer exist.
+// It never deletes a file: the old "Remove unused" did, folders included (serekkr
+// 27/12/2026: "non deve levare i file che sono nelle cartelle, solo i link").
+// `approved` missing = report only; [{ note, refs }] = clean exactly those, nothing found since.
+// A note that cannot be read, or attachments that cannot be listed, abort it all: a link
+// must not look dead because we could not look.
+const { clean: cleanDeadLinks, presence: attachmentPresence } = require('../renderer/dead-links');
+ipcMain.handle('notes:cleanLinks', async (_, approved) => {
+  if (syncManager && syncManager._busy()) throw new Error('BUSY');   // files may still be coming down
+  const list = (dir, rel, out) => {
+    for (const it of fs.readdirSync(dir, { withFileTypes: true })) {
+      const r = rel ? `${rel}/${it.name}` : it.name;
+      if (it.isDirectory()) list(path.join(dir, it.name), r, out); else out.push(r);
     }
+    return out;
   };
-  walkNotes(NOTES_DIR);
-
-  // 2) Every media file (image/video/audio) AND PDF in attachments/ (recursive),
-  //    tagged by kind so the confirm can show the breakdown.
-  const found = [];
-  const walk = (dir, rel) => {
-    let items;
-    try { items = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
-    for (const it of items) {
-      if (it.name.startsWith('.')) continue;
-      const relPath = rel ? `${rel}/${it.name}` : it.name;
-      if (it.isDirectory()) { walk(path.join(dir, it.name), relPath); continue; }
-      const logical = stripEnc(relPath);
-      let kind = null;
-      if (PDF_EXT_RE.test(logical)) kind = 'pdf';
-      else if (UNUSED_IMG_RE.test(logical) || VIDEO_EXT_RE.test(logical) || AUDIO_EXT_RE.test(logical)) kind = 'media';
-      if (!kind) continue;
-      found.push({ logical, abs: path.join(dir, it.name), kind });
+  const isThere = attachmentPresence(fs.existsSync(ATTACHMENTS_DIR) ? list(ATTACHMENTS_DIR, '', []).map(stripEnc) : []);
+  const ok = Array.isArray(approved) ? new Map(approved.map(x => [String(x.note), new Set(x.refs)])) : null;
+  const notes = [];
+  let backup = null;
+  for (const rel of list(NOTES_DIR, '', [])) {
+    const encrypted = rel.endsWith(ENC_EXT), logical = encrypted ? rel.slice(0, -ENC_EXT.length) : rel;
+    const note = encrypted && !/\.(md|draw)$/.test(logical) ? logical + '.md' : logical;   // old names: foo.enc
+    if (!note.endsWith('.md') || (ok && !ok.has(note))) continue;
+    if (encrypted && !ENCRYPTION_KEY) throw new Error('LOCKED');
+    const abs = path.join(NOTES_DIR, rel), raw = fs.readFileSync(abs, 'utf8');
+    const r = cleanDeadLinks(encrypted ? decryptContent(raw, ENCRYPTION_KEY) : raw,
+      (ref) => isThere(ref) || !!(ok && !ok.get(note).has(ref)));
+    if (!r.removed.length) continue;
+    if (ok) {
+      // A copy of the note as it was, outside the vault (still encrypted if it was).
+      if (!backup) backup = _cleanLinksBackupDir();
+      fs.mkdirSync(path.dirname(path.join(backup, rel)), { recursive: true });
+      fs.copyFileSync(abs, path.join(backup, rel));
+      _ownWrite(abs);
+      const tmp = abs + '.tmp';
+      fs.writeFileSync(tmp, encrypted ? encryptContent(r.text, ENCRYPTION_KEY) : r.text);
+      fs.renameSync(tmp, abs);
     }
-  };
-  walk(ATTACHMENTS_DIR, '');
-
-  // 3) Keep-set = attachments the user placed in the sidebar ROOT (order['']). Root is
-  //    protected on purpose (serekkr: "se sono nella root come file, no"); a FOLDER does
-  //    NOT protect (serekkr 06/12/2026: "anche nelle cartelle non solo nella root" —
-  //    sweep folders too, keep only root). Same rule now for media and PDFs.
-  const rootKept = new Set();
-  try {
-    const order = JSON.parse(fs.readFileSync(treeOrderFile(), 'utf8'));
-    const rootList = order && Array.isArray(order['']) ? order[''] : [];
-    for (const p of rootList) {
-      if (typeof p === 'string' && p.startsWith('attachments/')) rootKept.add(p.replace(/^attachments\//, ''));
-    }
-  } catch (_) { /* no order file → nothing kept in root */ }
-
-  // 4) Unused = referenced by NO note AND not kept in the sidebar root. Everything that
-  //    only ever lived in a folder (or nowhere) and has no note link is swept.
-  const unused = found.filter(f => !referenced.has(f.logical) && !rootKept.has(f.logical));
-  const files = [];
-  let bytes = 0;
-  const tally = { media: { count: 0, bytes: 0 }, pdfs: { count: 0, bytes: 0 } };
-  for (const f of unused) {
-    let sz = 0;
-    try { sz = fs.statSync(f.abs).size; } catch (_) {}
-    bytes += sz;
-    files.push(f.logical);
-    const bucket = f.kind === 'pdf' ? tally.pdfs : tally.media;
-    bucket.count++; bucket.bytes += sz;
-    if (apply) { try { fs.rmSync(f.abs, { force: true }); } catch (_) {} }
+    notes.push({ note, refs: [...new Set(r.removed)], count: r.removed.length });
   }
-  if (apply && files.length && syncManager) syncManager.scheduleSync();
-  return { files, count: files.length, bytes, media: tally.media, pdfs: tally.pdfs };
+  if (ok && notes.length && syncManager) syncManager.scheduleSync();
+  return { notes, count: notes.reduce((n, x) => n + x.count, 0) };
 });
+// userData/clean-links/<time>, the last five kept.
+function _cleanLinksBackupDir() {
+  const root = path.join(app.getPath('userData'), 'clean-links');
+  fs.mkdirSync(root, { recursive: true });
+  for (const old of fs.readdirSync(root).sort().slice(0, -4)) fs.rmSync(path.join(root, old), { recursive: true, force: true });
+  const dir = path.join(root, new Date().toISOString().replace(/[:.]/g, '-'));
+  fs.mkdirSync(dir);
+  return dir;
+}
 
 // Rename an image and return the new name; also patch all open notes
 // A `file://` URL for a PLAINTEXT attachment, or null when the bytes on disk are
