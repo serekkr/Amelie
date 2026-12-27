@@ -3852,6 +3852,16 @@ ipcMain.handle('fs:renameNote', async (_, oldPath, newPath) => {
   const fullOld = noteFilePath(oldPath);
   const fullNew = noteFilePath(newPath);
   if (!fullOld.startsWith(NOTES_DIR + path.sep) || !fullNew.startsWith(NOTES_DIR + path.sep)) throw new Error('Invalid path');
+  // rename(2) replaces the destination without a word: renaming "beta" to "alfa" (or
+  // moving it where an "alfa" already was) destroyed the other note (27/12/2026).
+  // Same file under another spelling (a case-only rename on a case-blind disk) is fine.
+  const taken = (p) => {
+    if (p === fullOld) return false;
+    let to; try { to = fs.lstatSync(p); } catch (_) { return false; }
+    let from; try { from = fs.lstatSync(fullOld); } catch (_) { return true; }
+    return !(to.ino === from.ino && to.dev === from.dev && p.toLowerCase() === fullOld.toLowerCase());
+  };
+  if (taken(fullNew) || taken(path.join(NOTES_DIR, newPath))) throw new Error('NAME_EXISTS');
   const dir = path.dirname(fullNew);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.renameSync(fullOld, fullNew);

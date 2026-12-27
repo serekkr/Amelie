@@ -3210,10 +3210,25 @@ function updateNodePaths(node, oldPath, newPath) {
   if (node.children) node.children.forEach(c => updateNodePaths(c, oldPath, newPath));
 }
 
-async function moveFolderOnDisk(oldPath, newPath) {
-  if (oldPath === newPath) return;
+// Every rename and move of a note, drawing or folder goes through here. False = that
+// name is already taken there: nothing was touched, the user is told, and the tree is
+// re-read (a drag has already moved the row on screen).
+async function renameOnDisk(oldPath, newPath, { quiet = false } = {}) {
+  try { await window.inkwell.renameNote(oldPath, newPath); return true; }
+  catch (e) {
+    if (!/NAME_EXISTS/.test((e && e.message) || '')) throw e;
+    if (!quiet) {
+      showToast(window.i18n.t('toast.name_exists', { name: newPath.split('/').pop().replace(/\.(md|draw)$/i, '') }), 5000);
+      await loadTree();
+    }
+    return false;
+  }
+}
+
+async function moveFolderOnDisk(oldPath, newPath, opts) {
+  if (oldPath === newPath) return true;
   await _flushBeforePathChange(oldPath);   // flush + disarm autosave so no ghost file mid-move
-  await window.inkwell.renameNote(oldPath, newPath);
+  if (!(await renameOnDisk(oldPath, newPath, opts))) return false;
   renameInTreeOrder(oldPath, newPath);   // remap the moved folder's children order
   if (_cmLoadedPath === oldPath) _cmLoadedPath = newPath;
   else if (_cmLoadedPath && _cmLoadedPath.startsWith(oldPath + '/')) _cmLoadedPath = newPath + '/' + _cmLoadedPath.slice(oldPath.length + 1);
@@ -3232,6 +3247,7 @@ async function moveFolderOnDisk(oldPath, newPath) {
   });
   state.openFolders = newOpenFolders;
   renderTabBar();
+  return true;
 }
 
 // ── Multi-selection in the tree (Shift / Ctrl + click) ──────────────────────
@@ -3366,6 +3382,7 @@ async function moveManyInto(paths, destFolder) {
   (function walk(nodes) { for (const n of nodes || []) if (n.type === 'folder') { folders.push(n); walk(n.children); } })(state.notes);
   folders.forEach(f => byPath.set(f.path, f));
   let moved = 0;
+  const taken = [];   // same name already in destFolder: left where they are
   for (const p of paths) {
     const node = byPath.get(p);
     if (!node) continue;
@@ -3374,13 +3391,13 @@ async function moveManyInto(paths, destFolder) {
     if (newPath === p) continue;
     if (node.type === 'folder') {
       if (destFolder === p || destFolder.startsWith(p + '/')) continue;   // never into itself
+      if (!(await moveFolderOnDisk(p, newPath, { quiet: true }))) { taken.push(node.name); continue; }
       updateNodePaths(node, p, newPath);
-      await moveFolderOnDisk(p, newPath);
     } else if (isAttachNode(node)) {
       continue;                        // attachments live in attachments/, they never move
     } else {
       await _flushBeforePathChange(p);
-      await window.inkwell.renameNote(p, newPath);
+      if (!(await renameOnDisk(p, newPath, { quiet: true }))) { taken.push(node.name); continue; }
       migrateNoteColorPath(p, newPath);
       if (_cmLoadedPath === p) _cmLoadedPath = newPath;
       const tab = tabs.find(t => t.path === p);
@@ -3391,6 +3408,10 @@ async function moveManyInto(paths, destFolder) {
   if (destFolder) state.openFolders.add(destFolder);
   clearMultiSel();
   await loadTree();
+  if (taken.length) {   // 0: the caller's "N moved" must not cover this one
+    showToast(window.i18n.t('toast.name_exists', { name: taken.slice(0, 3).join(', ') + (taken.length > 3 ? '…' : '') }), 5000);
+    return 0;
+  }
   return moved;
 }
 
@@ -3549,18 +3570,19 @@ function makeFolderEl(node, parentArray, folderPath = '') {
       // Helper: move the note on disk to `destParent` (rename), keeping tab + colour in sync.
       const relocate = async destParent => {
         const newPath = destParent ? `${destParent}/${fileName}` : fileName;
-        if (newPath === moved.path) return;
+        if (newPath === moved.path) return true;
         await _flushBeforePathChange(moved.path);   // no ghost file / lost edits mid-move
-        await window.inkwell.renameNote(moved.path, newPath);
+        if (!(await renameOnDisk(moved.path, newPath))) return false;
         migrateNoteColorPath(moved.path, newPath);   // keep the label colour across the move
         if (_cmLoadedPath === moved.path) _cmLoadedPath = newPath;
         const tab = tabs.find(t => t.path === moved.path);
         if (tab) { tab.path = newPath; if (state.currentPath === moved.path) state.currentPath = newPath; renderTabBar(); }
         moved.path = newPath;
+        return true;
       };
       if (dropInside) {
         // Middle third → move INTO this folder (appended at the end).
-        await relocate(node.path);
+        if (!(await relocate(node.path))) return;
         node.children = node.children || [];
         node.children.push(moved);
         state.openFolders.add(node.path || node.name);
@@ -3568,7 +3590,7 @@ function makeFolderEl(node, parentArray, folderPath = '') {
       } else {
         // Top / bottom third → place the note ABOVE / BELOW the folder at the
         // folder's OWN level (this is what lets a note sit above the folders).
-        await relocate(folderPath);
+        if (!(await relocate(folderPath))) return;
         const arr = parentArray || state.notes;
         const dstIdx = arr.findIndex(n => n.path === node.path);
         if (dstIdx === -1) arr.push(moved); else arr.splice(relY > 0.7 ? dstIdx + 1 : dstIdx, 0, moved);
@@ -3594,8 +3616,8 @@ function makeFolderEl(node, parentArray, folderPath = '') {
         // Drop INSIDE: move folder into this folder
         const folderName = moved.path.split('/').pop();
         const newPath = `${node.path}/${folderName}`;
+        if (!(await moveFolderOnDisk(srcPath, newPath))) return;
         updateNodePaths(moved, moved.path, newPath);
-        await moveFolderOnDisk(srcPath, newPath);
         node.children = node.children || [];
         node.children.push(moved);
         state.openFolders.add(node.path || node.name);
@@ -3610,8 +3632,8 @@ function makeFolderEl(node, parentArray, folderPath = '') {
         const targetParent = node.path.split('/').slice(0, -1).join('/');
         const newPath = targetParent ? `${targetParent}/${folderName}` : folderName;
         if (newPath !== srcPath) {
+          if (!(await moveFolderOnDisk(srcPath, newPath))) return;
           updateNodePaths(moved, srcPath, newPath);
-          await moveFolderOnDisk(srcPath, newPath);
         }
         destLevel = targetParent; destArr = arr;
       }
@@ -3823,7 +3845,7 @@ function makeNoteEl(node, parentArray, folderPath = '') {
       const newPath = folderPath ? `${folderPath}/${fileName}` : fileName;
       if (newPath !== moved.path) {
         await _flushBeforePathChange(moved.path);   // no ghost file / lost edits mid-move
-        await window.inkwell.renameNote(moved.path, newPath);
+        if (!(await renameOnDisk(moved.path, newPath))) return;
         migrateNoteColorPath(moved.path, newPath);   // keep the label colour across the move
         if (_cmLoadedPath === moved.path) _cmLoadedPath = newPath;
         const tab = tabs.find(t => t.path === moved.path);
@@ -3834,8 +3856,10 @@ function makeNoteEl(node, parentArray, folderPath = '') {
       const folderName = moved.path.split('/').pop();
       const newPath = folderPath ? `${folderPath}/${folderName}` : folderName;
       if (newPath !== moved.path) {
+        // Disk first: with the paths changed before it, old and new were the same and
+        // the folder never moved.
+        if (!(await moveFolderOnDisk(moved.path, newPath))) return;
         updateNodePaths(moved, moved.path, newPath);
-        await moveFolderOnDisk(moved.path, newPath);
       }
     }
     // Persist the new manual order for the affected level(s). Now saved for
@@ -5563,13 +5587,15 @@ async function _flushBeforePathChange(oldPath) {
 
 async function _applyRename(node, newName) {
   const isFolder = node.type === 'folder';
-  const safeName = newName.replace(FORBIDDEN_NAME_RE_G, '').replace(/\.md$/, '').trim();
+  // No leading dots: a file called ".x" is hidden, and the note would vanish from the list.
+  const safeName = newName.replace(FORBIDDEN_NAME_RE_G, '').replace(/\.md$/, '').trim().replace(/^[.\s]+/, '');
+  if (!safeName) return;
   const parts = node.path.split('/');
   parts[parts.length - 1] = isFolder ? safeName : safeName + '.md';
   const newPath = parts.join('/');
   if (newPath === node.path) return;
   await _flushBeforePathChange(node.path);   // no ghost file / no lost edits mid-rename
-  await window.inkwell.renameNote(node.path, newPath);
+  if (!(await renameOnDisk(node.path, newPath))) return;
   renameInTreeOrder(node.path, newPath);   // keep manual order across the rename
   // Keep the CM "loaded path" in step so switchTab's data-loss guard still
   // matches the right tab after the rename.
@@ -5781,10 +5807,11 @@ function setupEditor() {
         await loadTree();
         return;
       }
+      if (!newName.trim()) return;
       const parts = tab.path.split('/');
       parts[parts.length - 1] = newName + '.md';
       const newPath = parts.join('/');
-      await window.inkwell.renameNote(tab.path, newPath);
+      if (newPath === tab.path || !(await renameOnDisk(tab.path, newPath))) return;
       renameInTreeOrder(tab.path, newPath);   // keep manual order across title rename
       tab.path = newPath;
       tab.name = newName;
@@ -18854,13 +18881,13 @@ function renameDrawTitle() {
   let done = false;
   const finish = async (commit) => {
     if (done) return; done = true;
-    const val = input.value.trim().replace(FORBIDDEN_NAME_RE_G, '-').replace(/\.draw$/i, '');
+    const val = input.value.trim().replace(FORBIDDEN_NAME_RE_G, '-').replace(/\.draw$/i, '').replace(/^[.\s]+/, '');
     input.remove();
     titleEl.style.display = '';
     if (!commit || !val || val === curName) return;
     const newPath = (parent ? `${parent}/${val}` : val) + '.draw';
     if (newPath === oldPath) return;
-    await window.inkwell.renameNote(oldPath, newPath);
+    if (!(await renameOnDisk(oldPath, newPath))) return;
     renameInTreeOrder(oldPath, newPath);
     // Update the open tab + active state.
     const tab = tabs.find(t => t.type === 'canvas' && t.path === oldPath);
@@ -18905,13 +18932,13 @@ function setupDrawContextMenu() {
     if (!activeCanvasPath) return;
     let txt = '';
     try { txt = await navigator.clipboard.readText(); } catch(_) {}
-    txt = (txt || '').split('\n')[0].trim().replace(FORBIDDEN_NAME_RE_G, '-').replace(/\.draw$/i, '');
+    txt = (txt || '').split('\n')[0].trim().replace(FORBIDDEN_NAME_RE_G, '-').replace(/\.draw$/i, '').replace(/^[.\s]+/, '');
     if (!txt || txt === curName()) return;
     const oldPath = activeCanvasPath;
     const parent = oldPath.includes('/') ? oldPath.split('/').slice(0, -1).join('/') : '';
     const newPath = (parent ? `${parent}/${txt}` : txt) + '.draw';
     if (newPath === oldPath) return;
-    await window.inkwell.renameNote(oldPath, newPath);
+    if (!(await renameOnDisk(oldPath, newPath))) return;
     renameInTreeOrder(oldPath, newPath);
     const tab = tabs.find(t => t.type === 'canvas' && t.path === oldPath);
     if (tab) { tab.path = newPath; tab.name = txt; }
