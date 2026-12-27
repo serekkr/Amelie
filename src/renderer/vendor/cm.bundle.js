@@ -20066,10 +20066,19 @@
       fences = view.state.field(fenceField);
     } catch (_) {
     }
+    const F = fences || [];
+    let fi = 0, fEnd = F.length > 1 ? doc2.lineAt(F[1]).to : -1;
+    const inFence = (pos) => {
+      while (fEnd >= 0 && pos > fEnd) {
+        fi += 2;
+        fEnd = fi + 1 < F.length ? doc2.lineAt(F[fi + 1]).to : -1;
+      }
+      return fEnd >= 0 && pos >= F[fi];
+    };
     let ln = 1;
     while (ln <= doc2.lines) {
       const line = doc2.line(ln);
-      if (_posInFencedCode(line.from, fences, doc2)) {
+      if (inFence(line.from)) {
         ln++;
         continue;
       }
@@ -20396,10 +20405,16 @@
   var TAG_RE = /(^|\s)(#[A-Za-z][\w-]*)/g;
   function _posInFencedCode(pos, fences, doc2) {
     if (!fences || fences.length < 2) return false;
-    for (let i2 = 0; i2 + 1 < fences.length; i2 += 2) {
-      if (pos >= fences[i2] && pos <= doc2.lineAt(fences[i2 + 1]).to) return true;
+    let lo = 0, hi = fences.length;
+    while (lo < hi) {
+      const m = lo + hi >> 1;
+      if (fences[m] <= pos) lo = m + 1;
+      else hi = m;
     }
-    return false;
+    const i2 = lo - 1;
+    if (i2 < 0) return false;
+    if (i2 % 2 === 0) return i2 + 1 < fences.length;
+    return pos <= doc2.lineAt(fences[i2]).to;
   }
   var tagColorPlugin = ViewPlugin.fromClass(class {
     constructor(view) {

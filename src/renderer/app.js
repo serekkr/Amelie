@@ -2734,7 +2734,7 @@ function enforceInputLimits() {
       if (n.querySelectorAll) n.querySelectorAll('input').forEach(cap);
     }
   }).observe(document.body, { childList: true, subtree: true });
-  // The small contenteditable FIELDS (inline renames, table cells, a PDF text box):
+  // The small contenteditable FIELDS (inline renames, a PDF text box; NOT table cells):
   // gently truncate at the cap. Opt-IN, never "every contenteditable".
   //
   // WHY OPT-IN. This used to cap any contenteditable, and CodeMirror's content DOM is
@@ -5512,7 +5512,9 @@ async function renameNote(node) {
 // (strip just that char, keep the rest + the caret, show a throttled error) — we
 // never revert or replace the whole value. The strip on commit is a net.
 // Emoji kept: pictographs + ZWJ + variation-selector + skin tones + flags + keycap.
-const _NAME_ALLOW = '\\p{L}\\p{N} \\-_.()\\p{Extended_Pictographic}\\u200d\\ufe0f\\u20e3\\u{1f3fb}-\\u{1f3ff}\\u{1f1e6}-\\u{1f1ff}';
+// \p{M} + ZWNJ: the vowel signs of Thai, Hindi, Arabic… are marks, not letters. Without
+// them हिन्दी became हनद (27/12/2026).
+const _NAME_ALLOW = '\\p{L}\\p{M}\\p{N} \\-_.()\\p{Extended_Pictographic}\\u200c\\u200d\\ufe0f\\u20e3\\u{1f3fb}-\\u{1f3ff}\\u{1f1e6}-\\u{1f1ff}';
 const FORBIDDEN_NAME_RE   = new RegExp(`[^${_NAME_ALLOW}]`, 'u');
 const FORBIDDEN_NAME_RE_G = new RegExp(`[^${_NAME_ALLOW}]`, 'gu');
 // Same, but also allows "/" — for path-like fields (e.g. the Samba/WebDAV remote
@@ -7617,7 +7619,10 @@ function updatePreview() {
 function renderPreviewIncremental(token, html, widthsByTable) {
   const frag = DOMPurify.sanitize(html, Object.assign({ RETURN_DOM_FRAGMENT: true }, _NOTE_SANITIZE));
   previewContent.innerHTML = '';
-  const BATCH = 150; // element blocks inserted per frame
+  // Element blocks inserted per frame. It GROWS: every batch lays the whole note out again,
+  // so a fixed 150 cost (note length)² — 23 s for 600 KB (27/12/2026). The first stays small,
+  // for the immediate paint.
+  let batch = 150;
   const step = () => {
     if (token !== _previewRenderToken) return; // superseded — abandon stale insert
     let n = 0;
@@ -7625,12 +7630,13 @@ function renderPreviewIncremental(token, html, widthsByTable) {
     // insignificant newline text nodes marked leaves between blocks don't halve
     // throughput. requestAnimationFrame gives steady per-frame progress (unlike
     // requestIdleCallback, which can be starved and stall a big render).
-    while (frag.firstChild && n < BATCH) {
+    while (frag.firstChild && n < batch) {
       const node = frag.firstChild;
       previewContent.appendChild(node);
       if (node.nodeType === 1) n++;
     }
     if (frag.firstChild) {
+      batch = Math.ceil(batch * 1.6);
       requestAnimationFrame(step);
     } else {
       enhancePreviewContent(token, widthsByTable);
@@ -8254,7 +8260,9 @@ function makeCellEditable(table, cell) {
   if (cell.dataset.editable === '1') return;
   cell.dataset.editable = '1';
   cell.contentEditable = 'true';
-  capField(cell);          // opt in to the 254-char cap
+  // NOT capped (no capField): a cell is note TEXT, not a field. The cap cut a cell that was
+  // already longer than 254 down to 254 at the first key typed in it, and saved that
+  // (27/12/2026).
   cell.spellcheck = false;
   // Undo the browser's block fillers as they appear (see _flattenCellStructure). Only
   // touches the DOM when a filler is actually present, so ordinary typing — a lone text
@@ -19275,6 +19283,7 @@ function setupSecurityTab() {
       ENC_INACTIVE:       'error.enc_inactive',
       PASS_REQUIRED:      'error.pass_required',
       AES_UNAVAILABLE:    'error.aes_unavailable',
+      DEC_INCOMPLETE:     'error.dec_incomplete',
     }[r && r.code];
     return KEY ? window.i18n.t(KEY) : ((r && r.error) || window.i18n.t('status.error'));
   };

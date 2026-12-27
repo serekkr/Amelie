@@ -1053,6 +1053,22 @@ function encryptVaultToDisk(key) {
 // draws + todos in place, attachments). Used by disableEncryption and by the
 // "plaintext-while-open" decrypt-on-unlock path. Same crash-safe + resumable
 // contract as encryptVaultToDisk. Returns { ok, converted, failed:[{file,error}] }.
+// Files of the vault (notes, todos, attachments) that still carry the encrypted marker.
+function stillEncryptedFiles() {
+  const out = [];
+  const walk = (dir) => {
+    let items; try { items = fs.readdirSync(dir, { withFileTypes: true }); }
+    catch (e) { if (e.code !== 'ENOENT') out.push(dir); return; }
+    for (const it of items) {
+      const full = path.join(dir, it.name);
+      if (it.isDirectory()) walk(full);
+      else if (it.name.endsWith(ENC_EXT) || it.name.endsWith(LEGACY_ENC_EXT)) out.push(full);
+    }
+  };
+  for (const d of [NOTES_DIR, ATTACHMENTS_DIR, todoRoot()]) if (d) walk(d);
+  return out;
+}
+
 function decryptVaultToDisk(key) {
   sweepConvertTmp(NOTES_DIR);
   let converted = 0; const failed = [];
@@ -3112,6 +3128,14 @@ ipcMain.handle('vault:disableEncryption', async (_, passphrase) => {
   // Decrypt everything back to plaintext (a no-op if already plaintext-on-disk).
   let decReport;
   try { decReport = decryptVaultToDisk(dek); } catch (_) { return { ok: false, error: 'Passphrase errata', code: 'WRONG_PASS' }; }
+  // Something could not be decrypted: the header below holds the ONLY copy of its key.
+  // Deleting it lost that file for good (27/12/2026). Go back to encrypted and say so.
+  const left = stillEncryptedFiles();
+  if (left.length) {
+    console.error('[enc] disable stopped, still encrypted:', left.length);
+    try { encryptVaultToDisk(dek); } catch (_) {}
+    return { ok: false, error: 'Decifratura incompleta', code: 'DEC_INCOMPLETE', failed: left.length };
+  }
   ENCRYPTION_KEY = null;
   _REENCRYPT_KEY = null;   // stop the re-encrypt-on-quit
   // No more vault to unlock → remembered passphrase, verify token + envelope header are moot.

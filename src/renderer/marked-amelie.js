@@ -6,11 +6,17 @@
 function amelieMarkedRules() {
   if (typeof marked === 'undefined' || marked._amelieRules) return;
   marked._amelieRules = true;
+  // In the tokenizer, not in walkTokens: marked's walkTokens re-concatenates the list of
+  // every token at each step, so a long note took time with the SQUARE of its length
+  // (400 KB: 5 s; 27/12/2026).
+  const url = marked.Tokenizer.prototype.url;
   marked.use({
-    walkTokens(t) {
-      if (t.type === 'link' && /^mailto:/i.test(t.href || '') && !/^[<[]/.test(t.raw || '')) {
-        t.type = 'text'; delete t.tokens;
-      }
+    tokenizer: {
+      url(src) {
+        const t = url.call(this, src);
+        if (t && t.type === 'link' && /^mailto:/i.test(t.href || '')) { t.type = 'text'; delete t.tokens; }
+        return t;
+      },
     },
   });
 }

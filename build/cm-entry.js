@@ -632,10 +632,19 @@ function _alignAllTables(view) {
   // A table-looking snippet inside a ``` block is CODE: re-padding it rewrote the user's
   // code block on every open in edit mode (serekkr, 11/12/2026).
   let fences = null; try { fences = view.state.field(fenceField); } catch (_) {}
+  // Lines are visited top-down, so the fence pair is followed along with them: asking
+  // _posInFencedCode for each line rescanned every fence of the note each time, and a long
+  // note with many code blocks took seconds to open in edit mode (27/12/2026).
+  const F = fences || [];
+  let fi = 0, fEnd = F.length > 1 ? doc.lineAt(F[1]).to : -1;
+  const inFence = (pos) => {
+    while (fEnd >= 0 && pos > fEnd) { fi += 2; fEnd = fi + 1 < F.length ? doc.lineAt(F[fi + 1]).to : -1; }
+    return fEnd >= 0 && pos >= F[fi];
+  };
   let ln = 1;
   while (ln <= doc.lines) {
     const line = doc.line(ln);
-    if (_posInFencedCode(line.from, fences, doc)) { ln++; continue; }
+    if (inFence(line.from)) { ln++; continue; }
     const b = line.text.includes('|') ? _tableBlockAt(doc, ln) : null;
     if (b && b.from === ln) {
       const lines = [];
@@ -914,10 +923,14 @@ const mdTagMark = Decoration.mark({ class: 'cm-md-tag' });
 const TAG_RE = /(^|\s)(#[A-Za-z][\w-]*)/g;
 function _posInFencedCode(pos, fences, doc) {
   if (!fences || fences.length < 2) return false;
-  for (let i = 0; i + 1 < fences.length; i += 2) {
-    if (pos >= fences[i] && pos <= doc.lineAt(fences[i + 1]).to) return true;
-  }
-  return false;
+  // Binary search for the last fence at or before pos (the list is sorted): this runs for
+  // every visible line and tag, and walking all the fences each time stalled long notes.
+  let lo = 0, hi = fences.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (fences[m] <= pos) lo = m + 1; else hi = m; }
+  const i = lo - 1;
+  if (i < 0) return false;
+  if (i % 2 === 0) return i + 1 < fences.length;     // after an opener that is closed
+  return pos <= doc.lineAt(fences[i]).to;            // on the closing line itself
 }
 const tagColorPlugin = ViewPlugin.fromClass(class {
   constructor(view) { this.decorations = this.build(view); }

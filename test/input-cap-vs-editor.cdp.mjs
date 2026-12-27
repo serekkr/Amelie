@@ -259,8 +259,8 @@ const cellCap = await ev(`(() => {
   cell.dispatchEvent(new Event('input', { bubbles: true }));
   return { len: cell.textContent.length, marked: cell.hasAttribute('data-input-cap') };
 })()`);
-check('a table cell is still truncated at the cap', cellCap && cellCap.len === 254,
-  `${JSON.stringify(cellCap)} — the field the cap is FOR stopped being capped`);
+check('a table cell is note text: 300 characters stay 300', cellCap && cellCap.len === 300 && !cellCap.marked,
+  `${JSON.stringify(cellCap)} — typing in a long cell cut it`);
 
 const failed = results.filter((r) => !r).length;
 console.log(`\n${results.length - failed}/${results.length} passed`);
