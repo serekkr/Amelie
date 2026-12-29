@@ -22924,7 +22924,7 @@ function addEventNotif(text, ok = true, dests = '', key = '', report = null, coa
   if (ok) quiet = true;
   const entry = { text, key: key || undefined, ts: Date.now(), ok: !!ok,
                   dests: Array.isArray(dests) ? dests : undefined, where: Array.isArray(dests) ? '' : (dests || ''),
-                  report: report && report.id ? { id: report.id, counts: report.counts } : undefined };
+                  report: report && report.counts ? { id: report.id || undefined, counts: report.counts } : undefined };
   // Coalesce a recurring automatic outcome onto its EXISTING line, wherever it sits —
   // not only when it is the single most recent entry. Backup and two-way sync run on
   // their own timers, so their automatic lines alternate at the top; matching only
@@ -23200,17 +23200,17 @@ function renderNotificationsView() {
     const row = document.createElement('div'); row.className = 'simple-row notif-row';
     const info = document.createElement('div'); info.className = 'simple-main';
     const nums = ev.report ? _shortReportCounts(ev.report.counts) : '';
-    info.innerHTML = `<div class="simple-name">${ev.ok ? '✓' : '✗'} ${escHtml(_notifText(ev))}</div><div class="simple-sub">${_fmtNotifTime(ev.ts)}${nums ? ` · <span class="notif-counts" title="${escHtml(_fmtReportCounts(ev.report.counts))}">${escHtml(nums)}</span>` : ''}${ev.report ? ' · <span class="notif-report-link">' + escHtml(window.i18n.t('report.open')) + ' ›</span>' : ''}</div>`;
+    info.innerHTML = `<div class="simple-name">${ev.ok ? '✓' : '✗'} ${escHtml(_notifText(ev))}</div><div class="simple-sub">${_fmtNotifTime(ev.ts)}${nums ? ` · <span class="notif-counts" title="${escHtml(_fmtReportCounts(ev.report.counts))}">${escHtml(nums)}</span>` : ''}${ev.report && ev.report.id ? ' · <span class="notif-report-link">' + escHtml(window.i18n.t('report.open')) + ' ›</span>' : ''}</div>`;
     const drop = () => { _eventNotifs = _eventNotifs.filter(x => x !== ev); _saveEventNotifs(); updateNotifBell(); renderNotificationsView(); };
     if (ev.unread) row.classList.add('unread');
-    if (ev.report) row.classList.add('has-report');
+    if (ev.report && ev.report.id) row.classList.add('has-report');
     // A click marks it read — the highlight and the count go, the notification stays, and
     // stays WHERE IT IS until you leave the list (serekkr 10/12/2026: "quando clicco sulla
     // notifica nuova non si devono cambiare le posizioni"). Only the × removes it. A row
     // with a sync report also opens the report, as it always did.
     info.addEventListener('click', () => {
       if (ev.unread) { _notifKeepTop.add(ev); ev.unread = false; _saveEventNotifs(); updateNotifBell(); renderNotificationsView(); }
-      if (ev.report) openSyncReport(ev.report.id);
+      if (ev.report && ev.report.id) openSyncReport(ev.report.id);
     });
     const dis = document.createElement('button'); dis.className = 'simple-remove'; dis.textContent = '×'; dis.title = window.i18n.t('todo.dismiss');
     dis.addEventListener('click', e => { e.stopPropagation(); drop(); });

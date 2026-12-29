@@ -306,10 +306,14 @@ class SyncManager {
   }
   /** Save this pass's report (newest first) and return its summary, or null if it did nothing. */
   _saveTwowayReport({ manual = false, error = null, dests = null } = {}) {
-    const log = this._twowayLog || [];
+    const all0 = this._twowayLog || [];
     this._twowayLog = null;
-    if (!log.length) return null;
+    if (!all0.length) return null;
+    // Only the user's files: .amelie-order.json and the like travel too, and one new note
+    // read "2 uploaded" (29/12/2026). Nothing but those → the zeros, with no report to open.
+    const log = all0.filter(e => !this._isMetaRel(e[1]));
     const counts = SyncManager.reportCounts(log);
+    if (!log.length) return { id: null, counts };
     const rep = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                   at: new Date().toISOString(), manual: !!manual, error: error || undefined,
                   dests: dests || undefined, counts, files: log };
@@ -1476,7 +1480,10 @@ class SyncManager {
       }
       this._setStatus('ok', null, meta);
       this._progress({ op: 'twoway', final: true, total: moved });
-      return { success: true, results: { twoway }, lastSync: this.lastSync };
+      // The message after a press says the same numbers as the bell.
+      const n = report && report.counts;
+      const shown = n ? { ...twoway, uploaded: n.up, downloaded: n.down, deleted: n.delRemote + n.delLocal, conflicts: n.conflict } : twoway;
+      return { success: true, results: { twoway: shown }, lastSync: this.lastSync };
     } catch (e) {
       this._progress({ op: 'twoway', final: true, total: 0, error: true });
       console.error('[Sync] Two-way failed:', e);
@@ -3767,6 +3774,9 @@ class SyncManager {
       // the ones it has open. `refreshAll` means "too many to list, check yours".
       refreshed: (meta && meta.refreshed) || null,
       refreshAll: !!(meta && meta.refreshAll),
+      // { id, counts } of the pass's report: the numbers on the notification and the link that
+      // opens it. It was saved to disk and never sent, so neither ever showed (29/12/2026).
+      report: (meta && meta.report) || null,
     }));
   }
 

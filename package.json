@@ -25,6 +25,7 @@
     "test:newnoteedit": "node test/new-note-opens-edit.cdp.mjs",
     "test:treesel": "node test/folder-selection-single-row.cdp.mjs",
     "test:syncquiet": "node test/sync-progress-quiet.cdp.mjs",
+    "test:syncnumbers": "node test/sync-numbers-in-bell.mjs",
     "test:syncreport": "node test/sync-report.cdp.mjs",
     "test:pdfdragpages": "node test/pdf-drag-across-pages.cdp.mjs",
     "test:pastefile": "node test/paste-copied-file.cdp.mjs",
