@@ -75,6 +75,11 @@ await session(9521, async (ev, cdp) => {
   const row = await ev(`(() => { const r = document.querySelector('#notifications-list .notif-row.has-report'); return r ? r.textContent : null; })()`);
   check('the bell holds one line for the whole pass', !!row && (await ev(`document.querySelectorAll('#notifications-list .notif-row.has-report').length`)) === 1, String(row));
   check('with its totals', !!row && /↑1\b/.test(row) && /↓1995\b/.test(row) && /✗2\b/.test(row) && /⚠1\b/.test(row)   /* '↑1 caricati · ↓1995 scaricati · ✗2 eliminati · ⚠1 conflitto' (09/12/2026) */, String(row));
+  // Bare numbers beside the time, on screen even in a narrow sidebar (serekkr 29/12/2026: "solo i numeri").
+  const nums = JSON.parse(await ev(`JSON.stringify((() => { const e = document.querySelector('#notifications-list .notif-row.has-report .simple-sub .notif-counts'); if (!e) return null;
+    const q = e.getBoundingClientRect(), l = document.getElementById('notifications-list').getBoundingClientRect(); return { t: e.textContent, seen: q.width > 0 && q.right <= l.right + 1, title: document.querySelector('#notifications-list .notif-row.has-report .simple-name').textContent }; })())`));
+  check('bare numbers beside the time, not in the title', !!nums && nums.t === '↑1 ↓1995 ✗2 ⚠1' && nums.seen && !/[↑↓]/.test(nums.title), JSON.stringify(nums));
+  if (process.env.SHOT) { const sh = await cdp('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 420, height: 260, scale: 2 } }); fs.writeFileSync(process.env.SHOT, Buffer.from(sh.data, 'base64')); }
 
 
   await ev(`(document.querySelector('#notifications-list .notif-row.has-report .simple-main').click(), 1)`); await sleep(800);

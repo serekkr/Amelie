@@ -22961,6 +22961,14 @@ function _fmtReportCounts(c) {
   if (!c) return '';
   return _syncCountsLine(c.up, c.down, (c.delLocal || 0) + (c.delRemote || 0), c.conflict);
 }
+// The same totals as bare numbers, "↑5 ↓0", for the notification rows: on the line of the
+// time, never at the end of the title, where a narrow sidebar cut them off (serekkr
+// 29/12/2026: "solo i numeri"). Sent and received always, the others only when there are some.
+function _shortReportCounts(c) {
+  if (!c) return '';
+  const del = (c.delLocal || 0) + (c.delRemote || 0);
+  return `↑${c.up || 0} ↓${c.down || 0}` + (del ? ` ✗${del}` : '') + (c.conflict ? ` ⚠${c.conflict}` : '');
+}
 const SYNC_REPORT_SECTIONS = [
   // action → i18n key, icon, open by default
   ['conflict',   'report.conflicts',  '⚠', true],
@@ -23101,7 +23109,7 @@ function toggleNotifPopup() {
     // Title and time, nothing else. The destination used to follow on a line of its own
     // ("… completed with" / "Samba"); it is still recorded on the entry (ev.dests), just
     // not shown — the message says what happened, and where it went is in the settings.
-    info.innerHTML = `<div class="notif-row-title">${ev.ok ? '✓' : '✗'} ${escHtml(_notifText(ev))}</div><div class="notif-row-due">${_fmtNotifTime(ev.ts)}</div>`;
+    info.innerHTML = `<div class="notif-row-title">${ev.ok ? '✓' : '✗'} ${escHtml(_notifText(ev))}</div><div class="notif-row-due">${_fmtNotifTime(ev.ts)}${ev.report ? ' · ' + escHtml(_shortReportCounts(ev.report.counts)) : ''}</div>`;
     const dis = document.createElement('button'); dis.className = 'notif-dismiss'; dis.textContent = '×'; dis.title = window.i18n.t('todo.dismiss');
     dis.addEventListener('click', e => {
       e.stopPropagation(); _eventNotifs = _eventNotifs.filter(x => x !== ev); _saveEventNotifs(); updateNotifBell(); row.remove();
@@ -23191,8 +23199,8 @@ function renderNotificationsView() {
   const eventRow = ev => {
     const row = document.createElement('div'); row.className = 'simple-row notif-row';
     const info = document.createElement('div'); info.className = 'simple-main';
-    const tail = ev.report ? ' · ' + _fmtReportCounts(ev.report.counts) : '';
-    info.innerHTML = `<div class="simple-name">${ev.ok ? '✓' : '✗'} ${escHtml(_notifText(ev) + tail)}</div><div class="simple-sub">${_fmtNotifTime(ev.ts)}${ev.report ? ' · <span class="notif-report-link">' + escHtml(window.i18n.t('report.open')) + ' ›</span>' : ''}</div>`;
+    const nums = ev.report ? _shortReportCounts(ev.report.counts) : '';
+    info.innerHTML = `<div class="simple-name">${ev.ok ? '✓' : '✗'} ${escHtml(_notifText(ev))}</div><div class="simple-sub">${_fmtNotifTime(ev.ts)}${nums ? ` · <span class="notif-counts" title="${escHtml(_fmtReportCounts(ev.report.counts))}">${escHtml(nums)}</span>` : ''}${ev.report ? ' · <span class="notif-report-link">' + escHtml(window.i18n.t('report.open')) + ' ›</span>' : ''}</div>`;
     const drop = () => { _eventNotifs = _eventNotifs.filter(x => x !== ev); _saveEventNotifs(); updateNotifBell(); renderNotificationsView(); };
     if (ev.unread) row.classList.add('unread');
     if (ev.report) row.classList.add('has-report');
