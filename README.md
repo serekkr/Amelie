@@ -38,13 +38,15 @@ https://github.com/user-attachments/assets/6c19e8d7-2773-4726-9cf1-3d5431d2b377
 
 ## Install
 
-Download `amelie_<version>.run` from the [latest release](https://github.com/serekkr/Amelie/releases/latest):
+**Linux** — download `amelie_<version>.run` from the [latest release](https://github.com/serekkr/Amelie/releases/latest):
 
 ```bash
 bash amelie_*.run
 ```
 
 Uninstall with `amelie --uninstall` — your notes are never touched.
+
+**Android** — download `amelie_<version>.apk` from the same [latest release](https://github.com/serekkr/Amelie/releases/latest) and open it on your phone. Android may ask you to allow installing apps from your browser.
 
 ## Built with
 
