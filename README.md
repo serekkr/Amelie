@@ -25,6 +25,10 @@ Notes, ToDo, PDF viewer and editor, drawings, sync and backup, in a short video 
 
 https://github.com/user-attachments/assets/6c19e8d7-2773-4726-9cf1-3d5431d2b377
 
+And on Android:
+
+<p align="center"><img src="docs/gifs/amelie-android.gif" alt="Amelie on Android: notes, ToDo, sync and backup" width="300" /></p>
+
 ## Features
 
 - **Notes** — plain Markdown files in a folder you choose; no account, no telemetry
