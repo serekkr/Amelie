@@ -27,7 +27,7 @@ https://github.com/user-attachments/assets/e565b12d-68eb-4ef3-89f9-398770921b71
 
 And on Android:
 
-<p align="center"><img src="docs/gifs/amelie-android.gif" alt="Amelie on Android: notes, ToDo, sync and backup" width="300" /></p>
+<p align="center"><img src="docs/gifs/amelie-android.gif" alt="Amelie on Android: notes, earlier versions, PDF search, ToDo, sync and backup" width="300" /></p>
 
 ## Features
 
