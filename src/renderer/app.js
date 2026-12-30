@@ -2196,7 +2196,8 @@ function resetAboutUpdateLine() {
   const out = document.getElementById('about-update-result');
   if (out) { out.textContent = ''; out.className = 'test-result'; }
   const get = document.getElementById('btn-get-update');
-  if (get) { get.style.display = 'none'; get.onclick = null; }
+  if (get) { get.style.display = 'none'; get.onclick = null; get.disabled = false; }
+  if (_updating) { _showUpdating(); return; }   // a download goes on: leaving About hides neither it nor the link
   const chk = document.getElementById('btn-check-updates');
   if (chk) chk.style.display = '';
   const url = document.getElementById('about-update-url');
@@ -2210,6 +2211,49 @@ function resetAboutUpdateLine() {
  * NEWER than the last release to go back to it.
  */
 const RELEASES_URL = 'https://github.com/serekkr/amelie/releases';
+
+// ── "Update now": download, verify, then close, install and reopen (src/main/updater.js) ──
+let _updating = null;   // { got, size } while the new version comes down
+function _showUpdating() {
+  const get = document.getElementById('btn-get-update'), out = document.getElementById('about-update-result'), chk = document.getElementById('btn-check-updates');
+  if (!_updating || !get || !out) return;
+  const mb = (n) => Math.round(n / 1e6), { got, size } = _updating;
+  if (chk) chk.style.display = 'none';
+  get.style.display = ''; get.querySelector('span').textContent = window.i18n.t('about.update_cancel');
+  get.onclick = () => window.inkwell.updates.cancel();
+  out.className = 'test-result';
+  out.textContent = window.i18n.t('about.update_downloading') + (size ? ` ${Math.floor(got / size * 100)}% (${mb(got)} / ${mb(size)} MB)` : '');
+}
+async function updateNow(fallbackUrl) {
+  if (_updating) return;
+  const get = document.getElementById('btn-get-update'), out = document.getElementById('about-update-result');
+  _updating = { got: 0, size: 0 }; _showUpdating();
+  let r; try { r = await window.inkwell.updates.download(); } catch (_) { r = { error: 'network' }; }
+  _updating = null;
+  const again = () => { get.style.display = ''; get.querySelector('span').textContent = window.i18n.t('about.update_now'); get.onclick = () => updateNow(fallbackUrl); };
+  again();
+  if (!r?.ok) {
+    out.className = 'test-result' + (r?.error === 'cancelled' ? '' : ' fail');
+    out.textContent = r?.error === 'cancelled' ? '' : '✗ ' + window.i18n.t({ unverified: 'about.update_unverified', space: 'about.update_space' }[r?.error] || 'about.update_failed');
+    // The way it has always been: the browser fetches the file.
+    if (r?.error !== 'cancelled' && r?.error !== 'space') { get.querySelector('span').textContent = window.i18n.t('about.open_releases'); get.onclick = () => window.inkwell.openExternal(fallbackUrl).catch(() => {}); }
+    return;
+  }
+  out.className = 'test-result ok'; out.textContent = '✓ ' + window.i18n.t('about.update_ready', { v: 'v' + r.version });
+  if (!await showConfirmModal(window.i18n.t('about.update_confirm', { v: 'v' + r.version }))) return;
+  if ((_pdfDirty || _pdfFormDirty || _pdfPagesDirty) && !await showConfirmModal(window.i18n.t('viewer.unsaved'))) return;
+  // Everything on disk before closing; what cannot be saved stops the update.
+  try { await saveCurrentNote(); } catch (_) {}
+  for (const t of [...tabs]) if (t.type === 'code' && t.isDirty) { try { await saveCodeTab(t); } catch (_) {} }
+  _flushDraws();
+  if (tabs.some(t => t.isDirty)) { out.className = 'test-result fail'; out.textContent = '✗ ' + window.i18n.t('about.update_unsaved'); return; }
+  get.disabled = true; out.textContent = window.i18n.t('about.update_closing');
+  if (!await window.inkwell.updates.install()) { get.disabled = false; out.className = 'test-result fail'; out.textContent = '✗ ' + window.i18n.t('about.update_failed'); }
+}
+async function announceUpdateOutcome() {
+  const r = await window.inkwell.updates?.outcome?.();
+  if (r) showToast(window.i18n.t(r.ok ? 'about.update_done' : 'about.update_not_done', { v: 'v' + r.version }), 8000);
+}
 
 /**
  * Where "get it" should go, and what the button should say. Pure, like the rest of the
@@ -12427,7 +12471,9 @@ function setupSettings() {
   $('btn-settings').addEventListener('click', openSettings);
   $('settings-close').addEventListener('click', closeSettings);
   $('settings-backdrop').addEventListener('click', closeSettings);
-  // About: check for new releases (opens in the browser).
+  window.inkwell.updates?.onProgress?.((p) => { if (_updating) { _updating = p; _showUpdating(); } });
+  setTimeout(() => announceUpdateOutcome().catch(() => {}), 1500);
+  // About: check for new releases.
   // "Check for updates" used to BE a link: it opened the releases page in a browser
   // and left you to compare version numbers yourself. It asks and answers now — the
   // usual thing (serekkr, 13/10/2026). The page is still one click away, and only
@@ -12459,12 +12505,22 @@ function setupSettings() {
                                 : { href: RELEASES_URL, label: 'about.open_releases' };
     // The textual URL under the button was redundant with the button itself (which
     // already opens the same address) — removed on request (serekkr, 05/11/2026). The
-    // #about-update-url element stays hidden; resetAboutUpdateLine keeps it cleared.
+    // #about-update-url now carries the link to the new version's page, only when there is one.
     if (get) {
       const lbl = get.querySelector('span');
       if (lbl) lbl.textContent = window.i18n.t(t.label);
       get.style.display = '';
       get.onclick = () => window.inkwell.openExternal(t.href).catch(() => {});
+      if (found === 'newer' && t.label === 'about.download_update' && await window.inkwell.updates?.canInstall?.()) {
+        if (lbl) lbl.textContent = window.i18n.t('about.update_now');
+        get.onclick = () => updateNow(t.href);
+      }
+    }
+    // What changes, before saying yes: the page of the new version (serekkr, 30/12/2026).
+    const news = $('about-update-url');
+    if (news && found === 'newer') {
+      news.textContent = window.i18n.t('about.update_news') + ' ' + latest.url.replace('https://', '');
+      news.style.display = ''; news.onclick = () => window.inkwell.openExternal(latest.url).catch(() => {});
     }
     if (found === 'failed') {
       if (out) { out.textContent = '✗ ' + window.i18n.t('about.check_failed'); out.className = 'test-result fail'; }

@@ -132,4 +132,4 @@ function setupTerminal({ getWindow, resolveDir }) {
   };
 }
 
-module.exports = { setupTerminal };
+module.exports = { setupTerminal, shellEnv };

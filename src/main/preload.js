@@ -221,6 +221,14 @@ if (_isTop) contextBridge.exposeInMainWorld('inkwell', {
   platform: process.platform,
   appVersion: () => invoke('app:getVersion'),
   latestRelease: () => invoke('updates:latest'),
+  updates: {
+    canInstall: () => invoke('updates:canInstall'),
+    download: () => invoke('updates:download'),
+    cancel: () => invoke('updates:cancel'),
+    install: () => invoke('updates:install'),
+    outcome: () => invoke('updates:outcome'),
+    onProgress: (cb) => ipcRenderer.on('updates:progress', (_, p) => cb(p)),
+  },
 
   // Events from main process
   onSyncStatus: (cb) => ipcRenderer.on('sync:statusUpdate', (_, data) => cb(_fixErr(data))),

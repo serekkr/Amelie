@@ -95,6 +95,7 @@
     "test:tablealign": "node test/editor-table-align.cdp.mjs",
     "test:tablealignopen": "node test/editor-table-align-onopen.cdp.mjs",
     "test:inputcap": "node test/input-cap-vs-editor.cdp.mjs",
+    "test:updatenow": "node test/update-now.cdp.mjs",
     "test:updatecheck": "node test/update-check.cdp.mjs",
     "test:viewicons": "node test/view-icon-toggle.cdp.mjs",
     "test:imgpan": "node test/image-pan.cdp.mjs",

@@ -89,7 +89,8 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => {
     // Reopened while the closing sync runs: no window is left to raise. Stop waiting
     // and start again; the new instance sends whatever did not go up.
-    if (_quitWork) { app.relaunch(); _quitWork.skip(); return; }
+    // With an update about to be installed the installer reopens Amelie: no old copy in between.
+    if (_quitWork) { if (!updater.isArmed()) app.relaunch(); _quitWork.skip(); return; }
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.show();
@@ -1667,6 +1668,7 @@ function migrateNotesFrontmatter(key) {
 // ─── Windows ──────────────────────────────────────────────────────────────────
 const { isCodeName, isToolDir, readCode, writeCode, datesOf } = require('./codeFiles');
 let mainWindow;
+const updater = require('./updater').setupUpdater();   // "Update now" in About
 const terminal = require('./terminal').setupTerminal({
   getWindow: () => mainWindow,
   resolveDir: (rel) => vaultFolderOf(rel).dir,
@@ -2141,8 +2143,9 @@ ipcMain.handle('updates:latest', async () => {
     const finish = (v) => { if (!done) { done = true; resolve(v); } };
     let req;
     try {
-      req = require('https').get({
-        host: 'api.github.com',
+      const test = updater.testBase && new URL(updater.testBase);   // tests only, this machine only
+      req = require(test ? 'http' : 'https').get({
+        host: test ? test.hostname : 'api.github.com', port: test ? test.port : 443,
         path: '/repos/serekkr/Amelie/releases/latest',
         // GitHub refuses a request without a User-Agent.
         headers: { 'User-Agent': 'Amelie', 'Accept': 'application/vnd.github+json' },
