@@ -180,10 +180,17 @@ ${fence(tp('x-crypto.txt'))}
 | \`src/renderer/highlight.min.js\` | highlight.js 11.9.0 | BSD-3-Clause |
 | \`src/renderer/pdfjs/\` | pdf.js 6.5.438 — © Mozilla Foundation | Apache-2.0 |
 | \`resources/node-pty/\` | node-pty 1.1.0 — © Christopher Jeffrey, Daniel Imms, Microsoft Corporation | MIT |
+| \`resources/tesseract/\` | tesseract.js-core 6.1.2 (Tesseract OCR, Leptonica) — © Google Inc., the Tesseract and Leptonica authors, and the tesseract.js-core contributors | Apache-2.0, BSD-2-Clause (Leptonica) |
+| \`resources/tesseract/*.traineddata.gz\` | Tesseract language data, Italian and English — © Google Inc. | Apache-2.0 |
 
 <details><summary>node-pty</summary>
 
 ${fence(read(path.join(ROOT, 'vendor/node-pty/LICENSE')))}
+</details>
+
+<details><summary>Leptonica (inside tesseract.js-core)</summary>
+
+${fence(tp('leptonica.txt'))}
 </details>
 
 <details><summary>highlight.js</summary>

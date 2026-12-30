@@ -36,7 +36,7 @@ And on Android:
 - **Versioning** — go back to an earlier version of a note: preview it, then restore it. You choose how many to keep per note; they stay on that device
 - **Terminal** (Linux) — right-click a note or folder to open a terminal right there, inside Amelie
 - **Code files** (Linux) — scripts and text files next to your notes, with syntax colors
-- **PDF** — viewer, editor and text search
+- **PDF** — viewer, editor and text search, on scanned pages too (Linux; read on your computer, Italian and English)
 - **Draw** — sketches and diagrams (Excalidraw)
 - **Media** — audio and video player
 - **Sync & backup** to your own remote shares — **Samba**, Samba over **VPN** (WireGuard / OpenVPN) or **WebDAV** (Nextcloud…)
@@ -62,7 +62,7 @@ Uninstall with `amelie --uninstall` — your notes are never touched.
 | App | Electron, vanilla JavaScript |
 | Editor | CodeMirror |
 | Markdown | marked, DOMPurify, highlight.js |
-| PDF | pdf.js, pdf-lib |
+| PDF | pdf.js, pdf-lib, Tesseract (scans) |
 | Terminal | xterm.js, node-pty |
 | Draw | Excalidraw |
 | Sync | webdav, bundled SMB helper, WireGuard / OpenVPN |

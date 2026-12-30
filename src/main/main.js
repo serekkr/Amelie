@@ -1474,6 +1474,17 @@ const versions = createVersions({
   enabled: () => readAppConfig().versions !== false,
   max: () => versionsMax(),
 });
+// The words of scanned PDF pages, read once and kept (ocr.js).
+const ocr = require('./ocr')({
+  root: () => path.join(VAULT_DIR || path.dirname(NOTES_DIR), '.amelie-ocr'),
+  key: () => ENCRYPTION_KEY || _REENCRYPT_KEY,
+  locked: () => !ENCRYPTION_KEY && !_REENCRYPT_KEY && !!readAppConfig().encryption?.enabled,
+  encrypt: (text, key) => encryptContent(text, key),
+  decrypt: (text, key) => decryptContent(text, key),
+});
+ipcMain.handle('ocr:cached', async (_, print, page) => ocr.cached(print, page));
+ipcMain.handle('ocr:read', async (_, print, page, png) => ocr.read(print, page, png));
+setTimeout(() => { if (NOTES_DIR) ocr.tidy(); }, 60 * 1000).unref();
 const VERSIONS_MAX = [5, 10, 20, 50, 100];   // offered in Settings → Vault
 function versionsMax() { const n = readAppConfig().versionsMax; return VERSIONS_MAX.includes(n) ? n : 50; }
 const versioned = (rel) => /\.(md|draw)$/.test(rel) || isCodeName(path.basename(rel));
@@ -3185,6 +3196,7 @@ ipcMain.handle('vault:changePassphrase', async (_, oldPass, newPass) => {
     } catch (e) { console.error('[enc] attachment rekey failed:', e.message); }
     if (ENCRYPTION_KEY) ENCRYPTION_KEY = newKey; else _REENCRYPT_KEY = newKey;
     versions.convert(oldKey, newKey);
+    ocr.clear();
     writeVerifyToken(newKey);
   }
   // Keep a remembered passphrase in sync with the new one (else auto-unlock
@@ -3242,6 +3254,7 @@ ipcMain.handle('vault:enableEncryption', oneEncryptionJob(async (_, passphrase, 
     var encReport = encryptVaultToDisk(key);   // encrypt everything at rest + write verify token
     ENCRYPTION_KEY = key;
   }
+  ocr.clear();
   await versions.convertInTurns(null, key);   // interrupted: tidy finishes it at the next start
   return { ok: true, converted: encReport?.converted ?? 0, failed: encReport?.failed?.length ?? 0 };
 }));
@@ -3301,6 +3314,7 @@ ipcMain.handle('vault:disableEncryption', oneEncryptionJob(async (_, passphrase)
   versions.convert(dek, null);   // the few taken meanwhile, while their key is still known
   ENCRYPTION_KEY = null;
   _REENCRYPT_KEY = null;   // stop the re-encrypt-on-quit
+  ocr.clear();
   // No more vault to unlock → remembered passphrase, verify token + envelope header are moot.
   try { if (fs.existsSync(PASSKEY_FILE)) fs.unlinkSync(PASSKEY_FILE); } catch (_) {}
   try { if (fs.existsSync(VERIFY_FILE)) fs.unlinkSync(VERIFY_FILE); } catch (_) {}

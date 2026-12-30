@@ -4710,7 +4710,7 @@ body.split-open .pane-flash::after {
 /* Freehand annotation layer over each PDF page */
 .pdf-annot-layer { position: absolute; left: 0; top: 0; pointer-events: none; touch-action: none; }
 .pdf-editing .pdf-annot-layer { pointer-events: auto; cursor: crosshair; }
-.pdf-editing .textLayer { pointer-events: none; }
+.pdf-editing .textLayer, .pdf-editing .pdf-ocr-layer span { pointer-events: none; }
 /* In text/image mode the stroke layer must not eat events — the obj layer does. */
 .pdf-editing.pdf-tool-text  .pdf-annot-layer,
 .pdf-editing.pdf-tool-image .pdf-annot-layer { pointer-events: none; }
@@ -4860,6 +4860,11 @@ body.split-open .pane-flash::after {
 .textLayer .highlight { margin: -1px; padding: 1px; background-color: rgba(180,0,170,.25); border-radius: 4px; }
 .textLayer ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
 .textLayer br::selection { background: transparent; }
+/* The words read from the picture of a scanned page. */
+.pdf-ocr-layer { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; z-index: 2; pointer-events: none; }
+.pdf-ocr-layer, .pdf-ocr-layer * { user-select: text; -webkit-user-select: text; }
+.pdf-ocr-layer span { position: absolute; white-space: pre; color: transparent; font-family: sans-serif; cursor: text; transform-origin: 0 0; pointer-events: auto; }
+.pdf-ocr-layer ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
 
 /* ─── Shortcuts tab ─────────────────────────────────────────── */
 /* NB: no `display` here — it's controlled by .tab-panel / .tab-panel.active.

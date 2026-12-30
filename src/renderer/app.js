@@ -19133,6 +19133,7 @@ async function _renderPdfPageInto(wrap) {
       await tl.render();
       if (token !== _pdfRenderToken) return;
       wrap.appendChild(textDiv);
+      _pdfOcrLayer(wrap);
       _pdfFindPaint();
     } catch (e) { /* text selection not available for this page */ }
 
@@ -19294,60 +19295,127 @@ async function _pdfPageText(doc, n) {
   return all[n];
 }
 
-/** True when a page is a picture (one covering at least half of it) or the PDF has no text at all. */
-const _pdfScan = new WeakMap();
-async function _pdfIsScan(doc) {
-  if (_pdfScan.has(doc)) return _pdfScan.get(doc);
-  const O = (await getPdfJs()).OPS, mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3]];
-  let scan = false, anyText = false;
-  for (let n = 1; n <= Math.min(doc.numPages, 20) && !scan; n++) {
-    if ((await _pdfPageText(doc, n)).trim()) anyText = true;
-    const page = await doc.getPage(n), ops = await page.getOperatorList(), [x0, y0, x1, y1] = page.view;
-    let m = [1, 0, 0, 1], seen = 0; const kept = [];
-    ops.fnArray.forEach((fn, i) => {
-      const a = ops.argsArray[i];
-      if (fn === O.save) kept.push(m);
-      else if (fn === O.restore) m = kept.pop() || [1, 0, 0, 1];
-      else if (fn === O.transform) m = mul(m, a);
-      else if (fn === O.paintFormXObjectBegin) { kept.push(m); if (a?.[0]) m = mul(m, a[0]); }
-      else if (fn === O.paintFormXObjectEnd) m = kept.pop() || [1, 0, 0, 1];
-      else if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject || fn === O.paintImageMaskXObject) seen += Math.abs(m[0] * m[3] - m[1] * m[2]);
+/** True when the page is a picture (one covering at least half of it) whose words are not in the PDF. */
+async function _pdfPageIsScan(doc, n) {
+  if ((await _pdfPageText(doc, n)).length > 1500) return false;   // a written page, whatever is behind the words
+  const page = await doc.getPage(n), ops = await page.getOperatorList(), O = (await getPdfJs()).OPS, [x0, y0, x1, y1] = page.view;
+  const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3]];
+  let m = [1, 0, 0, 1], seen = 0, hidden = false; const kept = [];
+  ops.fnArray.forEach((fn, i) => {
+    const a = ops.argsArray[i];
+    if (fn === O.save) kept.push(m);
+    else if (fn === O.restore) m = kept.pop() || [1, 0, 0, 1];
+    else if (fn === O.transform) m = mul(m, a);
+    else if (fn === O.paintFormXObjectBegin) { kept.push(m); if (a?.[0]) m = mul(m, a[0]); }
+    else if (fn === O.paintFormXObjectEnd) m = kept.pop() || [1, 0, 0, 1];
+    else if (fn === O.setTextRenderingMode && a[0] === 3) hidden = true;   // already read, by the scanner's own program
+    else if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject || fn === O.paintImageMaskXObject) seen += Math.abs(m[0] * m[3] - m[1] * m[2]);
+  });
+  return !hidden && seen > (x1 - x0) * (y1 - y0) / 2;
+}
+
+// The words of a scanned page, read from its picture by the main process (src/main/ocr.js; not on the
+// phone). doc → { print, pages: page → promise of { scan, words, text } }; each page once per open PDF.
+const _pdfOcr = new WeakMap();
+function _pdfOcrOf(doc) {
+  if (!_pdfOcr.has(doc)) _pdfOcr.set(doc, { pages: new Map(), done: new Map(), queue: Promise.resolve() });
+  return _pdfOcr.get(doc);
+}
+function _pdfOcrPage(doc, n) {
+  const o = _pdfOcrOf(doc);
+  if (!o.pages.has(n)) {
+    const job = o.queue.then(async () => {
+      if (doc !== _pdfDoc || $('pdf-search-bar').style.display === 'none') { o.pages.delete(n); return { scan: false, words: [] }; }   // closed meanwhile
+      const r = { scan: await _pdfPageIsScan(doc, n), words: [], text: '' };
+      if (r.scan && window.inkwell.ocr) {
+        o.print ||= [...new Uint8Array(await crypto.subtle.digest('SHA-256', await doc.getData()))].map(b => b.toString(16).padStart(2, '0')).join('');
+        let words = await window.inkwell.ocr.cached(o.print, n);
+        const page = await doc.getPage(n), one = page.getViewport({ scale: 1 });
+        if (!words) {
+          const vp = page.getViewport({ scale: Math.min(200 / 72, 3500 / Math.max(one.width, one.height)) });
+          const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          const png = await new Promise(res => c.toBlob(res, 'image/png'));
+          c.width = c.height = 0;
+          words = await window.inkwell.ocr.read(o.print, n, new Uint8Array(await png.arrayBuffer()));
+        }
+        // What was typed over the scan is in the PDF already: it must not be found twice.
+        const typed = (await page.getTextContent()).items.filter(it => it.str?.trim()).map(it => {
+          const [, , , , x, y] = it.transform, [A, B, C, D, E, F] = one.transform, at = (px, py) => [A * px + C * py + E, B * px + D * py + F];
+          const b = [...at(x, y - it.height * .25), ...at(x + it.width, y + it.height)];
+          return [Math.min(b[0], b[2]) / one.width, Math.min(b[1], b[3]) / one.height, Math.max(b[0], b[2]) / one.width, Math.max(b[1], b[3]) / one.height];
+        });
+        r.words = words.filter(([, x, y, w, h]) => !typed.some(b => x + w / 2 > b[0] && x + w / 2 < b[2] && y + h / 2 > b[1] && y + h / 2 < b[3]));
+        r.text = r.words.length ? ' ' + r.words.map(w => w[0] + ' ').join('') : '';
+      }
+      o.done.set(n, r);
+      if (doc === _pdfDoc) _pdfOcrLayer(_pdfContainer?.querySelector(`.pdf-page-wrap[data-page="${n}"]`));
+      return r;
     });
-    if (seen > (x1 - x0) * (y1 - y0) / 2) scan = true;
+    o.pages.set(n, job);
+    o.queue = job.catch(() => { o.pages.delete(n); });
   }
-  if (!anyText && doc.numPages <= 20) scan = true;
-  _pdfScan.set(doc, scan);
-  return scan;
+  return o.pages.get(n);
+}
+/** The words read, laid over a drawn page: see-through, for marking, selecting and copying them. */
+function _pdfOcrLayer(wrap) {
+  const text = wrap?.querySelector('.textLayer'), words = _pdfDoc && _pdfOcrOf(_pdfDoc).done.get(+wrap?.dataset.page)?.words;
+  if (!text || !words?.length || wrap.querySelector('.pdf-ocr-layer')) return;
+  const layer = document.createElement('div'), W = parseFloat(wrap.style.width), H = parseFloat(wrap.style.height);
+  layer.className = 'pdf-ocr-layer';
+  layer.append(document.createElement('br'));   // the blank between the page's own text and this
+  const pen = document.createElement('canvas').getContext('2d');
+  for (const [word, x, y, w, h] of words) {
+    const s = document.createElement('span'), size = Math.max(4, h * H);
+    pen.font = `${size}px sans-serif`;
+    s.textContent = word + ' ';
+    s.style.cssText = `left:${x * W}px;top:${y * H}px;font-size:${size}px;transform:scaleX(${w * W / (pen.measureText(word).width || 1)})`;
+    layer.append(s);
+  }
+  text.after(layer);
 }
 
 function _pdfFindCount() {
   const f = _pdfFind;
-  $('pdf-search-count').textContent = $('pdf-search-input').value.trim() ? `${f.at + 1} / ${f.hits.length}` : '';
+  $('pdf-search-count').textContent = !$('pdf-search-input').value.trim() ? '' : f.reading && !f.hits.length ? window.i18n.t('pdf.ocr_reading') : `${f.at + 1} / ${f.hits.length}${f.reading ? ' …' : ''}`;
 }
 
 async function pdfFind(query) {
-  const run = _pdfFind.run + 1, doc = _pdfDoc, q = query.trim();
-  _pdfFind = { hits: [], at: -1, run };
+  const run = _pdfFind.run + 1, doc = _pdfDoc, q = query.trim(), f = _pdfFind = { hits: [], at: -1, run };
   _pdfFindPaint(); _pdfFindCount();
   if (!q || !doc) return;
   const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
-  const from = _currentPdfPage() || 1;
+  const from = _currentPdfPage() || 1, mine = () => _pdfFind === f && doc === _pdfDoc;   // else: another search, another PDF
+  const add = (n, text) => {
+    const now = f.hits[f.at], hits = [...text.matchAll(re)].map(m => ({ page: n, start: m.index, end: m.index + m[0].length }));
+    f.hits = f.hits.filter(h => h.page !== n || h === now).concat(hits.filter(h => !(now && h.page === n && h.start === now.start))).sort((a, b) => a.page - b.page || a.start - b.start);
+    f.at = now ? f.hits.indexOf(now) : -1;
+  };
+  const first = () => { if (f.at < 0 && f.hits.length) { f.at = Math.max(0, f.hits.findIndex(h => h.page >= from)); _pdfFindShow(); } };
+  let scan = false, anyText = false;
   try {
     for (let n = 1; n <= doc.numPages; n++) {
       const text = await _pdfPageText(doc, n);
-      if (_pdfFind.run !== run || doc !== _pdfDoc) return;   // another search, another PDF
-      for (const m of text.matchAll(re)) _pdfFind.hits.push({ page: n, start: m.index, end: m.index + m[0].length });
-      // The first match from the page being read on; the others are counted meanwhile.
-      if (_pdfFind.at < 0 && n >= from && _pdfFind.hits.at(-1)?.page === n) { _pdfFind.at = _pdfFind.hits.findIndex(h => h.page === n); _pdfFindShow(); }
+      if (!mine()) return;
+      if (text.trim()) anyText = true;
+      add(n, text);
+      if (n >= from && f.hits.at(-1)?.page === n) first();
       if (n % 20 === 0) _pdfFindCount();
     }
-  } catch (e) { console.warn('[pdf] search', e); return; }
-  if (_pdfFind.at < 0 && _pdfFind.hits.length) { _pdfFind.at = 0; _pdfFindShow(); }
+    first(); _pdfFindPaint(); _pdfFindCount();
+    // Then the scanned pages, from the one being read on: their words come from the picture.
+    for (let i = 0; i < doc.numPages; i++) {
+      const n = (from - 1 + i) % doc.numPages + 1;
+      const slow = setTimeout(() => { if (mine()) { f.reading = true; _pdfFindCount(); } }, 150);
+      const r = await _pdfOcrPage(doc, n).finally(() => clearTimeout(slow));
+      if (!mine()) return;
+      if (r.scan) scan = true;
+      if (r.words.length) { add(n, await _pdfPageText(doc, n) + r.text); if (!mine()) return; first(); _pdfFindPaint(); }
+      f.reading = false; if (r.scan) _pdfFindCount();
+    }
+  } catch (e) { console.warn('[pdf] search', e); if (mine()) { f.reading = false; _pdfFindCount(); } return; }
   _pdfFindPaint(); _pdfFindCount();
-  if (_pdfFind.hits.length) return;
-  // Nothing found: if that is because the words are a picture (a scan, even with some text written over it), say so.
-  const scan = await _pdfIsScan(doc).catch(() => false);
-  if (scan && _pdfFind.run === run && doc === _pdfDoc) showToast(window.i18n.t('pdf.no_text'), 8000);
+  if (!f.hits.length && (scan || !anyText)) showToast(window.i18n.t(scan && window.inkwell.ocr ? 'pdf.ocr_none' : 'pdf.no_text'), 8000);
 }
 
 function pdfFindStep(by) {
@@ -19359,13 +19427,13 @@ function pdfFindStep(by) {
 
 /** A match as a DOM range on its page's text layer, or null while that is not drawn. */
 function _pdfHitRanges(wrap, hits) {
-  const layer = wrap.querySelector('.textLayer');
-  if (!layer) return [];
   const nodes = []; let at = 0;
-  const walk = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    if (n.nodeType === 3) { nodes.push({ n, at }); at += n.length; }
-    else if (n.nodeName === 'BR') at += 1;
+  for (const layer of wrap.querySelectorAll('.textLayer, .pdf-ocr-layer')) {
+    const walk = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.nodeType === 3) { nodes.push({ n, at }); at += n.length; }
+      else if (n.nodeName === 'BR') at += 1;
+    }
   }
   const spot = (pos, end) => {
     for (const x of nodes) if (end ? pos > x.at && pos <= x.at + x.n.length : pos >= x.at && pos < x.at + x.n.length) return [x.n, pos - x.at];

@@ -86,6 +86,11 @@ if (_isTop) contextBridge.exposeInMainWorld('inkwell', {
 
   showItemInFolder: (relPath) => invoke('shell:showItemInFolder', relPath),
   // Previous versions of a note (src/main/versions.js)
+  // Words in the picture of a scanned PDF page (src/main/ocr.js)
+  ocr: {
+    cached: (print, page)      => invoke('ocr:cached', print, page),
+    read:   (print, page, png) => invoke('ocr:read', print, page, png),
+  },
   versions: {
     list:    (rel)     => invoke('versions:list', rel),
     read:    (rel, id) => invoke('versions:read', rel, id),
