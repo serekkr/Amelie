@@ -62,7 +62,7 @@ const LIST = [cons('const RECENT_MAX'), fn('_recentFiles'), fn('renderRecentView
               fn('_fmtDateDMY'), fn('_findNode'), fn('_openByPath'), fn('_baseName'),
               // the row's hover path and its date-and-time line (30/10/2026)
               fn('_pathTip'), fn('_shortPath'), fn('_fmtDateTimeDMY')].join('\\n');
-const ROUTE = fn('openTab');
+const ROUTE = fn('_isCodeNode') + '\\n' + fn('openTab');
 
 app.whenReady().then(async () => {
   const w = new BrowserWindow({ width: 420, height: 700, show: false,
@@ -139,6 +139,8 @@ app.whenReady().then(async () => {
     const openPdfFile = (n) => seen.push('pdf:' + n.path);
     const openAttachmentNode = (n) => seen.push('attach:' + n.path);
     const openDrawFile = (n) => seen.push('draw:' + n.path);
+    window.inkwell = { code: {} };
+    const openCodeFile = (n) => seen.push('code:' + n.path);
     let _splitPath = null, _focusedPane = null, _splitOrient = null;
     const openSplitView = () => seen.push('split');
     const tabs = [], switchTab = () => seen.push('note-tab');
@@ -148,6 +150,8 @@ app.whenReady().then(async () => {
     openTab({ name: 'vecchio', path: 'vecchio.draw' });     // node with no type at all
     openTab({ type: 'note', name: 'nota', path: 'nota.md' });
     openTab({ type: 'pdf', name: 'doc', path: 'attachments/pdf/doc.pdf' });
+    openTab({ name: 'hello.py', path: 'x/hello.py' });
+    ok('a script goes to the code editor, never to the notes one', seen[4] === 'code:x/hello.py', seen);
     ok('a drawing opened by path goes to the canvas, not into the editor as JSON',
        seen[0] === 'draw:schizzo.draw' && seen[1] === 'draw:vecchio.draw', seen);
     ok('notes and PDFs are routed exactly as before',

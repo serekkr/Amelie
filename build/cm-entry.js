@@ -1451,7 +1451,9 @@ const bigDocTypingFix = EditorView.domEventHandlers({
 // scans ``` fences itself, independent of any language, so blocks stay visually
 // distinct while editing without colouring the text.
 
+import { createCodeEditor } from './cm-code.js';
 window.AmelieCM = {
+  createCode: createCodeEditor,
   create(parent, doc, onChange) {
     const lineNumbersComp = new Compartment();
     // The undo history lives in a compartment so loading ANOTHER note can start it

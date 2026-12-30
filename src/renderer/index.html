@@ -612,6 +612,23 @@
           </div>
         </div>
 
+        <!-- Code and text files (hello.py): their own editor, apart from the notes' -->
+        <div id="code-overlay" style="display:none">
+          <div id="code-header">
+            <div class="viewer-headinfo">
+              <span id="code-title"></span>
+              <div id="code-crumb" class="note-breadcrumb viewer-crumb" style="display:none"></div>
+            </div>
+          </div>
+          <div id="code-plain" class="code-note" style="display:none" data-i18n="code.not_encrypted">This file is not encrypted.</div>
+          <div id="code-conflict" class="code-note" style="display:none">
+            <span data-i18n="code.changed">This file was changed by another program.</span>
+            <button type="button" id="code-take-disk" data-i18n="code.load_new">Load the new version</button>
+            <button type="button" id="code-keep-mine" data-i18n="code.keep_mine">Keep mine</button>
+          </div>
+          <div id="code-message" style="display:none"></div>
+          <div id="code-mount"></div>
+        </div>
         <!-- Terminal panel (src/renderer/terminal.html, its own isolated frame), Linux only -->
         <div id="terminal-panel" style="display:none"><div id="terminal-resizer"></div></div>
       </main>

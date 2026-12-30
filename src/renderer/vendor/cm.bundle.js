@@ -3,18 +3,18 @@
   var rangeFrom = [];
   var rangeTo = [];
   (() => {
-    let numbers = "lc,34,7n,7,7b,19,,,,2,,2,,,20,b,1c,l,g,,2t,7,2,6,2,2,,4,z,,u,r,2j,b,1m,9,9,,o,4,,9,,3,,5,17,3,1n,9,16,o,,x,1i,3,,i,,7,a,2,t,3,1k,,,7,2,2,2,3,9,,a,2,q,,2,3,1k,,,5,4,2,2,3,3,,u,2,3,,b,3,1k,,,8,,3,,3,k,2,m,6,,3,1k,,,7,2,2,2,3,7,3,a,2,u,,1n,5,3,3,,4,9,,14,5,1j,,,7,,3,,4,7,2,b,2,t,3,1k,,,7,,3,,4,7,2,b,2,f,,c,4,1j,2,,7,,3,,4,9,,a,2,t,3,1y,,4,6,,,,8,i,2,1p,,,8,c,8,2q,,,a,b,7,21,2,r,,,,,,4,2,1d,k,,2,5,b,,10,9,,2u,b,,6,n,4,4,3,g,4,d,,,3,6,,f,,jj,3,qa,4,s,3,t,2,u,2,1s,w,9,,19,3,,,39,2,y,,3a,c,4,c,63,5,1l,a,,,,,2,o,2,,1c,1a,2,c,k,5,1b,h,12,9,c,3,u,d,1k,e,1c,k,48,3,,l,4,,6,,2,3,5i,1s,ek,,5f,x,2da,3,3x,,2o,w,fe,6,2x,2,n9w,4,,a,w,2,28,2,7k,,3,,4,,n,5,4,,2b,2,1e,i,q,i,d,,12,8,p,d,18,4,1b,e,10,,1v,e,c,,8,2,1a,,1f,,,3,2,2,5,2,,,15,5,5,2,6k,8,,2,fn4,,kh,g,g,g,a6,2,gt,,6a,,45,5,1ae,3,,2,5,4,14,3,4,,4l,2,fx,4,1t,5,8t,2,25,6,1y,b,1d,4,3e,3,1h,f,15,,2,2,a,4,19,b,7,,1p,3,10,e,g,2,18,,c,3,1c,e,8,4,,2,2k,c,6,,2,,4d,c,l,4,1j,2,,7,2,2,2,3,9,,a,2,2,7,3,5,1v,9,,,2,,,4,,5,,,e,2,2a,i,n,,29,k,6j,7,2,9,r,2,2a,h,2y,d,2t,3,2,a,74,f,6t,6,,2,2,4,,,,2,3x,7,2,7,3,,s,a,14,7,,4,8,,9,b,1a,g,5i,8,5j,8,,8,2a,m,,e,3e,6,3,,,2,,7,,,1u,5,,2,,5,9n,4,9,2,,,1c,7,3,5,n,,44l,,6,f,8ug,i,1xc,5,1n,7,t4,,,1j,7,4,29,,b,2,f57,2,3mp,1a,2,n,f2,5,3,6,8,8,2,7,u,4,44,3,1iz,1j,4,1e,8,,e,,m,5,,f,11s,7,,h,2,7,,2,,5,2s,,4g,7,af,,1p,4,e4,4,72,2,6r,,2,,7,2,5,,d6,7,31,7,240,5".split(",").map((s) => s ? parseInt(s, 36) : 1);
-    for (let i2 = 0, n = 0; i2 < numbers.length; i2++)
-      (i2 % 2 ? rangeTo : rangeFrom).push(n = n + numbers[i2]);
+    let numbers2 = "lc,34,7n,7,7b,19,,,,2,,2,,,20,b,1c,l,g,,2t,7,2,6,2,2,,4,z,,u,r,2j,b,1m,9,9,,o,4,,9,,3,,5,17,3,1n,9,16,o,,x,1i,3,,i,,7,a,2,t,3,1k,,,7,2,2,2,3,9,,a,2,q,,2,3,1k,,,5,4,2,2,3,3,,u,2,3,,b,3,1k,,,8,,3,,3,k,2,m,6,,3,1k,,,7,2,2,2,3,7,3,a,2,u,,1n,5,3,3,,4,9,,14,5,1j,,,7,,3,,4,7,2,b,2,t,3,1k,,,7,,3,,4,7,2,b,2,f,,c,4,1j,2,,7,,3,,4,9,,a,2,t,3,1y,,4,6,,,,8,i,2,1p,,,8,c,8,2q,,,a,b,7,21,2,r,,,,,,4,2,1d,k,,2,5,b,,10,9,,2u,b,,6,n,4,4,3,g,4,d,,,3,6,,f,,jj,3,qa,4,s,3,t,2,u,2,1s,w,9,,19,3,,,39,2,y,,3a,c,4,c,63,5,1l,a,,,,,2,o,2,,1c,1a,2,c,k,5,1b,h,12,9,c,3,u,d,1k,e,1c,k,48,3,,l,4,,6,,2,3,5i,1s,ek,,5f,x,2da,3,3x,,2o,w,fe,6,2x,2,n9w,4,,a,w,2,28,2,7k,,3,,4,,n,5,4,,2b,2,1e,i,q,i,d,,12,8,p,d,18,4,1b,e,10,,1v,e,c,,8,2,1a,,1f,,,3,2,2,5,2,,,15,5,5,2,6k,8,,2,fn4,,kh,g,g,g,a6,2,gt,,6a,,45,5,1ae,3,,2,5,4,14,3,4,,4l,2,fx,4,1t,5,8t,2,25,6,1y,b,1d,4,3e,3,1h,f,15,,2,2,a,4,19,b,7,,1p,3,10,e,g,2,18,,c,3,1c,e,8,4,,2,2k,c,6,,2,,4d,c,l,4,1j,2,,7,2,2,2,3,9,,a,2,2,7,3,5,1v,9,,,2,,,4,,5,,,e,2,2a,i,n,,29,k,6j,7,2,9,r,2,2a,h,2y,d,2t,3,2,a,74,f,6t,6,,2,2,4,,,,2,3x,7,2,7,3,,s,a,14,7,,4,8,,9,b,1a,g,5i,8,5j,8,,8,2a,m,,e,3e,6,3,,,2,,7,,,1u,5,,2,,5,9n,4,9,2,,,1c,7,3,5,n,,44l,,6,f,8ug,i,1xc,5,1n,7,t4,,,1j,7,4,29,,b,2,f57,2,3mp,1a,2,n,f2,5,3,6,8,8,2,7,u,4,44,3,1iz,1j,4,1e,8,,e,,m,5,,f,11s,7,,h,2,7,,2,,5,2s,,4g,7,af,,1p,4,e4,4,72,2,6r,,2,,7,2,5,,d6,7,31,7,240,5".split(",").map((s) => s ? parseInt(s, 36) : 1);
+    for (let i2 = 0, n = 0; i2 < numbers2.length; i2++)
+      (i2 % 2 ? rangeTo : rangeFrom).push(n = n + numbers2[i2]);
   })();
   function isExtendingChar(code2) {
     if (code2 < 768) return false;
-    for (let from = 0, to = rangeFrom.length; ; ) {
-      let mid = from + to >> 1;
+    for (let from2 = 0, to = rangeFrom.length; ; ) {
+      let mid = from2 + to >> 1;
       if (code2 < rangeFrom[mid]) to = mid;
-      else if (code2 >= rangeTo[mid]) from = mid + 1;
+      else if (code2 >= rangeTo[mid]) from2 = mid + 1;
       else return true;
-      if (from == to) return false;
+      if (from2 == to) return false;
     }
   }
   function isRegionalIndicator(code2) {
@@ -94,12 +94,12 @@
     /**
     Replace a range of the text with the given content.
     */
-    replace(from, to, text) {
-      [from, to] = clip(this, from, to);
+    replace(from2, to, text) {
+      [from2, to] = clip(this, from2, to);
       let parts = [];
       this.decompose(
         0,
-        from,
+        from2,
         parts,
         2
         /* Open.To */
@@ -119,7 +119,7 @@
         1
         /* Open.From */
       );
-      return TextNode.from(parts, this.length - (to - from) + text.length);
+      return TextNode.from(parts, this.length - (to - from2) + text.length);
     }
     /**
     Append another document to this one.
@@ -130,11 +130,11 @@
     /**
     Retrieve the text between the given points.
     */
-    slice(from, to = this.length) {
-      [from, to] = clip(this, from, to);
+    slice(from2, to = this.length) {
+      [from2, to] = clip(this, from2, to);
       let parts = [];
-      this.decompose(from, to, parts, 0);
-      return TextNode.from(parts, to - from);
+      this.decompose(from2, to, parts, 0);
+      return TextNode.from(parts, to - from2);
     }
     /**
     Test whether this text is equal to another instance.
@@ -169,8 +169,8 @@
     Iterate over a range of the text. When `from` > `to`, the
     iterator will run in reverse.
     */
-    iterRange(from, to = this.length) {
-      return new PartialTextCursor(this, from, to);
+    iterRange(from2, to = this.length) {
+      return new PartialTextCursor(this, from2, to);
     }
     /**
     Return a cursor that iterates over the given range of lines,
@@ -179,14 +179,14 @@
     
     When `from` and `to` are given, they should be 1-based line numbers.
     */
-    iterLines(from, to) {
+    iterLines(from2, to) {
       let inner;
-      if (from == null) {
+      if (from2 == null) {
         inner = this.iter();
       } else {
         if (to == null)
           to = this.lines + 1;
-        let start = this.line(from).from;
+        let start = this.line(from2).from;
         inner = this.iterRange(start, Math.max(start, to == this.lines + 1 ? this.length : to <= 1 ? 0 : this.line(to - 1).to));
       }
       return new LineCursor(inner);
@@ -237,15 +237,15 @@
     }
     lineInner(target, isLine, line, offset) {
       for (let i2 = 0; ; i2++) {
-        let string2 = this.text[i2], end = offset + string2.length;
+        let string3 = this.text[i2], end = offset + string3.length;
         if ((isLine ? line : end) >= target)
-          return new Line(offset, end, line, string2);
+          return new Line(offset, end, line, string3);
         offset = end + 1;
         line++;
       }
     }
-    decompose(from, to, target, open) {
-      let text = from <= 0 && to >= this.length ? this : new _TextLeaf(sliceText(this.text, from, to), Math.min(to, this.length) - Math.max(0, from));
+    decompose(from2, to, target, open) {
+      let text = from2 <= 0 && to >= this.length ? this : new _TextLeaf(sliceText(this.text, from2, to), Math.min(to, this.length) - Math.max(0, from2));
       if (open & 1) {
         let prev = target.pop();
         let joined = appendText(text.text, prev.text.slice(), 0, text.length);
@@ -259,25 +259,25 @@
         target.push(text);
       }
     }
-    replace(from, to, text) {
+    replace(from2, to, text) {
       if (!(text instanceof _TextLeaf))
-        return super.replace(from, to, text);
-      [from, to] = clip(this, from, to);
-      let lines = appendText(this.text, appendText(text.text, sliceText(this.text, 0, from)), to);
-      let newLen = this.length + text.length - (to - from);
+        return super.replace(from2, to, text);
+      [from2, to] = clip(this, from2, to);
+      let lines = appendText(this.text, appendText(text.text, sliceText(this.text, 0, from2)), to);
+      let newLen = this.length + text.length - (to - from2);
       if (lines.length <= 32)
         return new _TextLeaf(lines, newLen);
       return TextNode.from(_TextLeaf.split(lines, []), newLen);
     }
-    sliceString(from, to = this.length, lineSep = "\n") {
-      [from, to] = clip(this, from, to);
+    sliceString(from2, to = this.length, lineSep = "\n") {
+      [from2, to] = clip(this, from2, to);
       let result = "";
       for (let pos = 0, i2 = 0; pos <= to && i2 < this.text.length; i2++) {
         let line = this.text[i2], end = pos + line.length;
-        if (pos > from && i2)
+        if (pos > from2 && i2)
           result += lineSep;
-        if (from < end && to > pos)
-          result += line.slice(Math.max(0, from - pos), to - pos);
+        if (from2 < end && to > pos)
+          result += line.slice(Math.max(0, from2 - pos), to - pos);
         pos = end + 1;
       }
       return result;
@@ -323,47 +323,47 @@
         line = endLine + 1;
       }
     }
-    decompose(from, to, target, open) {
+    decompose(from2, to, target, open) {
       for (let i2 = 0, pos = 0; pos <= to && i2 < this.children.length; i2++) {
         let child = this.children[i2], end = pos + child.length;
-        if (from <= end && to >= pos) {
-          let childOpen = open & ((pos <= from ? 1 : 0) | (end >= to ? 2 : 0));
-          if (pos >= from && end <= to && !childOpen)
+        if (from2 <= end && to >= pos) {
+          let childOpen = open & ((pos <= from2 ? 1 : 0) | (end >= to ? 2 : 0));
+          if (pos >= from2 && end <= to && !childOpen)
             target.push(child);
           else
-            child.decompose(from - pos, to - pos, target, childOpen);
+            child.decompose(from2 - pos, to - pos, target, childOpen);
         }
         pos = end + 1;
       }
     }
-    replace(from, to, text) {
-      [from, to] = clip(this, from, to);
+    replace(from2, to, text) {
+      [from2, to] = clip(this, from2, to);
       if (text.lines < this.lines)
         for (let i2 = 0, pos = 0; i2 < this.children.length; i2++) {
           let child = this.children[i2], end = pos + child.length;
-          if (from >= pos && to <= end) {
-            let updated = child.replace(from - pos, to - pos, text);
+          if (from2 >= pos && to <= end) {
+            let updated = child.replace(from2 - pos, to - pos, text);
             let totalLines = this.lines - child.lines + updated.lines;
             if (updated.lines < totalLines >> 5 - 1 && updated.lines > totalLines >> 5 + 1) {
               let copy = this.children.slice();
               copy[i2] = updated;
-              return new _TextNode(copy, this.length - (to - from) + text.length);
+              return new _TextNode(copy, this.length - (to - from2) + text.length);
             }
             return super.replace(pos, end, updated);
           }
           pos = end + 1;
         }
-      return super.replace(from, to, text);
+      return super.replace(from2, to, text);
     }
-    sliceString(from, to = this.length, lineSep = "\n") {
-      [from, to] = clip(this, from, to);
+    sliceString(from2, to = this.length, lineSep = "\n") {
+      [from2, to] = clip(this, from2, to);
       let result = "";
       for (let i2 = 0, pos = 0; i2 < this.children.length && pos <= to; i2++) {
         let child = this.children[i2], end = pos + child.length;
-        if (pos > from && i2)
+        if (pos > from2 && i2)
           result += lineSep;
-        if (from < end && to > pos)
-          result += child.sliceString(from - pos, to - pos, lineSep);
+        if (from2 < end && to > pos)
+          result += child.sliceString(from2 - pos, to - pos, lineSep);
         pos = end + 1;
       }
       return result;
@@ -402,11 +402,11 @@
         /* Tree.BranchShift */
       ), maxChunk = chunk << 1, minChunk = chunk >> 1;
       let chunked = [], currentLines = 0, currentLen = -1, currentChunk = [];
-      function add(child) {
+      function add2(child) {
         let last2;
         if (child.lines > maxChunk && child instanceof _TextNode) {
           for (let node of child.children)
-            add(node);
+            add2(node);
         } else if (child.lines > minChunk && (currentLines > minChunk || !currentLines)) {
           flush();
           chunked.push(child);
@@ -430,7 +430,7 @@
         currentLines = currentChunk.length = 0;
       }
       for (let child of children)
-        add(child);
+        add2(child);
       flush();
       return chunked.length == 1 ? chunked[0] : new _TextNode(chunked, length);
     }
@@ -442,14 +442,14 @@
       length += line.length + 1;
     return length;
   }
-  function appendText(text, target, from = 0, to = 1e9) {
+  function appendText(text, target, from2 = 0, to = 1e9) {
     for (let pos = 0, i2 = 0, first = true; i2 < text.length && pos <= to; i2++) {
       let line = text[i2], end = pos + line.length;
-      if (end >= from) {
+      if (end >= from2) {
         if (end > to)
           line = line.slice(0, to - pos);
-        if (pos < from)
-          line = line.slice(from - pos);
+        if (pos < from2)
+          line = line.slice(from2 - pos);
         if (first) {
           target[target.length - 1] += line;
           first = false;
@@ -460,8 +460,8 @@
     }
     return target;
   }
-  function sliceText(text, from, to) {
-    return appendText(text, [""], from, to);
+  function sliceText(text, from2, to) {
+    return appendText(text, [""], from2, to);
   }
   var RawTextCursor = class {
     constructor(text, dir = 1) {
@@ -607,8 +607,8 @@
     /**
     @internal
     */
-    constructor(from, to, number2, text) {
-      this.from = from;
+    constructor(from2, to, number2, text) {
+      this.from = from2;
       this.to = to;
       this.number = number2;
       this.text = text;
@@ -620,9 +620,9 @@
       return this.to - this.from;
     }
   };
-  function clip(text, from, to) {
-    from = Math.max(0, Math.min(text.length, from));
-    return [from, Math.max(from, Math.min(text.length, to))];
+  function clip(text, from2, to) {
+    from2 = Math.max(0, Math.min(text.length, from2));
+    return [from2, Math.max(from2, Math.min(text.length, to))];
   }
   function findClusterBreak2(str, pos, forward = true, includeExtending = true) {
     return findClusterBreak(str, pos, forward, includeExtending);
@@ -641,6 +641,12 @@
     if (!surrogateLow2(code1))
       return code0;
     return (code0 - 55296 << 10) + (code1 - 56320) + 65536;
+  }
+  function fromCodePoint(code2) {
+    if (code2 <= 65535)
+      return String.fromCharCode(code2);
+    code2 -= 65536;
+    return String.fromCharCode((code2 >> 10) + 55296, (code2 & 1023) + 56320);
   }
   function codePointSize2(code2) {
     return code2 < 65536 ? 1 : 2;
@@ -780,11 +786,11 @@
     changes entirely covers the range, the string `"cover"` is
     returned.
     */
-    touchesRange(from, to = from) {
+    touchesRange(from2, to = from2) {
       for (let i2 = 0, pos = 0; i2 < this.sections.length && pos <= to; ) {
         let len = this.sections[i2++], ins = this.sections[i2++], end = pos + len;
-        if (ins >= 0 && pos <= to && end >= from)
-          return pos < from && end > to ? "cover" : true;
+        if (ins >= 0 && pos <= to && end >= from2)
+          return pos < from2 && end > to ? "cover" : true;
         pos = end;
       }
       return false;
@@ -986,18 +992,18 @@
           flush();
           total = total ? total.compose(spec.map(total)) : spec;
         } else {
-          let { from, to = from, insert: insert2 } = spec;
-          if (from > to || from < 0 || to > length)
-            throw new RangeError(`Invalid change range ${from} to ${to} (in doc of length ${length})`);
+          let { from: from2, to = from2, insert: insert2 } = spec;
+          if (from2 > to || from2 < 0 || to > length)
+            throw new RangeError(`Invalid change range ${from2} to ${to} (in doc of length ${length})`);
           let insText = !insert2 ? Text.empty : typeof insert2 == "string" ? Text.of(insert2.split(lineSep || DefaultSplit)) : insert2;
           let insLen = insText.length;
-          if (from == to && insLen == 0)
+          if (from2 == to && insLen == 0)
             return;
-          if (from < pos)
+          if (from2 < pos)
             flush();
-          if (from > pos)
-            addSection(sections, from - pos, -1);
-          addSection(sections, to - from, insLen);
+          if (from2 > pos)
+            addSection(sections, from2 - pos, -1);
+          addSection(sections, to - from2, insLen);
           addInsert(inserted, sections, insText);
           pos = to;
         }
@@ -1238,8 +1244,8 @@
     }
   };
   var SelectionRange = class _SelectionRange {
-    constructor(from, to, flags, goalColumn) {
-      this.from = from;
+    constructor(from2, to, flags, goalColumn) {
+      this.from = from2;
       this.to = to;
       this.flags = flags;
       this.goalColumn = goalColumn;
@@ -1296,22 +1302,22 @@
     updated document.
     */
     map(change, assoc = -1) {
-      let from, to;
+      let from2, to;
       if (this.empty) {
-        from = to = change.mapPos(this.from, assoc);
+        from2 = to = change.mapPos(this.from, assoc);
       } else {
-        from = change.mapPos(this.from, 1);
+        from2 = change.mapPos(this.from, 1);
         to = change.mapPos(this.to, -1);
       }
-      return from == this.from && to == this.to ? this : new _SelectionRange(from, to, this.flags, this.goalColumn);
+      return from2 == this.from && to == this.to ? this : new _SelectionRange(from2, to, this.flags, this.goalColumn);
     }
     /**
     Extend this range to cover at least `from` to `to`.
     */
-    extend(from, to = from, assoc = 0) {
-      if (from <= this.anchor && to >= this.anchor)
-        return EditorSelection.range(from, to, void 0, void 0, assoc);
-      let head = Math.abs(from - this.anchor) > Math.abs(to - this.anchor) ? from : to;
+    extend(from2, to = from2, assoc = 0) {
+      if (from2 <= this.anchor && to >= this.anchor)
+        return EditorSelection.range(from2, to, void 0, void 0, assoc);
+      let head = Math.abs(from2 - this.anchor) > Math.abs(to - this.anchor) ? from2 : to;
       return EditorSelection.range(this.anchor, head, void 0, void 0, assoc);
     }
     /**
@@ -1338,8 +1344,8 @@
     /**
     @internal
     */
-    static create(from, to, flags, goalColumn) {
-      return new _SelectionRange(from, to, flags, goalColumn);
+    static create(from2, to, flags, goalColumn) {
+      return new _SelectionRange(from2, to, flags, goalColumn);
     }
   };
   var EditorSelection = class _EditorSelection {
@@ -1354,7 +1360,7 @@
     map(change, assoc = -1) {
       if (change.empty)
         return this;
-      return _EditorSelection.create(this.ranges.map((r) => r.map(change, assoc)), this.mainIndex);
+      return _EditorSelection.create(this.ranges.map((r2) => r2.map(change, assoc)), this.mainIndex);
     }
     /**
     Compare this selection to another selection. By default, ranges
@@ -1405,7 +1411,7 @@
     JSON.
     */
     toJSON() {
-      return { ranges: this.ranges.map((r) => r.toJSON()), main: this.mainIndex };
+      return { ranges: this.ranges.map((r2) => r2.toJSON()), main: this.mainIndex };
     }
     /**
     Create a selection from a JSON representation.
@@ -1413,7 +1419,7 @@
     static fromJSON(json2) {
       if (!json2 || !Array.isArray(json2.ranges) || typeof json2.main != "number" || json2.main >= json2.ranges.length)
         throw new RangeError("Invalid JSON representation for EditorSelection");
-      return new _EditorSelection(json2.ranges.map((r) => SelectionRange.fromJSON(r)), json2.main);
+      return new _EditorSelection(json2.ranges.map((r2) => SelectionRange.fromJSON(r2)), json2.main);
     }
     /**
     Create a selection holding a single range.
@@ -1458,8 +1464,8 @@
     Create an [undirectional](https://codemirror.net/6/docs/ref/#state.SelectionRange.undirectional)
     selection range.
     */
-    static undirectionalRange(from, to) {
-      return SelectionRange.create(from, to, 64, void 0);
+    static undirectionalRange(from2, to) {
+      return SelectionRange.create(from2, to, 64, void 0);
     }
     /**
     @internal
@@ -1471,10 +1477,10 @@
       for (let i2 = 1; i2 < ranges.length; i2++) {
         let range = ranges[i2], prev = ranges[i2 - 1];
         if (range.empty ? range.from <= prev.to : range.from < prev.to) {
-          let from = prev.from, to = Math.max(range.to, prev.to);
+          let from2 = prev.from, to = Math.max(range.to, prev.to);
           if (i2 <= mainIndex)
             mainIndex--;
-          ranges.splice(--i2, 2, range.anchor > range.head ? _EditorSelection.range(to, from) : _EditorSelection.range(from, to));
+          ranges.splice(--i2, 2, range.anchor > range.head ? _EditorSelection.range(to, from2) : _EditorSelection.range(from2, to));
         }
       }
       return new _EditorSelection(ranges, mainIndex);
@@ -2144,17 +2150,17 @@
   function joinRanges(a, b) {
     let result = [];
     for (let iA = 0, iB = 0; ; ) {
-      let from, to;
+      let from2, to;
       if (iA < a.length && (iB == b.length || b[iB] >= a[iA])) {
-        from = a[iA++];
+        from2 = a[iA++];
         to = a[iA++];
       } else if (iB < b.length) {
-        from = b[iB++];
+        from2 = b[iB++];
         to = b[iB++];
       } else
         return result;
-      if (!result.length || result[result.length - 1] < from)
-        result.push(from, to);
+      if (!result.length || result[result.length - 1] < from2)
+        result.push(from2, to);
       else if (result[result.length - 1] < to)
         result[result.length - 1] = to;
     }
@@ -2420,14 +2426,14 @@
     separator](https://codemirror.net/6/docs/ref/#state.EditorState^lineSeparator), create a
     [`Text`](https://codemirror.net/6/docs/ref/#state.Text) instance from the given string.
     */
-    toText(string2) {
-      return Text.of(string2.split(this.facet(_EditorState.lineSeparator) || DefaultSplit));
+    toText(string3) {
+      return Text.of(string3.split(this.facet(_EditorState.lineSeparator) || DefaultSplit));
     }
     /**
     Return the given range of the document as a string.
     */
-    sliceDoc(from = 0, to = this.doc.length) {
-      return this.doc.sliceString(from, to, this.lineBreak);
+    sliceDoc(from2 = 0, to = this.doc.length) {
+      return this.doc.sliceString(from2, to, this.lineBreak);
     }
     /**
     Get the value of a state [facet](https://codemirror.net/6/docs/ref/#state.Facet).
@@ -2526,20 +2532,20 @@
     A single `$` is equivalent to `$1`, and `$$` will produce a
     literal dollar sign.
     */
-    phrase(phrase, ...insert2) {
+    phrase(phrase2, ...insert2) {
       for (let map of this.facet(_EditorState.phrases))
-        if (Object.prototype.hasOwnProperty.call(map, phrase)) {
-          phrase = map[phrase];
+        if (Object.prototype.hasOwnProperty.call(map, phrase2)) {
+          phrase2 = map[phrase2];
           break;
         }
       if (insert2.length)
-        phrase = phrase.replace(/\$(\$|\d*)/g, (m, i2) => {
+        phrase2 = phrase2.replace(/\$(\$|\d*)/g, (m, i2) => {
           if (i2 == "$")
             return "$";
           let n = +(i2 || 1);
           return !n || n > insert2.length ? m : insert2[n - 1];
         });
-      return phrase;
+      return phrase2;
     }
     /**
     Find the values for a given language data field, provided by the
@@ -2589,9 +2595,9 @@
     this returns null.
     */
     wordAt(pos) {
-      let { text, from, length } = this.doc.lineAt(pos);
+      let { text, from: from2, length } = this.doc.lineAt(pos);
       let cat = this.charCategorizer(pos);
-      let start = pos - from, end = pos - from;
+      let start = pos - from2, end = pos - from2;
       while (start > 0) {
         let prev = findClusterBreak2(text, start, false);
         if (cat(text.slice(prev, start)) != CharCategory.Word)
@@ -2604,7 +2610,7 @@
           break;
         end = next;
       }
-      return start == end ? null : EditorSelection.range(start + from, end + from);
+      return start == end ? null : EditorSelection.range(start + from2, end + from2);
     }
   };
   EditorState.allowMultipleSelections = allowMultipleSelections;
@@ -2624,7 +2630,7 @@
   EditorState.transactionFilter = transactionFilter;
   EditorState.transactionExtender = transactionExtender;
   Compartment.reconfigure = /* @__PURE__ */ StateEffect.define();
-  function combineConfig(configs, defaults2, combine = {}) {
+  function combineConfig(configs, defaults3, combine = {}) {
     let result = {};
     for (let config of configs)
       for (let key of Object.keys(config)) {
@@ -2637,9 +2643,9 @@
         else
           throw new Error("Config merge conflict for field " + key);
       }
-    for (let key in defaults2)
+    for (let key in defaults3)
       if (result[key] === void 0)
-        result[key] = defaults2[key];
+        result[key] = defaults3[key];
     return result;
   }
   var RangeValue = class {
@@ -2656,8 +2662,8 @@
     /**
     Create a [range](https://codemirror.net/6/docs/ref/#state.Range) with this value.
     */
-    range(from, to = from) {
-      return Range.create(from, to, this);
+    range(from2, to = from2) {
+      return Range.create(from2, to, this);
     }
   };
   RangeValue.prototype.startSide = RangeValue.prototype.endSide = 0;
@@ -2667,24 +2673,24 @@
     return a == b || a.constructor == b.constructor && a.eq(b);
   }
   var Range = class _Range {
-    constructor(from, to, value) {
-      this.from = from;
+    constructor(from2, to, value) {
+      this.from = from2;
       this.to = to;
       this.value = value;
     }
     /**
     @internal
     */
-    static create(from, to, value) {
-      return new _Range(from, to, value);
+    static create(from2, to, value) {
+      return new _Range(from2, to, value);
     }
   };
   function cmpRange(a, b) {
     return a.from - b.from || a.value.startSide - b.value.startSide;
   }
   var Chunk = class _Chunk {
-    constructor(from, to, value, maxPoint) {
-      this.from = from;
+    constructor(from2, to, value, maxPoint) {
+      this.from = from2;
       this.to = to;
       this.value = value;
       this.maxPoint = maxPoint;
@@ -2700,22 +2706,22 @@
         if (lo == hi)
           return lo;
         let mid = lo + hi >> 1;
-        let diff = arr[mid] - pos || (end ? this.value[mid].endSide : this.value[mid].startSide) - side;
+        let diff2 = arr[mid] - pos || (end ? this.value[mid].endSide : this.value[mid].startSide) - side;
         if (mid == lo)
-          return diff >= 0 ? lo : hi;
-        if (diff >= 0)
+          return diff2 >= 0 ? lo : hi;
+        if (diff2 >= 0)
           hi = mid;
         else
           lo = mid + 1;
       }
     }
-    between(offset, from, to, f) {
-      for (let i2 = this.findIndex(from, -1e9, true), e = this.findIndex(to, 1e9, false, i2); i2 < e; i2++)
+    between(offset, from2, to, f) {
+      for (let i2 = this.findIndex(from2, -1e9, true), e = this.findIndex(to, 1e9, false, i2); i2 < e; i2++)
         if (f(this.from[i2] + offset, this.to[i2] + offset, this.value[i2]) === false)
           return false;
     }
     map(offset, changes, basePos, baseSide, spill) {
-      let value = [], from = [], to = [], newPos = -1, maxPoint = -1;
+      let value = [], from2 = [], to = [], newPos = -1, maxPoint = -1;
       iter: for (let i2 = 0; i2 < this.value.length; i2++) {
         let val = this.value[i2], curFrom = this.from[i2] + offset, curTo = this.to[i2] + offset, newFrom, newTo;
         if (curFrom == curTo) {
@@ -2742,7 +2748,7 @@
           maxPoint = Math.max(maxPoint, newTo - newFrom);
         if ((newFrom - basePos || val.startSide - baseSide) >= 0) {
           value.push(val);
-          from.push(newFrom - newPos);
+          from2.push(newFrom - newPos);
           to.push(newTo - newPos);
           basePos = newTo;
           baseSide = val.endSide;
@@ -2751,18 +2757,18 @@
             for (let i3 = value.length; i3 > 0; i3--) {
               if ((newFrom - (to[i3 - 1] + newPos) || val.startSide - value[i3 - 1].endSide) >= 0) {
                 value.splice(i3, 0, val);
-                from.splice(i3, 0, newFrom - newPos);
+                from2.splice(i3, 0, newFrom - newPos);
                 to.splice(i3, 0, newTo - newPos);
                 continue iter;
               }
-              if ((newFrom - (from[i3 - 1] + newPos) || val.endSide - value[i3 - 1].startSide) > 0)
+              if ((newFrom - (from2[i3 - 1] + newPos) || val.endSide - value[i3 - 1].startSide) > 0)
                 break;
             }
           }
           spill(newFrom, newTo, val);
         }
       }
-      return { mapped: value.length ? new _Chunk(from, to, value, maxPoint) : null, pos: newPos };
+      return { mapped: value.length ? new _Chunk(from2, to, value, maxPoint) : null, pos: newPos };
     }
   };
   var RangeSet = class _RangeSet {
@@ -2812,22 +2818,22 @@
     `Y`.)
     */
     update(updateSpec) {
-      let { add = [], sort = false, filterFrom = 0, filterTo = this.length } = updateSpec;
+      let { add: add2 = [], sort = false, filterFrom = 0, filterTo = this.length } = updateSpec;
       let filter = updateSpec.filter;
-      if (add.length == 0 && !filter)
+      if (add2.length == 0 && !filter)
         return this;
       if (sort)
-        add = add.slice().sort(cmpRange);
+        add2 = add2.slice().sort(cmpRange);
       if (this.isEmpty)
-        return add.length ? _RangeSet.of(add) : this;
+        return add2.length ? _RangeSet.of(add2) : this;
       let cur = new LayerCursor(this, null, -1).goto(0), i2 = 0, spill = [];
       let builder = new RangeSetBuilder();
-      while (cur.value || i2 < add.length) {
-        if (i2 < add.length && (cur.from - add[i2].from || cur.startSide - add[i2].value.startSide) >= 0) {
-          let range = add[i2++];
+      while (cur.value || i2 < add2.length) {
+        if (i2 < add2.length && (cur.from - add2[i2].from || cur.startSide - add2[i2].value.startSide) >= 0) {
+          let range = add2[i2++];
           if (!builder.addInner(range.from, range.to, range.value, false))
             spill.push(range);
-        } else if (cur.rangeIndex == 1 && cur.chunkIndex < this.chunk.length && (i2 == add.length || this.chunkEnd(cur.chunkIndex) < add[i2].from) && (!filter || filterFrom > this.chunkEnd(cur.chunkIndex) || filterTo < this.chunkPos[cur.chunkIndex]) && builder.addChunk(this.chunkPos[cur.chunkIndex], this.chunk[cur.chunkIndex])) {
+        } else if (cur.rangeIndex == 1 && cur.chunkIndex < this.chunk.length && (i2 == add2.length || this.chunkEnd(cur.chunkIndex) < add2[i2].from) && (!filter || filterFrom > this.chunkEnd(cur.chunkIndex) || filterTo < this.chunkPos[cur.chunkIndex]) && builder.addChunk(this.chunkPos[cur.chunkIndex], this.chunk[cur.chunkIndex])) {
           cur.nextChunk();
         } else {
           if (!filter || filterFrom > cur.to || filterTo < cur.from || filter(cur.from, cur.to, cur.value)) {
@@ -2847,10 +2853,10 @@
         return this;
       let chunks = [], chunkPos = [], maxPoint = -1;
       let spilled;
-      let spill = (from, to, value) => {
+      let spill = (from2, to, value) => {
         if (!spilled)
           spilled = new RangeSetBuilder();
-        spilled.addRange(from, to, value, false);
+        spilled.addRange(from2, to, value, false);
       };
       for (let i2 = 0; i2 < this.chunk.length; i2++) {
         let start = this.chunkPos[i2], chunk = this.chunk[i2];
@@ -2880,22 +2886,22 @@
     be reported in any specific order. When the callback returns
     `false`, iteration stops.
     */
-    between(from, to, f) {
+    between(from2, to, f) {
       if (this.isEmpty)
         return;
       for (let i2 = 0; i2 < this.chunk.length; i2++) {
         let start = this.chunkPos[i2], chunk = this.chunk[i2];
-        if (to >= start && from <= start + chunk.length && chunk.between(start, from - start, to - start, f) === false)
+        if (to >= start && from2 <= start + chunk.length && chunk.between(start, from2 - start, to - start, f) === false)
           return;
       }
-      this.nextLayer.between(from, to, f);
+      this.nextLayer.between(from2, to, f);
     }
     /**
     Iterate over the ranges in this set, in order, including all
     ranges that end at or after `from`.
     */
-    iter(from = 0) {
-      return HeapCursor.from([this]).goto(from);
+    iter(from2 = 0) {
+      return HeapCursor.from([this]).goto(from2);
     }
     /**
     @internal
@@ -2907,8 +2913,8 @@
     Iterate over the ranges in a collection of sets, in order,
     starting from `from`.
     */
-    static iter(sets, from = 0) {
-      return HeapCursor.from(sets).goto(from);
+    static iter(sets, from2 = 0) {
+      return HeapCursor.from(sets).goto(from2);
     }
     /**
     Iterate over two groups of sets, calling methods on `comparator`
@@ -2928,7 +2934,7 @@
     Compare the contents of two groups of range sets, returning true
     if they are equivalent in the given range.
     */
-    static eq(oldSets, newSets, from = 0, to) {
+    static eq(oldSets, newSets, from2 = 0, to) {
       if (to == null)
         to = 1e9 - 1;
       let a = oldSets.filter((set2) => !set2.isEmpty && newSets.indexOf(set2) < 0);
@@ -2938,7 +2944,7 @@
       if (!a.length)
         return true;
       let sharedChunks = findSharedChunks(a, b);
-      let sideA = new SpanCursor(a, sharedChunks, 0).goto(from), sideB = new SpanCursor(b, sharedChunks, 0).goto(from);
+      let sideA = new SpanCursor(a, sharedChunks, 0).goto(from2), sideB = new SpanCursor(b, sharedChunks, 0).goto(from2);
       for (; ; ) {
         if (sideA.to != sideB.to || !sameValues(sideA.active, sideB.active) || sideA.point && (!sideB.point || !cmpVal(sideA.point, sideB.point)))
           return false;
@@ -2955,14 +2961,14 @@
     [`SpanIterator.span`](https://codemirror.net/6/docs/ref/#state.SpanIterator.span)) at the end
     of the iteration.
     */
-    static spans(sets, from, to, iterator, minPointSize = -1) {
-      let cursor = new SpanCursor(sets, null, minPointSize).goto(from), pos = from;
+    static spans(sets, from2, to, iterator, minPointSize = -1) {
+      let cursor = new SpanCursor(sets, null, minPointSize).goto(from2), pos = from2;
       let openRanges = cursor.openStart;
       for (; ; ) {
         let curTo = Math.min(cursor.to, to);
         if (cursor.point) {
           let active = cursor.activeForPoint(cursor.to);
-          let openCount = cursor.pointFrom < from ? active.length + 1 : cursor.point.startSide < 0 ? active.length : Math.min(active.length, openRanges);
+          let openCount = cursor.pointFrom < from2 ? active.length + 1 : cursor.point.startSide < 0 ? active.length : Math.min(active.length, openRanges);
           iterator.point(pos, curTo, cursor.point, active, openCount, cursor.pointRank);
           openRanges = Math.min(cursor.openEnd(curTo), active.length);
         } else if (curTo > pos) {
@@ -3051,54 +3057,54 @@
     Add a range. Ranges should be added in sorted (by `from` and
     `value.startSide`) order.
     */
-    add(from, to, value) {
-      this.addRange(from, to, value, true);
+    add(from2, to, value) {
+      this.addRange(from2, to, value, true);
     }
     /**
     @internal
     */
-    addRange(from, to, value, strict) {
-      if (!this.addInner(from, to, value, strict))
-        (this.nextLayer || (this.nextLayer = new _RangeSetBuilder())).addRange(from, to, value, strict);
+    addRange(from2, to, value, strict) {
+      if (!this.addInner(from2, to, value, strict))
+        (this.nextLayer || (this.nextLayer = new _RangeSetBuilder())).addRange(from2, to, value, strict);
     }
     /**
     @internal
     */
-    addInner(from, to, value, strict) {
-      let diff = from - this.lastTo || value.startSide - this.last.endSide;
-      if (strict && diff <= 0 && (from - this.lastFrom || value.startSide - this.last.startSide) < 0)
+    addInner(from2, to, value, strict) {
+      let diff2 = from2 - this.lastTo || value.startSide - this.last.endSide;
+      if (strict && diff2 <= 0 && (from2 - this.lastFrom || value.startSide - this.last.startSide) < 0)
         throw new Error("Ranges must be added sorted by `from` position and `startSide`");
-      if (diff < 0)
+      if (diff2 < 0)
         return false;
       if (this.from.length == 250)
         this.finishChunk(true);
       if (this.chunkStart < 0)
-        this.chunkStart = from;
-      this.from.push(from - this.chunkStart);
+        this.chunkStart = from2;
+      this.from.push(from2 - this.chunkStart);
       this.to.push(to - this.chunkStart);
       this.last = value;
-      this.lastFrom = from;
+      this.lastFrom = from2;
       this.lastTo = to;
       this.value.push(value);
       if (value.point)
-        this.maxPoint = Math.max(this.maxPoint, to - from);
+        this.maxPoint = Math.max(this.maxPoint, to - from2);
       return true;
     }
     /**
     @internal
     */
-    addChunk(from, chunk) {
-      if ((from - this.lastTo || chunk.value[0].startSide - this.last.endSide) < 0)
+    addChunk(from2, chunk) {
+      if ((from2 - this.lastTo || chunk.value[0].startSide - this.last.endSide) < 0)
         return false;
       if (this.from.length)
         this.finishChunk(true);
       this.setMaxPoint = Math.max(this.setMaxPoint, chunk.maxPoint);
       this.chunks.push(chunk);
-      this.chunkPos.push(from);
+      this.chunkPos.push(from2);
       let last2 = chunk.value.length - 1;
       this.last = chunk.value[last2];
-      this.lastFrom = chunk.from[last2] + from;
-      this.lastTo = chunk.to[last2] + from;
+      this.lastFrom = chunk.from[last2] + from2;
+      this.lastTo = chunk.to[last2] + from2;
       return true;
     }
     /**
@@ -3181,8 +3187,8 @@
           break;
         } else {
           let chunkPos = this.layer.chunkPos[this.chunkIndex], chunk = this.layer.chunk[this.chunkIndex];
-          let from = chunkPos + chunk.from[this.rangeIndex];
-          this.from = from;
+          let from2 = chunkPos + chunk.from[this.rangeIndex];
+          this.from = from2;
           this.to = chunkPos + chunk.to[this.rangeIndex];
           this.value = chunk.value[this.rangeIndex];
           this.setRangeIndex(this.rangeIndex + 1);
@@ -3329,13 +3335,13 @@
     // After calling this, if `this.point` != null, the next range is a
     // point. Otherwise, it's a regular range, covered by `this.active`.
     next() {
-      let from = this.to, wasPoint = this.point;
+      let from2 = this.to, wasPoint = this.point;
       this.point = null;
       let trackOpen = this.openStart < 0 ? [] : null;
       for (; ; ) {
         let a = this.minActive;
         if (a > -1 && (this.activeTo[a] - this.cursor.from || this.active[a].endSide - this.cursor.startSide) < 0) {
-          if (this.activeTo[a] > from) {
+          if (this.activeTo[a] > from2) {
             this.to = this.activeTo[a];
             this.endSide = this.active[a].endSide;
             break;
@@ -3346,7 +3352,7 @@
         } else if (!this.cursor.value) {
           this.to = this.endSide = 1e9;
           break;
-        } else if (this.cursor.from > from) {
+        } else if (this.cursor.from > from2) {
           this.to = this.cursor.from;
           this.endSide = this.cursor.startSide;
           break;
@@ -3371,7 +3377,7 @@
       }
       if (trackOpen) {
         this.openStart = 0;
-        for (let i2 = trackOpen.length - 1; i2 >= 0 && trackOpen[i2] < from; i2--)
+        for (let i2 = trackOpen.length - 1; i2 >= 0 && trackOpen[i2] < from2; i2--)
           this.openStart++;
       }
     }
@@ -3401,8 +3407,8 @@
     let pos = startB, dPos = startB - startA;
     let bounds = !!comparator.boundChange;
     for (let boundChange = false; ; ) {
-      let dEnd = a.to + dPos - b.to, diff = dEnd || a.endSide - b.endSide;
-      let end = diff < 0 ? a.to + dPos : b.to, clipEnd = Math.min(end, endB);
+      let dEnd = a.to + dPos - b.to, diff2 = dEnd || a.endSide - b.endSide;
+      let end = diff2 < 0 ? a.to + dPos : b.to, clipEnd = Math.min(end, endB);
       let point = a.point || b.point;
       if (point) {
         if (!(a.point && b.point && cmpVal(a.point, b.point) && sameValues(a.activeForPoint(a.to), b.activeForPoint(b.to))))
@@ -3421,9 +3427,9 @@
       if (end > endB)
         break;
       pos = end;
-      if (diff <= 0)
+      if (diff2 <= 0)
         a.next();
-      if (diff >= 0)
+      if (diff2 >= 0)
         b.next();
     }
   }
@@ -3454,29 +3460,29 @@
       }
     return found;
   }
-  function countColumn(string2, tabSize, to = string2.length) {
+  function countColumn(string3, tabSize, to = string3.length) {
     let n = 0;
-    for (let i2 = 0; i2 < to && i2 < string2.length; ) {
-      if (string2.charCodeAt(i2) == 9) {
+    for (let i2 = 0; i2 < to && i2 < string3.length; ) {
+      if (string3.charCodeAt(i2) == 9) {
         n += tabSize - n % tabSize;
         i2++;
       } else {
         n++;
-        i2 = findClusterBreak2(string2, i2);
+        i2 = findClusterBreak2(string3, i2);
       }
     }
     return n;
   }
-  function findColumn(string2, col, tabSize, strict) {
+  function findColumn(string3, col, tabSize, strict) {
     for (let i2 = 0, n = 0; ; ) {
       if (n >= col)
         return i2;
-      if (i2 == string2.length)
+      if (i2 == string3.length)
         break;
-      n += string2.charCodeAt(i2) == 9 ? tabSize - n % tabSize : 1;
-      i2 = findClusterBreak2(string2, i2);
+      n += string3.charCodeAt(i2) == 9 ? tabSize - n % tabSize : 1;
+      i2 = findClusterBreak2(string3, i2);
     }
-    return strict === true ? -1 : string2.length;
+    return strict === true ? -1 : string3.length;
   }
 
   // node_modules/style-mod/src/style-mod.js
@@ -3743,6 +3749,35 @@
     return name2;
   }
 
+  // node_modules/crelt/index.js
+  function crelt() {
+    var elt = arguments[0];
+    if (typeof elt == "string") elt = document.createElement(elt);
+    var i2 = 1, next = arguments[1];
+    if (next && typeof next == "object" && next.nodeType == null && !Array.isArray(next)) {
+      for (var name2 in next) if (Object.prototype.hasOwnProperty.call(next, name2)) {
+        var value = next[name2];
+        if (typeof value == "string") elt.setAttribute(name2, value);
+        else if (value != null) elt[name2] = value;
+      }
+      i2++;
+    }
+    for (; i2 < arguments.length; i2++) add(elt, arguments[i2]);
+    return elt;
+  }
+  function add(elt, child) {
+    if (typeof child == "string") {
+      elt.appendChild(document.createTextNode(child));
+    } else if (child == null) {
+    } else if (child.nodeType != null) {
+      elt.appendChild(child);
+    } else if (Array.isArray(child)) {
+      for (var i2 = 0; i2 < child.length; i2++) add(elt, child[i2]);
+    } else {
+      throw new RangeError("Unsupported child node: " + child);
+    }
+  }
+
   // node_modules/@codemirror/view/dist/index.js
   var nav = typeof navigator != "undefined" ? navigator : { userAgent: "", vendor: "", platform: "" };
   var doc = typeof document != "undefined" ? document : { documentElement: { style: {} } };
@@ -3867,7 +3902,7 @@
     couldn't (in which case the widget will be redrawn). The default
     implementation just returns false.
     */
-    updateDOM(dom, view, from) {
+    updateDOM(dom, view, from2) {
       return false;
     }
     /**
@@ -4022,10 +4057,10 @@
     eq(other) {
       return this == other || other instanceof _MarkDecoration && this.tagName == other.tagName && attrsEq(this.attrs, other.attrs);
     }
-    range(from, to = from) {
-      if (from >= to)
+    range(from2, to = from2) {
+      if (from2 >= to)
         throw new RangeError("Mark decorations may not be empty");
-      return super.range(from, to);
+      return super.range(from2, to);
     }
   };
   MarkDecoration.prototype.point = false;
@@ -4036,10 +4071,10 @@
     eq(other) {
       return other instanceof _LineDecoration && this.spec.class == other.spec.class && attrsEq(this.spec.attributes, other.spec.attributes);
     }
-    range(from, to = from) {
-      if (to != from)
+    range(from2, to = from2) {
+      if (to != from2)
         throw new RangeError("Line decoration ranges must be zero-length");
-      return super.range(from, to);
+      return super.range(from2, to);
     }
   };
   LineDecoration.prototype.mapMode = MapMode.TrackBefore;
@@ -4061,12 +4096,12 @@
     eq(other) {
       return other instanceof _PointDecoration && widgetsEq(this.widget, other.widget) && this.block == other.block && this.startSide == other.startSide && this.endSide == other.endSide;
     }
-    range(from, to = from) {
-      if (this.isReplace && (from > to || from == to && this.startSide > 0 && this.endSide <= 0))
+    range(from2, to = from2) {
+      if (this.isReplace && (from2 > to || from2 == to && this.startSide > 0 && this.endSide <= 0))
         throw new RangeError("Invalid range for replacement decoration");
-      if (!this.isReplace && to != from)
+      if (!this.isReplace && to != from2)
         throw new RangeError("Widget decorations can only have zero-length ranges");
-      return super.range(from, to);
+      return super.range(from2, to);
     }
   };
   PointDecoration.prototype.point = true;
@@ -4081,12 +4116,12 @@
   function widgetsEq(a, b) {
     return a == b || !!(a && b && a.compare(b));
   }
-  function addRange(from, to, ranges, margin = 0) {
+  function addRange(from2, to, ranges, margin = 0) {
     let last2 = ranges.length - 1;
-    if (last2 >= 0 && ranges[last2] + margin >= from)
+    if (last2 >= 0 && ranges[last2] + margin >= from2)
       ranges[last2] = Math.max(ranges[last2], to);
     else
-      ranges.push(from, to);
+      ranges.push(from2, to);
   }
   var BlockWrapper = class _BlockWrapper extends RangeValue {
     constructor(tagName, attributes, rank) {
@@ -4412,10 +4447,10 @@
     }
   }
   var scratchRange;
-  function textRange(node, from, to = from) {
+  function textRange(node, from2, to = from2) {
     let range = scratchRange || (scratchRange = document.createRange());
     range.setEnd(node, to);
-    range.setStart(node, from);
+    range.setStart(node, from2);
     return range;
   }
   function dispatchKey(elt, name2, code2, mods) {
@@ -4532,9 +4567,9 @@
   var Brackets = /* @__PURE__ */ Object.create(null);
   var BracketStack = [];
   for (let p of ["()", "[]", "{}"]) {
-    let l = /* @__PURE__ */ p.charCodeAt(0), r = /* @__PURE__ */ p.charCodeAt(1);
-    Brackets[l] = r;
-    Brackets[r] = -l;
+    let l = /* @__PURE__ */ p.charCodeAt(0), r2 = /* @__PURE__ */ p.charCodeAt(1);
+    Brackets[l] = r2;
+    Brackets[r2] = -l;
   }
   function charType(ch) {
     return ch <= 247 ? LowTypes[ch] : 1424 <= ch && ch <= 1524 ? 2 : 1536 <= ch && ch <= 1785 ? ArabicTypes[ch - 1536] : 1774 <= ch && ch <= 2220 ? 4 : 8192 <= ch && ch <= 8204 ? 256 : 64336 <= ch && ch <= 65023 ? 4 : 1;
@@ -4550,8 +4585,8 @@
     /**
     @internal
     */
-    constructor(from, to, level) {
-      this.from = from;
+    constructor(from2, to, level) {
+      this.from = from2;
       this.to = to;
       this.level = level;
     }
@@ -4599,9 +4634,9 @@
   var types = [];
   function computeCharTypes(line, rFrom, rTo, isolates, outerType) {
     for (let iI = 0; iI <= isolates.length; iI++) {
-      let from = iI ? isolates[iI - 1].to : rFrom, to = iI < isolates.length ? isolates[iI].from : rTo;
+      let from2 = iI ? isolates[iI - 1].to : rFrom, to = iI < isolates.length ? isolates[iI].from : rTo;
       let prevType = iI ? 256 : outerType;
-      for (let i2 = from, prev = prevType, prevStrong = prevType; i2 < to; i2++) {
+      for (let i2 = from2, prev = prevType, prevStrong = prevType; i2 < to; i2++) {
         let type = charType(line.charCodeAt(i2));
         if (type == 512)
           type = prev;
@@ -4612,7 +4647,7 @@
           prevStrong = type;
         prev = type;
       }
-      for (let i2 = from, prev = prevType, prevStrong = prevType; i2 < to; i2++) {
+      for (let i2 = from2, prev = prevType, prevStrong = prevType; i2 < to; i2++) {
         let type = types[i2];
         if (type == 128) {
           if (i2 < to - 1 && prev == types[i2 + 1] && prev & 24)
@@ -4639,8 +4674,8 @@
   function processBracketPairs(line, rFrom, rTo, isolates, outerType) {
     let oppositeType = outerType == 1 ? 2 : 1;
     for (let iI = 0, sI = 0, context = 0; iI <= isolates.length; iI++) {
-      let from = iI ? isolates[iI - 1].to : rFrom, to = iI < isolates.length ? isolates[iI].from : rTo;
-      for (let i2 = from, ch, br, type; i2 < to; i2++) {
+      let from2 = iI ? isolates[iI - 1].to : rFrom, to = iI < isolates.length ? isolates[iI].from : rTo;
+      for (let i2 = from2, ch, br, type; i2 < to; i2++) {
         if (br = Brackets[ch = line.charCodeAt(i2)]) {
           if (br < 0) {
             for (let sJ = sI - 3; sJ >= 0; sJ -= 3) {
@@ -4681,8 +4716,8 @@
   }
   function processNeutrals(rFrom, rTo, isolates, outerType) {
     for (let iI = 0, prev = outerType; iI <= isolates.length; iI++) {
-      let from = iI ? isolates[iI - 1].to : rFrom, to = iI < isolates.length ? isolates[iI].from : rTo;
-      for (let i2 = from; i2 < to; ) {
+      let from2 = iI ? isolates[iI - 1].to : rFrom, to = iI < isolates.length ? isolates[iI].from : rTo;
+      for (let i2 = from2; i2 < to; ) {
         let type = types[i2];
         if (type == 256) {
           let end = i2 + 1;
@@ -4716,10 +4751,10 @@
       }
     }
   }
-  function emitSpans(line, from, to, level, baseLevel, isolates, order) {
+  function emitSpans(line, from2, to, level, baseLevel, isolates, order) {
     let ourType = level % 2 ? 2 : 1;
     if (level % 2 == baseLevel % 2) {
-      for (let iCh = from, iI = 0; iCh < to; ) {
+      for (let iCh = from2, iI = 0; iCh < to; ) {
         let sameDir = true, isNum = false;
         if (iI == isolates.length || iCh < isolates[iI].from) {
           let next = types[iCh];
@@ -4771,7 +4806,7 @@
         iCh = iScan;
       }
     } else {
-      for (let iCh = to, iI = isolates.length; iCh > from; ) {
+      for (let iCh = to, iI = isolates.length; iCh > from2; ) {
         let sameDir = true, isNum = false;
         if (!iI || iCh > isolates[iI - 1].to) {
           let next = types[iCh - 1];
@@ -4790,7 +4825,7 @@
             let iso = isolates[--iI];
             if (!sameDir)
               for (let upto = iso.from, jI = iI; ; ) {
-                if (upto == from)
+                if (upto == from2)
                   break run;
                 if (jI && isolates[jI - 1].to == upto)
                   upto = isolates[--jI].from;
@@ -4809,7 +4844,7 @@
               iCh = iso.from;
             }
             iScan = iso.from;
-          } else if (iScan == from || (sameDir ? types[iScan - 1] != ourType : types[iScan - 1] == ourType)) {
+          } else if (iScan == from2 || (sameDir ? types[iScan - 1] != ourType : types[iScan - 1] == ourType)) {
             break;
           } else {
             iScan--;
@@ -4823,12 +4858,12 @@
       }
     }
   }
-  function computeSectionOrder(line, level, baseLevel, isolates, from, to, order) {
+  function computeSectionOrder(line, level, baseLevel, isolates, from2, to, order) {
     let outerType = level % 2 ? 2 : 1;
-    computeCharTypes(line, from, to, isolates, outerType);
-    processBracketPairs(line, from, to, isolates, outerType);
-    processNeutrals(from, to, isolates, outerType);
-    emitSpans(line, from, to, level, baseLevel, isolates, order);
+    computeCharTypes(line, from2, to, isolates, outerType);
+    processBracketPairs(line, from2, to, isolates, outerType);
+    processNeutrals(from2, to, isolates, outerType);
+    emitSpans(line, from2, to, level, baseLevel, isolates, order);
   }
   function computeOrder(line, direction, isolates) {
     if (!line)
@@ -4884,8 +4919,8 @@
     }
     return EditorSelection.cursor(nextIndex + line.from, span.forward(forward, dir) ? -1 : 1, span.level);
   }
-  function autoDirection(text, from, to) {
-    for (let i2 = from; i2 < to; i2++) {
+  function autoDirection(text, from2, to) {
+    for (let i2 = from2; i2 < to; i2++) {
       let type = charType(text.charCodeAt(i2));
       if (type == 1)
         return LTR;
@@ -5059,17 +5094,17 @@
       point() {
       },
       span(fromDoc, toDoc, active, open) {
-        let from = fromDoc - line.from, to = toDoc - line.from;
+        let from2 = fromDoc - line.from, to = toDoc - line.from;
         let level = result;
         for (let i2 = active.length - 1; i2 >= 0; i2--, open--) {
           let direction = active[i2].spec.bidiIsolate, update;
-          if (open > 0 && level.length && (update = level[level.length - 1]).to == from && update.direction == direction) {
+          if (open > 0 && level.length && (update = level[level.length - 1]).to == from2 && update.direction == direction) {
             update.to = to;
             level = update.inner;
           } else {
-            let add = { from, to, direction, inner: [] };
-            level.push(add);
-            level = add.inner;
+            let add2 = { from: from2, to, direction, inner: [] };
+            level.push(add2);
+            level = add2.inner;
           }
         }
       }
@@ -5162,12 +5197,12 @@
     // positions. These pairs are generated in unchanged ranges, so the
     // offset between doc A and doc B is the same for their start and
     // end points.
-    static extendWithRanges(diff, ranges) {
+    static extendWithRanges(diff2, ranges) {
       if (ranges.length == 0)
-        return diff;
+        return diff2;
       let result = [];
       for (let dI = 0, rI = 0, off = 0; ; ) {
-        let nextD = dI < diff.length ? diff[dI].fromB : 1e9;
+        let nextD = dI < diff2.length ? diff2[dI].fromB : 1e9;
         let nextR = rI < ranges.length ? ranges[rI] : 1e9;
         let fromB = Math.min(nextD, nextR);
         if (fromB == 1e9)
@@ -5178,11 +5213,11 @@
             let end = ranges[rI + 1];
             rI += 2;
             toB = Math.max(toB, end);
-            for (let i2 = dI; i2 < diff.length && diff[i2].fromB <= toB; i2++)
-              off = diff[i2].toA - diff[i2].toB;
+            for (let i2 = dI; i2 < diff2.length && diff2[i2].fromB <= toB; i2++)
+              off = diff2[i2].toA - diff2[i2].toB;
             toA = Math.max(toA, end + off);
-          } else if (dI < diff.length && diff[dI].fromB <= toB) {
-            let next = diff[dI++];
+          } else if (dI < diff2.length && diff2[dI].fromB <= toB) {
+            let next = diff2[dI++];
             toB = Math.max(toB, next.toB);
             toA = Math.max(toA, next.toA);
             off = next.toA - next.toB;
@@ -5651,11 +5686,11 @@
       let length = this.dom.nodeValue.length;
       if (pos > length)
         pos = length;
-      let from = pos, to = pos, flatten2 = 0;
+      let from2 = pos, to = pos, flatten2 = 0;
       if (pos == 0 && side < 0 || pos == length && side >= 0) {
         if (!(browser.chrome || browser.gecko)) {
           if (pos) {
-            from--;
+            from2--;
             flatten2 = 1;
           } else if (to < length) {
             to++;
@@ -5664,16 +5699,16 @@
         }
       } else {
         if (side < 0)
-          from--;
+          from2--;
         else if (to < length)
           to++;
       }
-      let rects = textRange(this.dom, from, to).getClientRects();
+      let rects = textRange(this.dom, from2, to).getClientRects();
       if (!rects.length)
         return null;
       let rect = rects[(flatten2 ? flatten2 < 0 : side >= 0) ? 0 : rects.length - 1];
       if (browser.safari && !flatten2 && rect.width == 0)
-        rect = Array.prototype.find.call(rects, (r) => r.width) || rect;
+        rect = Array.prototype.find.call(rects, (r2) => r2.width) || rect;
       return rtl == null ? rect : flattenRect(rect, (flatten2 ? flatten2 > 0 : side < 0) == rtl);
     }
     static of(text, dom) {
@@ -5831,8 +5866,8 @@
     }
   };
   var OpenWrapper = class {
-    constructor(from, to, wrapper, rank) {
-      this.from = from;
+    constructor(from2, to, wrapper, rank) {
+      this.from = from2;
       this.to = to;
       this.wrapper = wrapper;
       this.rank = rank;
@@ -6204,7 +6239,7 @@
       );
       this.old = new TilePointer(old);
       this.reuseWalker = {
-        skip: (tile, from, to) => {
+        skip: (tile, from2, to) => {
           this.cache.add(tile);
           if (tile.isComposite())
             return false;
@@ -6254,12 +6289,12 @@
     preserve(length, incStart, incEnd) {
       let activeMarks = getMarks(this.old), openMarks = this.openMarks;
       this.old.advance(length, incEnd ? 1 : -1, {
-        skip: (tile, from, to) => {
+        skip: (tile, from2, to) => {
           if (tile.isWidget()) {
             if (this.openWidget) {
-              this.builder.continueWidget(to - from);
+              this.builder.continueWidget(to - from2);
             } else {
-              let widget = to > 0 || from < tile.length ? WidgetTile.of(tile.widget, this.view, to - from, tile.flags & 496, this.cache.maybeReuse(tile)) : this.cache.reuse(tile);
+              let widget = to > 0 || from2 < tile.length ? WidgetTile.of(tile.widget, this.view, to - from2, tile.flags & 496, this.cache.maybeReuse(tile)) : this.cache.reuse(tile);
               if (widget.flags & 256) {
                 widget.flags &= -2;
                 this.builder.addBlockWidget(widget);
@@ -6271,11 +6306,11 @@
             }
           } else if (tile.isText()) {
             this.builder.ensureLine(null);
-            if (!from && to == tile.length && !this.cache.reused.has(tile)) {
+            if (!from2 && to == tile.length && !this.cache.reused.has(tile)) {
               this.builder.addText(tile.text, activeMarks, openMarks, this.cache.reuse(tile));
             } else {
               this.cache.add(tile);
-              this.builder.addText(tile.text.slice(from, to), activeMarks, openMarks);
+              this.builder.addText(tile.text.slice(from2, to), activeMarks, openMarks);
             }
             openMarks = activeMarks.length;
           } else if (tile.isLine()) {
@@ -6328,25 +6363,25 @@
       });
       this.text.skip(length);
     }
-    emit(from, to) {
+    emit(from2, to) {
       let pendingLineAttrs = null;
       let b = this.builder, markCount = -1;
-      let openEnd = RangeSet.spans(this.decorations, from, to, {
-        point: (from2, to2, deco, active, openStart, index) => {
+      let openEnd = RangeSet.spans(this.decorations, from2, to, {
+        point: (from3, to2, deco, active, openStart, index) => {
           if (deco instanceof PointDecoration) {
             if (this.disallowBlockEffectsFor[index]) {
               if (deco.block)
                 throw new RangeError("Block decorations may not be specified via plugins");
-              if (to2 > this.view.state.doc.lineAt(from2).to)
+              if (to2 > this.view.state.doc.lineAt(from3).to)
                 throw new RangeError("Decorations that replace line breaks may not be specified via plugins");
             }
             markCount = active.length;
             if (openStart > active.length) {
-              b.continueWidget(to2 - from2);
+              b.continueWidget(to2 - from3);
             } else {
               let widget = deco.widget || (deco.block ? NullWidget.block : NullWidget.inline);
               let flags = widgetFlags(deco);
-              let tile = this.cache.findWidget(widget, to2 - from2, flags) || WidgetTile.of(widget, this.view, to2 - from2, flags);
+              let tile = this.cache.findWidget(widget, to2 - from3, flags) || WidgetTile.of(widget, this.view, to2 - from3, flags);
               if (deco.block) {
                 if (deco.startSide > 0)
                   b.addLineStartIfNotCovered(pendingLineAttrs);
@@ -6360,11 +6395,11 @@
           } else {
             pendingLineAttrs = addLineDeco(pendingLineAttrs, deco);
           }
-          if (to2 > from2)
-            this.text.skip(to2 - from2);
+          if (to2 > from3)
+            this.text.skip(to2 - from3);
         },
-        span: (from2, to2, active, openStart) => {
-          for (let pos = from2; pos < to2; ) {
+        span: (from3, to2, active, openStart) => {
+          for (let pos = from3; pos < to2; ) {
             let chars = this.text.next(Math.min(512, to2 - pos));
             if (chars == null) {
               b.addLineStartIfNotCovered(pendingLineAttrs);
@@ -6372,7 +6407,7 @@
               pos++;
             } else {
               b.ensureLine(pendingLineAttrs);
-              b.addText(chars, active, pos == from2 ? openStart : active.length);
+              b.addText(chars, active, pos == from3 ? openStart : active.length);
               pos += chars.length;
             }
             pendingLineAttrs = null;
@@ -6386,12 +6421,12 @@
         b.addLineStartIfNotCovered(pendingLineAttrs);
       this.openMarks = openEnd;
     }
-    forward(from, to, side = 1) {
-      if (to - from <= 10) {
-        this.old.advance(to - from, side, this.reuseWalker);
+    forward(from2, to, side = 1) {
+      if (to - from2 <= 10) {
+        this.old.advance(to - from2, side, this.reuseWalker);
       } else {
         this.old.advance(5, -1, this.reuseWalker);
-        this.old.advance(to - from - 10, -1);
+        this.old.advance(to - from2 - 10, -1);
         this.old.advance(5, side, this.reuseWalker);
       }
     }
@@ -6534,8 +6569,8 @@
       let composition = readCompositionAt > -1 ? findCompositionRange(this.view, update.changes, readCompositionAt) : null;
       this.domChanged = null;
       if (this.hasComposition) {
-        let { from, to } = this.hasComposition;
-        changedRanges = new ChangedRange(from, to, update.changes.mapPos(from, -1), update.changes.mapPos(to, 1)).addToSet(changedRanges.slice());
+        let { from: from2, to } = this.hasComposition;
+        changedRanges = new ChangedRange(from2, to, update.changes.mapPos(from2, -1), update.changes.mapPos(to, 1)).addToSet(changedRanges.slice());
       }
       this.hasComposition = composition ? { from: composition.range.fromB, to: composition.range.toB } : null;
       if ((browser.ie || browser.chrome) && !composition && update && update.state.doc.lines != update.startState.doc.lines)
@@ -6548,7 +6583,7 @@
       let blockDiff = findChangedWrappers(prevWrappers, this.blockWrappers, update.changes);
       if (blockDiff.length)
         changedRanges = ChangedRange.extendWithRanges(changedRanges, blockDiff);
-      if (composition && !changedRanges.some((r) => r.fromA <= composition.range.fromA && r.toA >= composition.range.toA))
+      if (composition && !changedRanges.some((r2) => r2.fromA <= composition.range.fromA && r2.toA >= composition.range.toA))
         changedRanges = composition.range.addToSet(changedRanges.slice());
       if (this.tile.flags & 2 && changedRanges.length == 0) {
         return false;
@@ -6843,7 +6878,7 @@
     // prefixed by a negative number indicating the extra space above
     // the line.
     measureVisibleLineHeights(viewport) {
-      let result = [], { from, to } = viewport;
+      let result = [], { from: from2, to } = viewport;
       let contentWidth = this.view.contentDOM.clientWidth;
       let isWider = contentWidth > Math.max(this.view.scrollDOM.clientWidth, this.minWidth) + 1;
       let widest = -1, ltr = this.view.textDirection == Direction.LTR;
@@ -6857,9 +6892,9 @@
           if (measureBounds && !i2)
             spaceAbove += childRect.top - measureBounds.top;
           if (child instanceof BlockWrapperTile) {
-            if (end > from)
+            if (end > from2)
               scan(child, pos, childRect);
-          } else if (pos >= from) {
+          } else if (pos >= from2) {
             if (spaceAbove > 0)
               result.push(-spaceAbove);
             result.push(height + spaceAbove);
@@ -7021,9 +7056,9 @@
     }
   };
   function destroyDropped(tile, reused) {
-    let r = reused === null || reused === void 0 ? void 0 : reused.get(tile);
-    if (r != 1) {
-      if (r == null)
+    let r2 = reused === null || reused === void 0 ? void 0 : reused.get(tile);
+    if (r2 != 1) {
+      if (r2 == null)
         tile.destroy();
       for (let ch of tile.children)
         destroyDropped(ch, reused);
@@ -7052,20 +7087,20 @@
     view.docView.lastCompositionAfterCursor = textNode != textBefore;
     if (!textNode)
       return null;
-    let from = headPos - textNode.offset;
-    return { from, to: from + textNode.node.nodeValue.length, node: textNode.node };
+    let from2 = headPos - textNode.offset;
+    return { from: from2, to: from2 + textNode.node.nodeValue.length, node: textNode.node };
   }
   function findCompositionRange(view, changes, headPos) {
     let found = findCompositionNode(view, headPos);
     if (!found)
       return null;
-    let { node: textNode, from, to } = found, text = textNode.nodeValue;
+    let { node: textNode, from: from2, to } = found, text = textNode.nodeValue;
     if (/[\n\r]/.test(text))
       return null;
     if (view.state.doc.sliceString(found.from, found.to) != text)
       return null;
     let inv = changes.invertedDesc;
-    return { range: new ChangedRange(inv.mapPos(from), inv.mapPos(to), from, to), text: textNode };
+    return { range: new ChangedRange(inv.mapPos(from2), inv.mapPos(to), from2, to), text: textNode };
   }
   function nextToUneditable(node, offset) {
     if (!isElt(node))
@@ -7076,27 +7111,27 @@
     constructor() {
       this.changes = [];
     }
-    compareRange(from, to) {
-      addRange(from, to, this.changes);
+    compareRange(from2, to) {
+      addRange(from2, to, this.changes);
     }
-    comparePoint(from, to) {
-      addRange(from, to, this.changes);
+    comparePoint(from2, to) {
+      addRange(from2, to, this.changes);
     }
     boundChange(pos) {
       addRange(pos, pos, this.changes);
     }
   };
-  function findChangedDeco(a, b, diff) {
+  function findChangedDeco(a, b, diff2) {
     let comp = new DecorationComparator$1();
-    RangeSet.compare(a, b, diff, comp);
+    RangeSet.compare(a, b, diff2, comp);
     return comp.changes;
   }
   var WrapperComparator = class {
     constructor() {
       this.changes = [];
     }
-    compareRange(from, to) {
-      addRange(from, to, this.changes);
+    compareRange(from2, to) {
+      addRange(from2, to, this.changes);
     }
     comparePoint() {
     }
@@ -7104,9 +7139,9 @@
       addRange(pos, pos, this.changes);
     }
   };
-  function findChangedWrappers(a, b, diff) {
+  function findChangedWrappers(a, b, diff2) {
     let comp = new WrapperComparator();
-    RangeSet.compare(a, b, diff, comp);
+    RangeSet.compare(a, b, diff2, comp);
     return comp.changes;
   }
   function inUneditable(node, inside) {
@@ -7119,8 +7154,8 @@
   function touchesComposition(changes, composition) {
     let touched = false;
     if (composition)
-      changes.iterChangedRanges((from, to) => {
-        if (from < composition.to && to > composition.from)
+      changes.iterChangedRanges((from2, to) => {
+        if (from2 < composition.to && to > composition.from)
           touched = true;
       });
     return touched;
@@ -7162,17 +7197,17 @@
       bias = 1;
     else if (linePos == line.length)
       bias = -1;
-    let from = linePos, to = linePos;
+    let from2 = linePos, to = linePos;
     if (bias < 0)
-      from = findClusterBreak2(line.text, linePos, false);
+      from2 = findClusterBreak2(line.text, linePos, false);
     else
       to = findClusterBreak2(line.text, linePos);
-    let cat = categorize(line.text.slice(from, to));
-    while (from > 0) {
-      let prev = findClusterBreak2(line.text, from, false);
-      if (categorize(line.text.slice(prev, from)) != cat)
+    let cat = categorize(line.text.slice(from2, to));
+    while (from2 > 0) {
+      let prev = findClusterBreak2(line.text, from2, false);
+      if (categorize(line.text.slice(prev, from2)) != cat)
         break;
-      from = prev;
+      from2 = prev;
     }
     while (to < line.length) {
       let next = findClusterBreak2(line.text, to);
@@ -7180,7 +7215,7 @@
         break;
       to = next;
     }
-    return EditorSelection.undirectionalRange(from + line.from, to + line.from);
+    return EditorSelection.undirectionalRange(from2 + line.from, to + line.from);
   }
   function posAtCoordsImprecise(view, contentRect, block, x, y) {
     let into = Math.round((x - contentRect.left) * view.defaultCharacterWidth);
@@ -7288,14 +7323,14 @@
         return EditorSelection.cursor(pos.pos, pos.assoc, void 0, goal);
     }
   }
-  function skipAtomicRanges(atoms, pos, bias) {
+  function skipAtomicRanges(atoms4, pos, bias) {
     for (; ; ) {
       let moved = 0;
-      for (let set2 of atoms) {
-        set2.between(pos - 1, pos + 1, (from, to, value) => {
-          if (pos > from && pos < to) {
-            let side = moved || bias || (pos - from < to - pos ? -1 : 1);
-            pos = side < 0 ? from : to;
+      for (let set2 of atoms4) {
+        set2.between(pos - 1, pos + 1, (from2, to, value) => {
+          if (pos > from2 && pos < to) {
+            let side = moved || bias || (pos - from2 < to - pos ? -1 : 1);
+            pos = side < 0 ? from2 : to;
             moved = side;
           }
         });
@@ -7304,22 +7339,22 @@
         return pos;
     }
   }
-  function skipAtomsForSelection(atoms, sel) {
+  function skipAtomsForSelection(atoms4, sel) {
     let ranges = null;
     for (let i2 = 0; i2 < sel.ranges.length; i2++) {
       let range = sel.ranges[i2], updated = null;
       if (range.empty) {
-        let pos = skipAtomicRanges(atoms, range.from, 0);
+        let pos = skipAtomicRanges(atoms4, range.from, 0);
         if (pos != range.from)
           updated = EditorSelection.cursor(pos, -1);
       } else {
-        let from = skipAtomicRanges(atoms, range.from, -1);
-        let to = skipAtomicRanges(atoms, range.to, 1);
-        if (from != range.from || to != range.to) {
+        let from2 = skipAtomicRanges(atoms4, range.from, -1);
+        let to = skipAtomicRanges(atoms4, range.to, 1);
+        if (from2 != range.from || to != range.to) {
           if (range.undirectional)
             updated = EditorSelection.undirectionalRange(range.from, range.to);
           else
-            updated = EditorSelection.range(range.from == range.anchor ? from : to, range.from == range.head ? from : to);
+            updated = EditorSelection.range(range.from == range.anchor ? from2 : to, range.from == range.head ? from2 : to);
         }
       }
       if (updated) {
@@ -7402,8 +7437,8 @@
       return spans[BidiSpan.find(spans, pos - line.from, -1, side)].dir;
     }
     // Used to short-circuit bidi tests for content with a uniform direction
-    bidiIn(from, to) {
-      let { spans, line } = this.bidiSpansAt(from);
+    bidiIn(from2, to) {
+      let { spans, line } = this.bidiSpansAt(from2);
       return spans.length > 1 || spans.length && (spans[0].level != this.baseDir || spans[0].to + line.from < to);
     }
     // Scan through the rectangles for the content of a tile with inline
@@ -7698,9 +7733,9 @@
         let anchor = iAnchor && iAnchor.node == domSel.anchorNode && iAnchor.offset == domSel.anchorOffset || !contains(view.contentDOM, domSel.anchorNode) ? curSel.main.anchor : view.docView.posFromDOM(domSel.anchorNode, domSel.anchorOffset);
         let vp = view.viewport;
         if ((browser.ios || browser.chrome) && head != anchor && Math.min(head, anchor) <= curSel.main.from && Math.max(head, anchor) >= curSel.main.to && (vp.from > 0 || vp.to < view.state.doc.length)) {
-          let from = Math.min(head, anchor), to = Math.max(head, anchor);
-          let offFrom = vp.from - from, offTo = vp.to - to;
-          if ((offFrom == 0 || offFrom == 1 || from == 0) && (offTo == 0 || offTo == -1 || to == view.state.doc.length)) {
+          let from2 = Math.min(head, anchor), to = Math.max(head, anchor);
+          let offFrom = vp.from - from2, offTo = vp.to - to;
+          if ((offFrom == 0 || offFrom == 1 || from2 == 0) && (offTo == 0 || offTo == -1 || to == view.state.doc.length)) {
             head = 0;
             anchor = view.state.doc.length;
           }
@@ -7718,17 +7753,17 @@
       }
     }
   };
-  function domBoundsFor(docTile, from, to) {
+  function domBoundsFor(docTile, from2, to) {
     let before = null, after = null;
     let scan = (tile, off) => {
       for (let i2 = 0; i2 < tile.children.length && !after; i2++) {
         let next = tile.children[i2], end = off + next.length;
         if (next.dom.parentNode == tile.dom) {
-          if (end < from)
+          if (end < from2)
             before = next;
           else if (off > to)
             after = next;
-          else if (off < from || end > to)
+          else if (off < from2 || end > to)
             scan(next, off);
         }
         off = end + next.breakAfter;
@@ -7747,26 +7782,26 @@
     let { newSel } = domChange, { state } = view, sel = state.selection.main;
     let lastKey = view.inputState.lastKeyTime > Date.now() - 100 ? view.inputState.lastKeyCode : -1;
     if (domChange.bounds) {
-      let { from, to } = domChange.bounds;
+      let { from: from2, to } = domChange.bounds;
       let preferredPos = sel.from, preferredSide = null;
-      if (lastKey === 8 || browser.android && domChange.text.length < to - from) {
+      if (lastKey === 8 || browser.android && domChange.text.length < to - from2) {
         preferredPos = sel.to;
         preferredSide = "end";
       }
-      let cmp = state.doc.sliceString(from, to, LineBreakPlaceholder), selEnd, diff;
-      if (!sel.empty && sel.from >= from && sel.to <= to && (domChange.typeOver || cmp != domChange.text) && cmp.slice(0, sel.from - from) == domChange.text.slice(0, sel.from - from) && cmp.slice(sel.to - from) == domChange.text.slice(selEnd = domChange.text.length - (cmp.length - (sel.to - from)))) {
+      let cmp = state.doc.sliceString(from2, to, LineBreakPlaceholder), selEnd, diff2;
+      if (!sel.empty && sel.from >= from2 && sel.to <= to && (domChange.typeOver || cmp != domChange.text) && cmp.slice(0, sel.from - from2) == domChange.text.slice(0, sel.from - from2) && cmp.slice(sel.to - from2) == domChange.text.slice(selEnd = domChange.text.length - (cmp.length - (sel.to - from2)))) {
         change = {
           from: sel.from,
           to: sel.to,
-          insert: Text.of(domChange.text.slice(sel.from - from, selEnd).split(LineBreakPlaceholder))
+          insert: Text.of(domChange.text.slice(sel.from - from2, selEnd).split(LineBreakPlaceholder))
         };
-      } else if (diff = findDiff(cmp, domChange.text, preferredPos - from, preferredSide)) {
-        if (browser.chrome && lastKey == 13 && diff.toB == diff.from + 2 && domChange.text.slice(diff.from, diff.toB) == LineBreakPlaceholder + LineBreakPlaceholder)
-          diff.toB--;
+      } else if (diff2 = findDiff(cmp, domChange.text, preferredPos - from2, preferredSide)) {
+        if (browser.chrome && lastKey == 13 && diff2.toB == diff2.from + 2 && domChange.text.slice(diff2.from, diff2.toB) == LineBreakPlaceholder + LineBreakPlaceholder)
+          diff2.toB--;
         change = {
-          from: from + diff.from,
-          to: from + diff.toA,
-          insert: Text.of(domChange.text.slice(diff.from, diff.toB).split(LineBreakPlaceholder))
+          from: from2 + diff2.from,
+          to: from2 + diff2.toA,
+          insert: Text.of(domChange.text.slice(diff2.from, diff2.toB).split(LineBreakPlaceholder))
         };
       }
     } else if (newSel && (!view.hasFocus && state.facet(editable) || sameSelPos(newSel, sel))) {
@@ -7856,14 +7891,14 @@
         tr = startState.changeByRange((range) => {
           if (range.from == sel.from && range.to == sel.to)
             return { changes, range: mainSel || range.map(changes) };
-          let to = range.to - offset, from = to - replaced.length;
-          if (view.state.sliceDoc(from, to) != replaced || // Unfortunately, there's no way to make multiple
+          let to = range.to - offset, from2 = to - replaced.length;
+          if (view.state.sliceDoc(from2, to) != replaced || // Unfortunately, there's no way to make multiple
           // changes in the same node work without aborting
           // composition, so cursors in the composition range are
           // ignored.
-          to >= compositionRange.from && from <= compositionRange.to)
+          to >= compositionRange.from && from2 <= compositionRange.to)
             return { range };
-          let rangeChanges = startState.changes({ from, to, insert: change.insert }), selOff = range.to - sel.to;
+          let rangeChanges = startState.changes({ from: from2, to, insert: change.insert }), selOff = range.to - sel.to;
           return {
             changes: rangeChanges,
             range: !mainSel ? range.map(rangeChanges) : EditorSelection.range(Math.max(0, mainSel.anchor + selOff), Math.max(0, mainSel.head + selOff))
@@ -7889,10 +7924,10 @@
   }
   function findDiff(a, b, preferredPos, preferredSide) {
     let minLen = Math.min(a.length, b.length);
-    let from = 0;
-    while (from < minLen && a.charCodeAt(from) == b.charCodeAt(from))
-      from++;
-    if (from == minLen && a.length == b.length)
+    let from2 = 0;
+    while (from2 < minLen && a.charCodeAt(from2) == b.charCodeAt(from2))
+      from2++;
+    if (from2 == minLen && a.length == b.length)
       return null;
     let toA = a.length, toB = b.length;
     while (toA > 0 && toB > 0 && a.charCodeAt(toA - 1) == b.charCodeAt(toB - 1)) {
@@ -7900,21 +7935,21 @@
       toB--;
     }
     if (preferredSide == "end") {
-      let adjust = Math.max(0, from - Math.min(toA, toB));
-      preferredPos -= toA + adjust - from;
+      let adjust = Math.max(0, from2 - Math.min(toA, toB));
+      preferredPos -= toA + adjust - from2;
     }
-    if (toA < from && a.length < b.length) {
-      let move = preferredPos <= from && preferredPos >= toA ? from - preferredPos : 0;
-      from -= move;
-      toB = from + (toB - toA);
-      toA = from;
-    } else if (toB < from) {
-      let move = preferredPos <= from && preferredPos >= toB ? from - preferredPos : 0;
-      from -= move;
-      toA = from + (toA - toB);
-      toB = from;
+    if (toA < from2 && a.length < b.length) {
+      let move = preferredPos <= from2 && preferredPos >= toA ? from2 - preferredPos : 0;
+      from2 -= move;
+      toB = from2 + (toB - toA);
+      toA = from2;
+    } else if (toB < from2) {
+      let move = preferredPos <= from2 && preferredPos >= toB ? from2 - preferredPos : 0;
+      from2 -= move;
+      toA = from2 + (toA - toB);
+      toB = from2;
     }
-    return { from, toA, toB };
+    return { from: from2, toA, toB };
   }
   function selectionPoints(view) {
     let result = [];
@@ -8324,7 +8359,7 @@
     input = textFilter(view.state, clipboardInputFilter, input);
     let { state } = view, changes, i2 = 1, text = state.toText(input);
     let byLine = text.lines == state.selection.ranges.length;
-    let linewise = lastLinewiseCopy != null && state.selection.ranges.every((r) => r.empty) && lastLinewiseCopy == text.toString();
+    let linewise = lastLinewiseCopy != null && state.selection.ranges.every((r2) => r2.empty) && lastLinewiseCopy == text.toString();
     if (linewise) {
       let lastLine = -1;
       changes = state.changeByRange((range) => {
@@ -8427,10 +8462,10 @@
       return groupAt(view.state, pos, bias);
     } else {
       let visual = view.docView.lineAt(pos, bias), line = view.state.doc.lineAt(visual ? visual.posAtEnd : pos);
-      let from = visual ? visual.posAtStart : line.from, to = visual ? visual.posAtEnd : line.to;
+      let from2 = visual ? visual.posAtStart : line.from, to = visual ? visual.posAtEnd : line.to;
       if (to < view.state.doc.length && to == line.to)
         to++;
-      return EditorSelection.undirectionalRange(from, to);
+      return EditorSelection.undirectionalRange(from2, to);
     }
   }
   var BadMouseDetail = browser.ie && browser.ie_version <= 11;
@@ -8460,8 +8495,8 @@
         let range = rangeForClick(view, cur.pos, cur.assoc, type);
         if (start.pos != cur.pos && !extend) {
           let startRange = rangeForClick(view, start.pos, start.assoc, type);
-          let from = Math.min(startRange.from, range.from), to = Math.max(startRange.to, range.to);
-          range = from < range.from ? EditorSelection.range(from, to, range.assoc) : EditorSelection.range(to, from, range.assoc);
+          let from2 = Math.min(startRange.from, range.from), to = Math.max(startRange.to, range.to);
+          range = from2 < range.from ? EditorSelection.range(from2, to, range.assoc) : EditorSelection.range(to, from2, range.assoc);
         }
         if (extend)
           return startSel.replaceRange(startSel.main.extend(range.from, range.to, range.assoc));
@@ -8476,8 +8511,8 @@
   }
   function removeRangeAround(sel, pos) {
     for (let i2 = 0; i2 < sel.ranges.length; i2++) {
-      let { from, to } = sel.ranges[i2];
-      if (from <= pos && to >= pos)
+      let { from: from2, to } = sel.ranges[i2];
+      if (from2 <= pos && to >= pos)
         return EditorSelection.create(sel.ranges.slice(0, i2).concat(sel.ranges.slice(i2 + 1)), sel.mainIndex == i2 ? 0 : sel.mainIndex - (sel.mainIndex > i2 ? 1 : 0));
     }
     return null;
@@ -8487,9 +8522,9 @@
     if (event.target.draggable) {
       let tile = view.docView.tile.nearest(event.target);
       if (tile && tile.isWidget()) {
-        let from = tile.posAtStart, to = from + tile.length;
-        if (from >= range.to || to <= range.from)
-          range = EditorSelection.undirectionalRange(from, to);
+        let from2 = tile.posAtStart, to = from2 + tile.length;
+        if (from2 >= range.to || to <= range.from)
+          range = EditorSelection.undirectionalRange(from2, to);
       }
     }
     let { inputState } = view;
@@ -8592,8 +8627,8 @@
       }
     if (!content2.length) {
       let upto = -1;
-      for (let { from } of state.selection.ranges) {
-        let line = state.doc.lineAt(from);
+      for (let { from: from2 } of state.selection.ranges) {
+        let line = state.doc.lineAt(from2);
         if (line.number > upto) {
           content2.push(line.text);
           ranges.push({ from: line.from, to: Math.min(state.doc.length, line.to + 1) });
@@ -8671,7 +8706,7 @@
       let { main } = view.state.selection;
       if (!main.empty && view.lineBlockAt(main.from).from != view.lineBlockAt(main.to).from && !view.state.readOnly) {
         view.dispatch({
-          changes: view.state.selection.ranges.filter((r) => !r.empty).map((r) => ({ from: r.from, to: r.to })),
+          changes: view.state.selection.ranges.filter((r2) => !r2.empty).map((r2) => ({ from: r2.from, to: r2.to })),
           userEvent: "input"
         });
       }
@@ -8712,9 +8747,9 @@
     if (event.inputType == "insertReplacementText" && view.observer.editContext) {
       let text = (_a2 = event.dataTransfer) === null || _a2 === void 0 ? void 0 : _a2.getData("text/plain"), ranges = event.getTargetRanges();
       if (text && ranges.length) {
-        let r = ranges[0];
-        let from = view.posAtDOM(r.startContainer, r.startOffset), to = view.posAtDOM(r.endContainer, r.endOffset);
-        applyDOMChangeInner(view, { from, to, insert: view.state.toText(text) }, null);
+        let r2 = ranges[0];
+        let from2 = view.posAtDOM(r2.startContainer, r2.startOffset), to = view.posAtDOM(r2.endContainer, r2.endOffset);
+        applyDOMChangeInner(view, { from: from2, to, insert: view.state.toText(text) }, null);
         return true;
       }
     }
@@ -8765,10 +8800,10 @@
       this.textHeight = 14;
       this.lineLength = 30;
     }
-    heightForGap(from, to) {
-      let lines = this.doc.lineAt(to).number - this.doc.lineAt(from).number + 1;
+    heightForGap(from2, to) {
+      let lines = this.doc.lineAt(to).number - this.doc.lineAt(from2).number + 1;
       if (this.lineWrapping)
-        lines += Math.max(0, Math.ceil((to - from - lines * this.lineLength * 0.5) / this.lineLength));
+        lines += Math.max(0, Math.ceil((to - from2 - lines * this.lineLength * 0.5) / this.lineLength));
       return this.lineHeight * lines;
     }
     heightForLine(length) {
@@ -8819,8 +8854,8 @@
     }
   };
   var MeasuredHeights = class {
-    constructor(from, heights, gaps) {
-      this.from = from;
+    constructor(from2, heights, gaps) {
+      this.from = from2;
       this.heights = heights;
       this.gaps = gaps;
       this.index = 0;
@@ -8828,10 +8863,10 @@
     get more() {
       return this.index < this.heights.length;
     }
-    hasGap(from, to) {
+    hasGap(from2, to) {
       if (this.gaps) {
         for (let g of this.gaps)
-          if (g.from < to && g.to > from)
+          if (g.from < to && g.to > from2)
             return true;
       }
       return false;
@@ -8841,8 +8876,8 @@
     /**
     @internal
     */
-    constructor(from, length, top3, height, _content) {
-      this.from = from;
+    constructor(from2, length, top3, height, _content) {
+      this.from = from2;
       this.length = length;
       this.top = top3;
       this.height = height;
@@ -8889,11 +8924,11 @@
       return new _BlockInfo(this.from, this.length + other.length, this.top, this.height + other.height, content2);
     }
   };
-  var QueryType = /* @__PURE__ */ (function(QueryType2) {
-    QueryType2[QueryType2["ByPos"] = 0] = "ByPos";
-    QueryType2[QueryType2["ByHeight"] = 1] = "ByHeight";
-    QueryType2[QueryType2["ByPosNoHeight"] = 2] = "ByPosNoHeight";
-    return QueryType2;
+  var QueryType = /* @__PURE__ */ (function(QueryType3) {
+    QueryType3[QueryType3["ByPos"] = 0] = "ByPos";
+    QueryType3[QueryType3["ByHeight"] = 1] = "ByHeight";
+    QueryType3[QueryType3["ByPosNoHeight"] = 2] = "ByPosNoHeight";
+    return QueryType3;
   })(QueryType || (QueryType = {}));
   var Epsilon = 1e-3;
   var HeightMap = class _HeightMap {
@@ -9028,8 +9063,8 @@
       let main = this.mainBlock(top3, offset);
       return this.spaceAbove ? this.blockAt(0, oracle, top3, offset).join(main) : main;
     }
-    forEachLine(from, to, oracle, top3, offset, f) {
-      if (from <= offset + this.length && to >= offset)
+    forEachLine(from2, to, oracle, top3, offset, f) {
+      if (from2 <= offset + this.length && to >= offset)
         f(this.lineAt(0, QueryType.ByPos, oracle, top3, offset));
     }
     setMeasuredHeight(measured) {
@@ -9122,16 +9157,16 @@
         return new BlockInfo(line.from, line.length, lineTop, lineHeight, 0);
       } else {
         let line = Math.max(0, Math.min(lastLine - firstLine, Math.floor((height - top3) / perLine)));
-        let { from, length } = oracle.doc.line(firstLine + line);
-        return new BlockInfo(from, length, top3 + perLine * line, perLine, 0);
+        let { from: from2, length } = oracle.doc.line(firstLine + line);
+        return new BlockInfo(from2, length, top3 + perLine * line, perLine, 0);
       }
     }
     lineAt(value, type, oracle, top3, offset) {
       if (type == QueryType.ByHeight)
         return this.blockAt(value, oracle, top3, offset);
       if (type == QueryType.ByPosNoHeight) {
-        let { from, to } = oracle.doc.lineAt(value);
-        return new BlockInfo(from, to - from, 0, 0, 0);
+        let { from: from2, to } = oracle.doc.lineAt(value);
+        return new BlockInfo(from2, to - from2, 0, 0, 0);
       }
       let { firstLine, perLine, perChar } = this.heightMetrics(oracle, offset);
       let line = oracle.doc.lineAt(value), lineHeight = perLine + line.length * perChar;
@@ -9139,15 +9174,15 @@
       let lineTop = top3 + perLine * linesAbove + perChar * (line.from - offset - linesAbove);
       return new BlockInfo(line.from, line.length, Math.max(top3, Math.min(lineTop, top3 + this.height - lineHeight)), lineHeight, 0);
     }
-    forEachLine(from, to, oracle, top3, offset, f) {
-      from = Math.max(from, offset);
+    forEachLine(from2, to, oracle, top3, offset, f) {
+      from2 = Math.max(from2, offset);
       to = Math.min(to, offset + this.length);
       let { firstLine, perLine, perChar } = this.heightMetrics(oracle, offset);
-      for (let pos = from, lineTop = top3; pos <= to; ) {
+      for (let pos = from2, lineTop = top3; pos <= to; ) {
         let line = oracle.doc.lineAt(pos);
-        if (pos == from) {
+        if (pos == from2) {
           let linesAbove = line.number - firstLine;
-          lineTop += perLine * linesAbove + perChar * (from - offset - linesAbove);
+          lineTop += perLine * linesAbove + perChar * (from2 - offset - linesAbove);
         }
         let lineHeight = perLine + perChar * line.length;
         f(new BlockInfo(line.from, line.length, lineTop, lineHeight, 0));
@@ -9155,7 +9190,7 @@
         pos = line.to + 1;
       }
     }
-    replace(from, to, nodes) {
+    replace(from2, to, nodes) {
       let after = this.length - to;
       if (after > 0) {
         let last2 = nodes[nodes.length - 1];
@@ -9164,20 +9199,20 @@
         else
           nodes.push(null, new _HeightMapGap(after - 1));
       }
-      if (from > 0) {
+      if (from2 > 0) {
         let first = nodes[0];
         if (first instanceof _HeightMapGap)
-          nodes[0] = new _HeightMapGap(from + first.length);
+          nodes[0] = new _HeightMapGap(from2 + first.length);
         else
-          nodes.unshift(new _HeightMapGap(from - 1), null);
+          nodes.unshift(new _HeightMapGap(from2 - 1), null);
       }
       return HeightMap.of(nodes);
     }
     decomposeLeft(to, result) {
       result.push(new _HeightMapGap(to - 1), null);
     }
-    decomposeRight(from, result) {
-      result.push(null, new _HeightMapGap(this.length - from - 1));
+    decomposeRight(from2, result) {
+      result.push(null, new _HeightMapGap(this.length - from2 - 1));
     }
     updateHeight(oracle, offset = 0, force = false, measured) {
       let end = offset + this.length;
@@ -9247,36 +9282,36 @@
       else
         return this.left.lineAt(rightOffset, subQuery, oracle, top3, offset).join(base2);
     }
-    forEachLine(from, to, oracle, top3, offset, f) {
+    forEachLine(from2, to, oracle, top3, offset, f) {
       let rightTop = top3 + this.left.height, rightOffset = offset + this.left.length + this.break;
       if (this.break) {
-        if (from < rightOffset)
-          this.left.forEachLine(from, to, oracle, top3, offset, f);
+        if (from2 < rightOffset)
+          this.left.forEachLine(from2, to, oracle, top3, offset, f);
         if (to >= rightOffset)
-          this.right.forEachLine(from, to, oracle, rightTop, rightOffset, f);
+          this.right.forEachLine(from2, to, oracle, rightTop, rightOffset, f);
       } else {
         let mid = this.lineAt(rightOffset, QueryType.ByPos, oracle, top3, offset);
-        if (from < mid.from)
-          this.left.forEachLine(from, Math.min(to, mid.from - 1), oracle, top3, offset, f);
-        if (mid.to >= from && mid.from <= to)
+        if (from2 < mid.from)
+          this.left.forEachLine(from2, Math.min(to, mid.from - 1), oracle, top3, offset, f);
+        if (mid.to >= from2 && mid.from <= to)
           f(mid);
         if (to > mid.to)
-          this.right.forEachLine(Math.max(from, mid.to + 1), to, oracle, rightTop, rightOffset, f);
+          this.right.forEachLine(Math.max(from2, mid.to + 1), to, oracle, rightTop, rightOffset, f);
       }
     }
-    replace(from, to, nodes) {
+    replace(from2, to, nodes) {
       let rightStart = this.left.length + this.break;
       if (to < rightStart)
-        return this.balanced(this.left.replace(from, to, nodes), this.right);
-      if (from > this.left.length)
-        return this.balanced(this.left, this.right.replace(from - rightStart, to - rightStart, nodes));
+        return this.balanced(this.left.replace(from2, to, nodes), this.right);
+      if (from2 > this.left.length)
+        return this.balanced(this.left, this.right.replace(from2 - rightStart, to - rightStart, nodes));
       let result = [];
-      if (from > 0)
-        this.decomposeLeft(from, result);
+      if (from2 > 0)
+        this.decomposeLeft(from2, result);
       let left = result.length;
       for (let node of nodes)
         result.push(node);
-      if (from > 0)
+      if (from2 > 0)
         mergeGaps(result, left - 1);
       if (to < this.length) {
         let right = result.length;
@@ -9298,13 +9333,13 @@
       if (to > left)
         this.right.decomposeLeft(to - left, result);
     }
-    decomposeRight(from, result) {
+    decomposeRight(from2, result) {
       let left = this.left.length, right = left + this.break;
-      if (from >= right)
-        return this.right.decomposeRight(from - right, result);
-      if (from < left)
-        this.left.decomposeRight(from, result);
-      if (this.break && from < right)
+      if (from2 >= right)
+        return this.right.decomposeRight(from2 - right, result);
+      if (from2 < left)
+        this.left.decomposeRight(from2, result);
+      if (this.break && from2 < right)
         result.push(null);
       result.push(this.right);
     }
@@ -9374,20 +9409,20 @@
       }
       this.pos = to;
     }
-    point(from, to, deco) {
-      if (from < to || deco.heightRelevant) {
+    point(from2, to, deco) {
+      if (from2 < to || deco.heightRelevant) {
         let height = deco.widget ? deco.widget.estimatedHeight : 0;
         let breaks = deco.widget ? deco.widget.lineBreaks : 0;
         if (height < 0)
           height = this.oracle.lineHeight;
-        let len = to - from;
+        let len = to - from2;
         if (deco.block) {
           this.addBlock(new HeightMapBlock(len, height, deco));
         } else if (len || breaks || height >= relevantWidgetHeight) {
           this.addLineDeco(height, breaks, len);
         }
-      } else if (to > from) {
-        this.span(from, to);
+      } else if (to > from2) {
+        this.span(from2, to);
       }
       if (this.lineEnd > -1 && this.lineEnd < this.pos)
         this.lineEnd = this.oracle.doc.lineAt(this.pos).to;
@@ -9395,21 +9430,21 @@
     enterLine() {
       if (this.lineStart > -1)
         return;
-      let { from, to } = this.oracle.doc.lineAt(this.pos);
-      this.lineStart = from;
+      let { from: from2, to } = this.oracle.doc.lineAt(this.pos);
+      this.lineStart = from2;
       this.lineEnd = to;
-      if (this.writtenTo < from) {
-        if (this.writtenTo < from - 1 || this.nodes[this.nodes.length - 1] == null)
-          this.nodes.push(this.blankContent(this.writtenTo, from - 1));
+      if (this.writtenTo < from2) {
+        if (this.writtenTo < from2 - 1 || this.nodes[this.nodes.length - 1] == null)
+          this.nodes.push(this.blankContent(this.writtenTo, from2 - 1));
         this.nodes.push(null);
       }
-      if (this.pos > from)
-        this.nodes.push(new HeightMapText(this.pos - from, -1, 0));
+      if (this.pos > from2)
+        this.nodes.push(new HeightMapText(this.pos - from2, -1, 0));
       this.writtenTo = this.pos;
     }
-    blankContent(from, to) {
-      let gap = new HeightMapGap(to - from);
-      if (this.oracle.doc.lineAt(from).to == to)
+    blankContent(from2, to) {
+      let gap = new HeightMapGap(to - from2);
+      if (this.oracle.doc.lineAt(from2).to == to)
         gap.flags |= 4;
       return gap;
     }
@@ -9440,13 +9475,13 @@
       line.breaks += breaks;
       this.writtenTo = this.pos = this.pos + length;
     }
-    finish(from) {
+    finish(from2) {
       let last2 = this.nodes.length == 0 ? null : this.nodes[this.nodes.length - 1];
       if (this.lineStart > -1 && !(last2 instanceof HeightMapText) && !this.isCovered)
         this.nodes.push(new HeightMapText(0, -1, 0));
       else if (this.writtenTo < this.pos || last2 == null)
         this.nodes.push(this.blankContent(this.writtenTo, this.pos));
-      let pos = from;
+      let pos = from2;
       for (let node of this.nodes) {
         if (node instanceof HeightMapText)
           node.updateHeight(this.oracle, pos);
@@ -9459,15 +9494,15 @@
     // The returned array uses null to indicate line breaks, but never
     // starts or ends in a line break, or has multiple line breaks next
     // to each other.
-    static build(oracle, decorations2, from, to) {
-      let builder = new _NodeBuilder(from, oracle);
-      RangeSet.spans(decorations2, from, to, builder, 0);
-      return builder.finish(from);
+    static build(oracle, decorations2, from2, to) {
+      let builder = new _NodeBuilder(from2, oracle);
+      RangeSet.spans(decorations2, from2, to, builder, 0);
+      return builder.finish(from2);
     }
   };
-  function heightRelevantDecoChanges(a, b, diff) {
+  function heightRelevantDecoChanges(a, b, diff2) {
     let comp = new DecorationComparator2();
-    RangeSet.compare(a, b, diff, comp, 0);
+    RangeSet.compare(a, b, diff2, comp, 0);
     return comp.changes;
   }
   var DecorationComparator2 = class {
@@ -9476,9 +9511,9 @@
     }
     compareRange() {
     }
-    comparePoint(from, to, a, b) {
-      if (from < to || a && a.heightRelevant || b && b.heightRelevant)
-        addRange(from, to, this.changes, 5);
+    comparePoint(from2, to, a, b) {
+      if (from2 < to || a && a.heightRelevant || b && b.heightRelevant)
+        addRange(from2, to, this.changes, 5);
     }
   };
   function visiblePixelRange(dom, paddingTop) {
@@ -9524,8 +9559,8 @@
     };
   }
   var LineGap = class {
-    constructor(from, to, size, displaySize) {
-      this.from = from;
+    constructor(from2, to, size, displaySize) {
+      this.from = from2;
       this.to = to;
       this.size = size;
       this.displaySize = displaySize;
@@ -9614,9 +9649,9 @@
       let viewports = [this.viewport], { main } = this.state.selection;
       for (let i2 = 0; i2 <= 1; i2++) {
         let pos = i2 ? main.head : main.anchor;
-        if (!viewports.some(({ from, to }) => pos >= from && pos <= to)) {
-          let { from, to } = this.lineBlockAt(pos);
-          viewports.push(new Viewport(from, to));
+        if (!viewports.some(({ from: from2, to }) => pos >= from2 && pos <= to)) {
+          let { from: from2, to } = this.lineBlockAt(pos);
+          viewports.push(new Viewport(from2, to));
         }
       }
       this.viewports = viewports.sort((a, b) => a.from - b.from);
@@ -9805,18 +9840,18 @@
       return viewport;
     }
     mapViewport(viewport, changes) {
-      let from = changes.mapPos(viewport.from, -1), to = changes.mapPos(viewport.to, 1);
-      return new Viewport(this.heightMap.lineAt(from, QueryType.ByPos, this.heightOracle, 0, 0).from, this.heightMap.lineAt(to, QueryType.ByPos, this.heightOracle, 0, 0).to);
+      let from2 = changes.mapPos(viewport.from, -1), to = changes.mapPos(viewport.to, 1);
+      return new Viewport(this.heightMap.lineAt(from2, QueryType.ByPos, this.heightOracle, 0, 0).from, this.heightMap.lineAt(to, QueryType.ByPos, this.heightOracle, 0, 0).to);
     }
     // Checks if a given viewport covers the visible part of the
     // document and not too much beyond that.
-    viewportIsAppropriate({ from, to }, bias = 0) {
+    viewportIsAppropriate({ from: from2, to }, bias = 0) {
       if (!this.inView)
         return true;
-      let { top: top3 } = this.heightMap.lineAt(from, QueryType.ByPos, this.heightOracle, 0, 0);
+      let { top: top3 } = this.heightMap.lineAt(from2, QueryType.ByPos, this.heightOracle, 0, 0);
       let { bottom } = this.heightMap.lineAt(to, QueryType.ByPos, this.heightOracle, 0, 0);
       let { visibleTop, visibleBottom } = this;
-      return (from == 0 || top3 <= visibleTop - Math.max(10, Math.min(
+      return (from2 == 0 || top3 <= visibleTop - Math.max(10, Math.min(
         -bias,
         250
         /* VP.MaxCoverMargin */
@@ -9848,29 +9883,29 @@
       if (this.defaultTextDirection != Direction.LTR && !wrapping)
         return [];
       let gaps = [];
-      let addGap = (from, to, line, structure) => {
-        if (to - from < halfMargin)
+      let addGap = (from2, to, line, structure) => {
+        if (to - from2 < halfMargin)
           return;
         let sel = this.state.selection.main, avoid = [sel.from];
         if (!sel.empty)
           avoid.push(sel.to);
         for (let pos of avoid) {
-          if (pos > from && pos < to) {
-            addGap(from, pos - 10, line, structure);
+          if (pos > from2 && pos < to) {
+            addGap(from2, pos - 10, line, structure);
             addGap(pos + 10, to, line, structure);
             return;
           }
         }
-        let gap = find(current, (gap2) => gap2.from >= line.from && gap2.to <= line.to && Math.abs(gap2.from - from) < halfMargin && Math.abs(gap2.to - to) < halfMargin && !avoid.some((pos) => gap2.from < pos && gap2.to > pos));
+        let gap = find(current, (gap2) => gap2.from >= line.from && gap2.to <= line.to && Math.abs(gap2.from - from2) < halfMargin && Math.abs(gap2.to - to) < halfMargin && !avoid.some((pos) => gap2.from < pos && gap2.to > pos));
         if (!gap) {
-          if (to < line.to && mayMeasure && wrapping && mayMeasure.visibleRanges.some((r) => r.from <= to && r.to >= to)) {
+          if (to < line.to && mayMeasure && wrapping && mayMeasure.visibleRanges.some((r2) => r2.from <= to && r2.to >= to)) {
             let lineStart = mayMeasure.moveToLineBoundary(EditorSelection.cursor(to), false, true).head;
-            if (lineStart > from)
+            if (lineStart > from2)
               to = lineStart;
           }
-          let size = this.gapSize(line, from, to, structure);
+          let size = this.gapSize(line, from2, to, structure);
           let displaySize = wrapping || size < 2e6 ? size : 2e6;
-          gap = new LineGap(from, to, size, displaySize);
+          gap = new LineGap(from2, to, size, displaySize);
         }
         gaps.push(gap);
       };
@@ -9932,8 +9967,8 @@
       }
       return gaps;
     }
-    gapSize(line, from, to, structure) {
-      let fraction = findFraction(structure, to) - findFraction(structure, from);
+    gapSize(line, from2, to, structure) {
+      let fraction = findFraction(structure, to) - findFraction(structure, from2);
       if (this.heightOracle.lineWrapping) {
         return line.height * fraction;
       } else {
@@ -9952,8 +9987,8 @@
         deco = deco.concat(this.lineGapDeco);
       let ranges = [];
       RangeSet.spans(deco, this.viewport.from, this.viewport.to, {
-        span(from, to) {
-          ranges.push({ from, to });
+        span(from2, to) {
+          ranges.push({ from: from2, to });
         },
         point() {
         }
@@ -9998,20 +10033,20 @@
     }
   };
   var Viewport = class {
-    constructor(from, to) {
-      this.from = from;
+    constructor(from2, to) {
+      this.from = from2;
       this.to = to;
     }
   };
-  function lineStructure(from, to, stateDeco) {
-    let ranges = [], pos = from, total = 0;
-    RangeSet.spans(stateDeco, from, to, {
+  function lineStructure(from2, to, stateDeco) {
+    let ranges = [], pos = from2, total = 0;
+    RangeSet.spans(stateDeco, from2, to, {
       span() {
       },
-      point(from2, to2) {
-        if (from2 > pos) {
-          ranges.push({ from: pos, to: from2 });
-          total += from2 - pos;
+      point(from3, to2) {
+        if (from3 > pos) {
+          ranges.push({ from: pos, to: from3 });
+          total += from3 - pos;
         }
         pos = to2;
       }
@@ -10029,20 +10064,20 @@
       return ranges[ranges.length - 1].to;
     let dist2 = Math.floor(total * ratio);
     for (let i2 = 0; ; i2++) {
-      let { from, to } = ranges[i2], size = to - from;
+      let { from: from2, to } = ranges[i2], size = to - from2;
       if (dist2 <= size)
-        return from + dist2;
+        return from2 + dist2;
       dist2 -= size;
     }
   }
   function findFraction(structure, pos) {
     let counted = 0;
-    for (let { from, to } of structure.ranges) {
+    for (let { from: from2, to } of structure.ranges) {
       if (pos <= to) {
-        counted += pos - from;
+        counted += pos - from2;
         break;
       }
-      counted += to - from;
+      counted += to - from2;
     }
     return counted / structure.total;
   }
@@ -10078,11 +10113,11 @@
     }
     static get(oracle, heightMap, viewports) {
       let vpHeight = 0, base2 = 0, domBase = 0;
-      let vps = viewports.map(({ from, to }) => {
-        let top3 = heightMap.lineAt(from, QueryType.ByPos, oracle, 0, 0).top;
+      let vps = viewports.map(({ from: from2, to }) => {
+        let top3 = heightMap.lineAt(from2, QueryType.ByPos, oracle, 0, 0).top;
         let bottom = heightMap.lineAt(to, QueryType.ByPos, oracle, 0, 0).bottom;
         vpHeight += bottom - top3;
-        return { from, to, top: top3, bottom, domTop: 0, domBottom: 0 };
+        return { from: from2, to, top: top3, bottom, domTop: 0, domBottom: 0 };
       });
       if (heightMap.height - vpHeight < 10)
         return IdScaler;
@@ -10737,32 +10772,32 @@
         this.queue = [];
         this.view.viewState.setMustMeasure();
       }
-      let from = -1, to = -1, typeOver = false;
+      let from2 = -1, to = -1, typeOver = false;
       for (let record of records) {
         let range = this.readMutation(record);
         if (!range)
           continue;
         if (range.typeOver)
           typeOver = true;
-        if (from == -1) {
-          ({ from, to } = range);
+        if (from2 == -1) {
+          ({ from: from2, to } = range);
         } else {
-          from = Math.min(range.from, from);
+          from2 = Math.min(range.from, from2);
           to = Math.max(range.to, to);
         }
       }
-      return { from, to, typeOver };
+      return { from: from2, to, typeOver };
     }
     readChange() {
-      let { from, to, typeOver } = this.processRecords();
+      let { from: from2, to, typeOver } = this.processRecords();
       let newSel = this.selectionChanged && hasSelection(this.dom, this.selectionRange);
-      if (from < 0 && !newSel)
+      if (from2 < 0 && !newSel)
         return null;
-      if (from > -1)
+      if (from2 > -1)
         this.lastChange = Date.now();
       this.view.inputState.lastFocusTime = 0;
       this.selectionChanged = false;
-      let change = new DOMChange(this.view, from, to, typeOver);
+      let change = new DOMChange(this.view, from2, to, typeOver);
       this.view.docView.domChanged = { newSel: change.newSel ? change.newSel.main : null };
       return change;
     }
@@ -10909,28 +10944,28 @@
       });
       this.handlers.textupdate = (e) => {
         let main = view.state.selection.main, { anchor, head } = main;
-        let from = this.toEditorPos(e.updateRangeStart), to = this.toEditorPos(e.updateRangeEnd);
+        let from2 = this.toEditorPos(e.updateRangeStart), to = this.toEditorPos(e.updateRangeEnd);
         if (view.inputState.composing >= 0 && !this.composing)
-          this.composing = { contextBase: e.updateRangeStart, editorBase: from, drifted: false };
-        let deletes = to - from > e.text.length;
-        if (from == this.from && anchor < this.from)
-          from = anchor;
+          this.composing = { contextBase: e.updateRangeStart, editorBase: from2, drifted: false };
+        let deletes = to - from2 > e.text.length;
+        if (from2 == this.from && anchor < this.from)
+          from2 = anchor;
         else if (to == this.to && anchor > this.to)
           to = anchor;
-        let diff = findDiff(view.state.sliceDoc(from, to), e.text, (deletes ? main.from : main.to) - from, deletes ? "end" : null);
-        if (!diff) {
+        let diff2 = findDiff(view.state.sliceDoc(from2, to), e.text, (deletes ? main.from : main.to) - from2, deletes ? "end" : null);
+        if (!diff2) {
           let newSel = EditorSelection.single(this.toEditorPos(e.selectionStart), this.toEditorPos(e.selectionEnd));
           if (!sameSelPos(newSel, main))
             view.dispatch({ selection: newSel, userEvent: "select" });
           return;
         }
         let change = {
-          from: diff.from + from,
-          to: diff.toA + from,
-          insert: Text.of(e.text.slice(diff.from, diff.toB).split("\n"))
+          from: diff2.from + from2,
+          to: diff2.toA + from2,
+          insert: Text.of(e.text.slice(diff2.from, diff2.toB).split("\n"))
         };
         if ((browser.mac || browser.android) && change.from == head - 1 && /^\. ?$/.test(e.text) && view.contentDOM.getAttribute("autocorrect") == "off")
-          change = { from, to, insert: Text.of([e.text.replace(".", " ")]) };
+          change = { from: from2, to, insert: Text.of([e.text.replace(".", " ")]) };
         this.pendingContextChange = change;
         if (!view.state.readOnly) {
           let newLen = this.to - this.from + (change.to - change.from + change.insert.length);
@@ -10957,10 +10992,10 @@
         for (let format of e.getTextFormats()) {
           let lineStyle = format.underlineStyle, thickness = format.underlineThickness;
           if (!/none/i.test(lineStyle) && !/none/i.test(thickness)) {
-            let from = this.toEditorPos(format.rangeStart), to = this.toEditorPos(format.rangeEnd);
-            if (from < to) {
+            let from2 = this.toEditorPos(format.rangeStart), to = this.toEditorPos(format.rangeEnd);
+            if (from2 < to) {
               let style = `text-decoration: underline ${/^[a-z]/.test(lineStyle) ? lineStyle + " " : lineStyle == "Dashed" ? "dashed " : lineStyle == "Squiggle" ? "wavy " : ""}${/thin/i.test(thickness) ? 1 : 2}px`;
-              deco.push(Decoration.mark({ attributes: { style } }).range(from, to));
+              deco.push(Decoration.mark({ attributes: { style } }).range(from2, to));
             }
           }
         }
@@ -11076,12 +11111,12 @@
     }
     toEditorPos(contextPos, clipLen = this.to - this.from) {
       contextPos = Math.min(contextPos, clipLen);
-      let c = this.composing;
-      return c && c.drifted ? c.editorBase + (contextPos - c.contextBase) : contextPos + this.from;
+      let c2 = this.composing;
+      return c2 && c2.drifted ? c2.editorBase + (contextPos - c2.contextBase) : contextPos + this.from;
     }
     toContextPos(editorPos) {
-      let c = this.composing;
-      return c && c.drifted ? c.contextBase + (editorPos - c.editorBase) : editorPos - this.from;
+      let c2 = this.composing;
+      return c2 && c2.drifted ? c2.contextBase + (editorPos - c2.editorBase) : editorPos - this.from;
     }
     destroy() {
       for (let event in this.handlers)
@@ -11479,15 +11514,15 @@
                 continue;
               } else {
                 let newAnchorHeight = scrollAnchorPos < 0 ? this.viewState.heightMap.height : this.viewState.lineBlockAt(scrollAnchorPos).top;
-                let diff = newAnchorHeight / this.viewState.scaleY - scrollAnchorHeight / scrollScale;
-                if ((diff > 1 || diff < -1) && !(browser.ios && this.inputState.lastIOSMomentumScroll > Date.now() - 100) && (scroll == this.scrollDOM || this.hasFocus || Math.max(this.inputState.lastWheelEvent, this.inputState.lastTouchTime) > Date.now() - 100)) {
-                  scrollOffset = scrollOffset + diff;
+                let diff2 = newAnchorHeight / this.viewState.scaleY - scrollAnchorHeight / scrollScale;
+                if ((diff2 > 1 || diff2 < -1) && !(browser.ios && this.inputState.lastIOSMomentumScroll > Date.now() - 100) && (scroll == this.scrollDOM || this.hasFocus || Math.max(this.inputState.lastWheelEvent, this.inputState.lastTouchTime) > Date.now() - 100)) {
+                  scrollOffset = scrollOffset + diff2;
                   if (!scroll)
-                    this.win.scrollBy(0, diff);
+                    this.win.scrollBy(0, diff2);
                   else if (scrollAnchorPos < 0)
                     scroll.scrollTop = scroll.scrollHeight;
                   else
-                    scroll.scrollTop += diff;
+                    scroll.scrollTop += diff2;
                   scrollAnchorHeight = -1;
                   continue;
                 }
@@ -12006,8 +12041,8 @@
     `&light` when a light theme is active).
     */
     static theme(spec, options) {
-      let prefix = StyleModule.newName();
-      let result = [theme.of(prefix), styleModule.of(buildTheme(`.${prefix}`, spec))];
+      let prefix2 = StyleModule.newName();
+      let result = [theme.of(prefix2), styleModule.of(buildTheme(`.${prefix2}`, spec))];
       if (options && options.dark)
         result.push(darkTheme.of(true));
       return result;
@@ -12074,8 +12109,8 @@
   var MaxBidiLine = 4096;
   var BadMeasure = {};
   var CachedOrder = class _CachedOrder {
-    constructor(from, to, dir, isolates, fresh, order) {
-      this.from = from;
+    constructor(from2, to, dir, isolates, fresh, order) {
+      this.from = from2;
       this.to = to;
       this.dir = dir;
       this.isolates = isolates;
@@ -12083,7 +12118,7 @@
       this.order = order;
     }
     static update(cache, changes) {
-      if (changes.empty && !cache.some((c) => c.fresh))
+      if (changes.empty && !cache.some((c2) => c2.fresh))
         return cache;
       let result = [], lastDir = cache.length ? cache[cache.length - 1].dir : Direction.LTR;
       for (let i2 = Math.max(0, cache.length - 10); i2 < cache.length; i2++) {
@@ -12162,6 +12197,9 @@
       Keymaps.set(bindings, map = buildKeymap(bindings.reduce((a, b) => a.concat(b), [])));
     return map;
   }
+  function runScopeHandlers(view, event, scope) {
+    return runHandlers(getKeymap(view.state), event, view, scope);
+  }
   var storedPrefix = null;
   var PrefixTimeout = 4e3;
   function buildKeymap(bindings, platform = currentPlatform) {
@@ -12174,19 +12212,19 @@
       else if (current != is)
         throw new Error("Key binding " + name2 + " is used both as a regular binding and as a multi-stroke prefix");
     };
-    let add = (scope, key, command2, preventDefault, stopPropagation) => {
+    let add2 = (scope, key, command2, preventDefault, stopPropagation) => {
       var _a2, _b;
       let scopeObj = bound[scope] || (bound[scope] = /* @__PURE__ */ Object.create(null));
       let parts = key.split(/ (?!$)/).map((k) => normalizeKeyName(k, platform));
       for (let i2 = 1; i2 < parts.length; i2++) {
-        let prefix = parts.slice(0, i2).join(" ");
-        checkPrefix(prefix, true);
-        if (!scopeObj[prefix])
-          scopeObj[prefix] = {
+        let prefix2 = parts.slice(0, i2).join(" ");
+        checkPrefix(prefix2, true);
+        if (!scopeObj[prefix2])
+          scopeObj[prefix2] = {
             preventDefault: true,
             stopPropagation: false,
             run: [(view) => {
-              let ourObj = storedPrefix = { view, prefix, scope };
+              let ourObj = storedPrefix = { view, prefix: prefix2, scope };
               setTimeout(() => {
                 if (storedPrefix == ourObj)
                   storedPrefix = null;
@@ -12224,9 +12262,9 @@
       if (!name2)
         continue;
       for (let scope of scopes) {
-        add(scope, name2, b.run, b.preventDefault, b.stopPropagation);
+        add2(scope, name2, b.run, b.preventDefault, b.stopPropagation);
         if (b.shift)
-          add(scope, "Shift-" + name2, b.shift, b.preventDefault, b.stopPropagation);
+          add2(scope, "Shift-" + name2, b.shift, b.preventDefault, b.stopPropagation);
       }
     }
     return bound;
@@ -12236,9 +12274,9 @@
     currentKeyEvent = event;
     let name2 = keyName(event);
     let charCode = codePointAt2(name2, 0), isChar = codePointSize2(charCode) == name2.length && name2 != " ";
-    let prefix = "", handled = false, prevented = false, stopPropagation = false;
+    let prefix2 = "", handled = false, prevented = false, stopPropagation = false;
     if (storedPrefix && storedPrefix.view == view && storedPrefix.scope == scope) {
-      prefix = storedPrefix.prefix + " ";
+      prefix2 = storedPrefix.prefix + " ";
       if (modifierCodes.indexOf(event.keyCode) < 0) {
         prevented = true;
         storedPrefix = null;
@@ -12266,17 +12304,17 @@
     };
     let scopeObj = map[scope], baseName, shiftName;
     if (scopeObj) {
-      if (runFor(scopeObj[prefix + modifiers(name2, event, !isChar)])) {
+      if (runFor(scopeObj[prefix2 + modifiers(name2, event, !isChar)])) {
         handled = true;
       } else if (isChar && (event.altKey || event.metaKey || event.ctrlKey) && // Ctrl-Alt may be used for AltGr on Windows
       !(browser.windows && event.ctrlKey && event.altKey) && // Alt-combinations on macOS tend to be typed characters
       !(browser.mac && event.altKey && !(event.ctrlKey || event.metaKey)) && (baseName = base[event.keyCode]) && baseName != name2) {
-        if (runFor(scopeObj[prefix + modifiers(baseName, event, true)])) {
+        if (runFor(scopeObj[prefix2 + modifiers(baseName, event, true)])) {
           handled = true;
-        } else if (event.shiftKey && (shiftName = shift[event.keyCode]) != name2 && shiftName != baseName && runFor(scopeObj[prefix + modifiers(shiftName, event, false)])) {
+        } else if (event.shiftKey && (shiftName = shift[event.keyCode]) != name2 && shiftName != baseName && runFor(scopeObj[prefix2 + modifiers(shiftName, event, false)])) {
           handled = true;
         }
-      } else if (isChar && event.shiftKey && runFor(scopeObj[prefix + modifiers(name2, event, true)])) {
+      } else if (isChar && event.shiftKey && runFor(scopeObj[prefix2 + modifiers(name2, event, true)])) {
         handled = true;
       }
       if (!handled && runFor(scopeObj._any))
@@ -12362,17 +12400,17 @@
   function rectanglesForRange(view, className, range) {
     if (range.to <= view.viewport.from || range.from >= view.viewport.to)
       return [];
-    let from = Math.max(range.from, view.viewport.from), to = Math.min(range.to, view.viewport.to);
+    let from2 = Math.max(range.from, view.viewport.from), to = Math.min(range.to, view.viewport.to);
     let ltr = view.textDirection == Direction.LTR;
     let content2 = view.contentDOM, contentRect = content2.getBoundingClientRect(), base2 = getBase(view);
     let lineElt = content2.querySelector(".cm-line"), lineStyle = lineElt && window.getComputedStyle(lineElt);
     let leftSide = contentRect.left + (lineStyle ? parseInt(lineStyle.paddingLeft) + Math.min(0, parseInt(lineStyle.textIndent)) : 0);
     let rightSide = contentRect.right - (lineStyle ? parseInt(lineStyle.paddingRight) : 0);
-    let startBlock = blockAt(view, from, 1), endBlock = blockAt(view, to, -1);
+    let startBlock = blockAt(view, from2, 1), endBlock = blockAt(view, to, -1);
     let visualStart = startBlock.type == BlockType.Text ? startBlock : null;
     let visualEnd = endBlock.type == BlockType.Text ? endBlock : null;
     if (visualStart && (view.lineWrapping || startBlock.widgetLineBreaks))
-      visualStart = wrappedLine(view, from, 1, visualStart);
+      visualStart = wrappedLine(view, from2, 1, visualStart);
     if (visualEnd && (view.lineWrapping || endBlock.widgetLineBreaks))
       visualEnd = wrappedLine(view, to, -1, visualEnd);
     if (visualStart && visualEnd && visualStart.from == visualEnd.from && visualStart.to == visualEnd.to) {
@@ -12396,10 +12434,10 @@
         pieces2.push(piece(horizontal[i2], top3, horizontal[i2 + 1], bottom));
       return pieces2;
     }
-    function drawForLine(from2, to2, line) {
+    function drawForLine(from3, to2, line) {
       let top3 = 1e9, bottom = -1e9, horizontal = [];
-      function addSpan(from3, fromOpen, to3, toOpen, dir) {
-        let fromCoords = view.coordsAtPos(from3, from3 == line.to ? -2 : 2);
+      function addSpan(from4, fromOpen, to3, toOpen, dir) {
+        let fromCoords = view.coordsAtPos(from4, from4 == line.to ? -2 : 2);
         let toCoords = view.coordsAtPos(to3, to3 == line.from ? 2 : -2);
         if (!fromCoords || !toCoords)
           return;
@@ -12410,17 +12448,17 @@
         else
           horizontal.push(!ltr && toOpen ? leftSide : toCoords.left, !ltr && fromOpen ? rightSide : fromCoords.right);
       }
-      let start = from2 !== null && from2 !== void 0 ? from2 : line.from, end = to2 !== null && to2 !== void 0 ? to2 : line.to;
-      for (let r of view.visibleRanges)
-        if (r.to > start && r.from < end) {
-          for (let pos = Math.max(r.from, start), endPos = Math.min(r.to, end); ; ) {
+      let start = from3 !== null && from3 !== void 0 ? from3 : line.from, end = to2 !== null && to2 !== void 0 ? to2 : line.to;
+      for (let r2 of view.visibleRanges)
+        if (r2.to > start && r2.from < end) {
+          for (let pos = Math.max(r2.from, start), endPos = Math.min(r2.to, end); ; ) {
             let docLine = view.state.doc.lineAt(pos);
             for (let span of view.bidiSpans(docLine)) {
               let spanFrom = span.from + docLine.from, spanTo = span.to + docLine.from;
               if (spanFrom >= endPos)
                 break;
               if (spanTo > pos)
-                addSpan(Math.max(spanFrom, pos), from2 == null && spanFrom <= start, Math.min(spanTo, endPos), to2 == null && spanTo >= end, span.dir);
+                addSpan(Math.max(spanFrom, pos), from3 == null && spanFrom <= start, Math.min(spanTo, endPos), to2 == null && spanTo >= end, span.dir);
             }
             pos = docLine.to + 1;
             if (pos >= endPos)
@@ -12428,7 +12466,7 @@
           }
         }
       if (horizontal.length == 0)
-        addSpan(start, from2 == null, end, to2 == null, view.textDirection);
+        addSpan(start, from3 == null, end, to2 == null, view.textDirection);
       return { top: top3, bottom, horizontal };
     }
     function drawForWidget(block, top3) {
@@ -12553,11 +12591,11 @@
     markers(view) {
       let { state } = view, conf = state.facet(selectionConfig);
       let cursors = [];
-      for (let r of state.selection.ranges) {
-        let prim = r == state.selection.main;
-        if (r.empty || conf.drawRangeCursor && !(prim && browser.ios && conf.iosSelectionHandles)) {
+      for (let r2 of state.selection.ranges) {
+        let prim = r2 == state.selection.main;
+        if (r2.empty || conf.drawRangeCursor && !(prim && browser.ios && conf.iosSelectionHandles)) {
           let className = prim ? "cm-cursor cm-cursor-primary" : "cm-cursor cm-cursor-secondary";
-          let cursor = r.empty ? r : EditorSelection.cursor(r.head, r.assoc);
+          let cursor = r2.empty ? r2 : EditorSelection.cursor(r2.head, r2.assoc);
           for (let piece of RectangleMarker.forRange(view, className, cursor))
             cursors.push(piece);
         }
@@ -12584,9 +12622,9 @@
     above: false,
     markers(view) {
       let markers = [], { main, ranges } = view.state.selection;
-      for (let r of ranges)
-        if (!r.empty && (drawMainRange || r != main)) {
-          for (let marker of RectangleMarker.forRange(view, "cm-selectionBackground", r))
+      for (let r2 of ranges)
+        if (!r2.empty && (drawMainRange || r2 != main)) {
+          for (let marker of RectangleMarker.forRange(view, "cm-selectionBackground", r2))
             markers.push(marker);
         }
       if (browser.ios && !main.empty && view.state.facet(selectionConfig).iosSelectionHandles) {
@@ -12637,8 +12675,8 @@
     }
     getDeco(view) {
       let lastLineStart = -1, deco = [];
-      for (let r of view.state.selection.ranges) {
-        let line = view.lineBlockAt(r.head);
+      for (let r2 of view.state.selection.ranges) {
+        let line = view.lineBlockAt(r2.head);
         if (line.from > lastLineStart) {
           deco.push(lineDeco.range(line.from));
           lastLineStart = line.from;
@@ -12711,6 +12749,273 @@
       }
     }
   });
+  var panelConfig = /* @__PURE__ */ Facet.define({
+    combine(configs) {
+      let topContainer, bottomContainer;
+      for (let c2 of configs) {
+        topContainer = topContainer || c2.topContainer;
+        bottomContainer = bottomContainer || c2.bottomContainer;
+      }
+      return { topContainer, bottomContainer };
+    }
+  });
+  function getPanel(view, panel) {
+    let plugin = view.plugin(panelPlugin);
+    let index = plugin ? plugin.specs.indexOf(panel) : -1;
+    return index > -1 ? plugin.panels[index] : null;
+  }
+  var panelPlugin = /* @__PURE__ */ ViewPlugin.fromClass(class {
+    constructor(view) {
+      this.input = view.state.facet(showPanel);
+      this.specs = this.input.filter((s) => s);
+      this.panels = this.specs.map((spec) => spec(view));
+      let conf = view.state.facet(panelConfig);
+      this.top = new PanelGroup(view, true, conf.topContainer);
+      this.bottom = new PanelGroup(view, false, conf.bottomContainer);
+      this.top.sync(this.panels.filter((p) => p.top));
+      this.bottom.sync(this.panels.filter((p) => !p.top));
+      for (let p of this.panels) {
+        p.dom.classList.add("cm-panel");
+        if (p.mount)
+          p.mount();
+      }
+    }
+    update(update) {
+      let conf = update.state.facet(panelConfig);
+      if (this.top.container != conf.topContainer) {
+        this.top.sync([]);
+        this.top = new PanelGroup(update.view, true, conf.topContainer);
+      }
+      if (this.bottom.container != conf.bottomContainer) {
+        this.bottom.sync([]);
+        this.bottom = new PanelGroup(update.view, false, conf.bottomContainer);
+      }
+      this.top.syncClasses();
+      this.bottom.syncClasses();
+      let input = update.state.facet(showPanel);
+      if (input != this.input) {
+        let specs = input.filter((x) => x);
+        let panels = [], top3 = [], bottom = [], mount = [];
+        for (let spec of specs) {
+          let known = this.specs.indexOf(spec), panel;
+          if (known < 0) {
+            panel = spec(update.view);
+            mount.push(panel);
+          } else {
+            panel = this.panels[known];
+            if (panel.update)
+              panel.update(update);
+          }
+          panels.push(panel);
+          (panel.top ? top3 : bottom).push(panel);
+        }
+        this.specs = specs;
+        this.panels = panels;
+        this.top.sync(top3);
+        this.bottom.sync(bottom);
+        for (let p of mount) {
+          p.dom.classList.add("cm-panel");
+          if (p.mount)
+            p.mount();
+        }
+      } else {
+        for (let p of this.panels)
+          if (p.update)
+            p.update(update);
+      }
+    }
+    destroy() {
+      this.top.sync([]);
+      this.bottom.sync([]);
+    }
+  }, {
+    provide: (plugin) => EditorView.coveredMargins.of((view) => {
+      let value = view.plugin(plugin);
+      if (!value)
+        return null;
+      let top3, bottom, elt;
+      if (value.top.dom && !value.top.container) {
+        top3 = value.top.dom.getBoundingClientRect().bottom;
+        elt = value.top.dom;
+      }
+      if (value.bottom.dom && !value.bottom.container) {
+        bottom = value.bottom.dom.getBoundingClientRect().top;
+        elt = value.bottom.dom;
+      }
+      return elt ? { top: top3, bottom, elt } : null;
+    })
+  });
+  var PanelGroup = class {
+    constructor(view, top3, container) {
+      this.view = view;
+      this.top = top3;
+      this.container = container;
+      this.dom = void 0;
+      this.classes = "";
+      this.panels = [];
+      this.syncClasses();
+    }
+    sync(panels) {
+      for (let p of this.panels)
+        if (p.destroy && panels.indexOf(p) < 0)
+          p.destroy();
+      this.panels = panels;
+      this.syncDOM();
+    }
+    syncDOM() {
+      if (this.panels.length == 0) {
+        if (this.dom) {
+          this.dom.remove();
+          this.dom = void 0;
+        }
+        return;
+      }
+      if (!this.dom) {
+        this.dom = document.createElement("div");
+        this.dom.className = this.top ? "cm-panels cm-panels-top" : "cm-panels cm-panels-bottom";
+        let parent = this.container || this.view.dom;
+        parent.insertBefore(this.dom, this.top ? parent.firstChild : null);
+      }
+      let curDOM = this.dom.firstChild;
+      for (let panel of this.panels) {
+        if (panel.dom.parentNode == this.dom) {
+          while (curDOM != panel.dom)
+            curDOM = rm(curDOM);
+          curDOM = curDOM.nextSibling;
+        } else {
+          this.dom.insertBefore(panel.dom, curDOM);
+        }
+      }
+      while (curDOM)
+        curDOM = rm(curDOM);
+    }
+    syncClasses() {
+      if (!this.container || this.classes == this.view.themeClasses)
+        return;
+      for (let cls of this.classes.split(" "))
+        if (cls)
+          this.container.classList.remove(cls);
+      for (let cls of (this.classes = this.view.themeClasses).split(" "))
+        if (cls)
+          this.container.classList.add(cls);
+    }
+  };
+  function rm(node) {
+    let next = node.nextSibling;
+    node.remove();
+    return next;
+  }
+  var showPanel = /* @__PURE__ */ Facet.define({
+    enables: panelPlugin
+  });
+  function showDialog(view, config) {
+    let resolve;
+    let promise = new Promise((r2) => resolve = r2);
+    let panelCtor = (view2) => createDialog(view2, config, resolve);
+    if (view.state.field(dialogField, false)) {
+      view.dispatch({ effects: openDialogEffect.of(panelCtor) });
+    } else {
+      view.dispatch({ effects: StateEffect.appendConfig.of(dialogField.init(() => [panelCtor])) });
+    }
+    let close = closeDialogEffect.of(panelCtor);
+    return { close, result: promise.then((form) => {
+      let queue = view.win.queueMicrotask || ((f) => view.win.setTimeout(f, 10));
+      queue(() => {
+        if (view.state.field(dialogField).indexOf(panelCtor) > -1)
+          view.dispatch({ effects: close });
+      });
+      return form;
+    }) };
+  }
+  function getDialog(view, className) {
+    let dialogs = view.state.field(dialogField, false) || [];
+    for (let open of dialogs) {
+      let panel = getPanel(view, open);
+      if (panel && panel.dom.classList.contains(className))
+        return panel;
+    }
+    return null;
+  }
+  var dialogField = /* @__PURE__ */ StateField.define({
+    create() {
+      return [];
+    },
+    update(dialogs, tr) {
+      for (let e of tr.effects) {
+        if (e.is(openDialogEffect))
+          dialogs = [e.value].concat(dialogs);
+        else if (e.is(closeDialogEffect))
+          dialogs = dialogs.filter((d) => d != e.value);
+      }
+      return dialogs;
+    },
+    provide: (f) => showPanel.computeN([f], (state) => state.field(f))
+  });
+  var openDialogEffect = /* @__PURE__ */ StateEffect.define();
+  var closeDialogEffect = /* @__PURE__ */ StateEffect.define();
+  function createDialog(view, config, result) {
+    let content2 = config.content ? config.content(view, () => done(null)) : null;
+    if (!content2) {
+      content2 = crelt("form");
+      if (config.input) {
+        let input = crelt("input", config.input);
+        if (/^(text|password|number|email|tel|url)$/.test(input.type))
+          input.classList.add("cm-textfield");
+        if (!input.name)
+          input.name = "input";
+        content2.appendChild(crelt("label", (config.label || "") + ": ", input));
+      } else {
+        content2.appendChild(document.createTextNode(config.label || ""));
+      }
+      content2.appendChild(document.createTextNode(" "));
+      content2.appendChild(crelt("button", { class: "cm-button", type: "submit" }, config.submitLabel || "OK"));
+    }
+    let forms = content2.nodeName == "FORM" ? [content2] : content2.querySelectorAll("form");
+    for (let i2 = 0; i2 < forms.length; i2++) {
+      let form = forms[i2];
+      form.addEventListener("keydown", (event) => {
+        if (event.keyCode == 27) {
+          event.preventDefault();
+          done(null);
+        } else if (event.keyCode == 13) {
+          event.preventDefault();
+          done(form);
+        }
+      });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        done(form);
+      });
+    }
+    let panel = crelt("div", content2, crelt("button", {
+      onclick: () => done(null),
+      "aria-label": view.state.phrase("close"),
+      class: "cm-dialog-close",
+      type: "button"
+    }, ["\xD7"]));
+    if (config.class)
+      panel.className = config.class;
+    panel.classList.add("cm-dialog");
+    let focus = typeof config.focus == "string" ? content2.querySelector(config.focus) : config.focus ? content2.querySelector("input") || content2.querySelector("button") : null;
+    function done(form) {
+      if (panel.contains(panel.ownerDocument.activeElement))
+        view.focus();
+      result(form);
+    }
+    return {
+      dom: panel,
+      top: config.top,
+      mount: () => {
+        if (focus) {
+          if ("select" in focus)
+            focus.select();
+          else if ("focus" in focus)
+            focus.focus();
+        }
+      },
+      destroy: () => result(null)
+    };
+  }
   var GutterMarker = class extends RangeValue {
     /**
     @internal
@@ -13047,9 +13352,9 @@
       for (let iNew = 0, iOld = 0; ; ) {
         let skipTo = iOld, marker = iNew < markers.length ? markers[iNew++] : null, matched = false;
         if (marker) {
-          let c = marker.elementClass;
-          if (c)
-            cls += " " + c;
+          let c2 = marker.elementClass;
+          if (c2)
+            cls += " " + c2;
           for (let i2 = iOld; i2 < this.markers.length; i2++)
             if (this.markers[i2].compare(marker)) {
               skipTo = i2;
@@ -13094,13 +13399,107 @@
         return false;
     return true;
   }
+  var lineNumberMarkers = /* @__PURE__ */ Facet.define();
+  var lineNumberWidgetMarker = /* @__PURE__ */ Facet.define();
+  var lineNumberConfig = /* @__PURE__ */ Facet.define({
+    combine(values) {
+      return combineConfig(values, { formatNumber: String, domEventHandlers: {} }, {
+        domEventHandlers(a, b) {
+          let result = Object.assign({}, a);
+          for (let event in b) {
+            let exists = result[event], add2 = b[event];
+            result[event] = exists ? (view, line, event2) => exists(view, line, event2) || add2(view, line, event2) : add2;
+          }
+          return result;
+        }
+      });
+    }
+  });
+  var NumberMarker = class extends GutterMarker {
+    constructor(number2) {
+      super();
+      this.number = number2;
+    }
+    eq(other) {
+      return this.number == other.number;
+    }
+    toDOM() {
+      return document.createTextNode(this.number);
+    }
+  };
+  function formatNumber(view, number2) {
+    return view.state.facet(lineNumberConfig).formatNumber(number2, view.state);
+  }
+  var lineNumberGutter = /* @__PURE__ */ activeGutters.compute([lineNumberConfig], (state) => ({
+    class: "cm-lineNumbers",
+    renderEmptyElements: false,
+    markers(view) {
+      return view.state.facet(lineNumberMarkers);
+    },
+    lineMarker(view, line, others2) {
+      if (others2.some((m) => m.toDOM))
+        return null;
+      return new NumberMarker(formatNumber(view, view.state.doc.lineAt(line.from).number));
+    },
+    widgetMarker: (view, widget, block) => {
+      for (let m of view.state.facet(lineNumberWidgetMarker)) {
+        let result = m(view, widget, block);
+        if (result)
+          return result;
+      }
+      return null;
+    },
+    lineMarkerChange: (update) => update.startState.facet(lineNumberConfig) != update.state.facet(lineNumberConfig),
+    initialSpacer(view) {
+      return new NumberMarker(formatNumber(view, maxLineNumber(view.state.doc.lines)));
+    },
+    updateSpacer(spacer, update) {
+      let max = formatNumber(update.view, maxLineNumber(update.view.state.doc.lines));
+      return max == spacer.number ? spacer : new NumberMarker(max);
+    },
+    domEventHandlers: state.facet(lineNumberConfig).domEventHandlers,
+    side: "before"
+  }));
+  function lineNumbers(config = {}) {
+    return [
+      lineNumberConfig.of(config),
+      gutters(),
+      lineNumberGutter
+    ];
+  }
+  function maxLineNumber(lines) {
+    let last2 = 9;
+    while (last2 < lines)
+      last2 = last2 * 10 + 9;
+    return last2;
+  }
+  var activeLineGutterMarker = /* @__PURE__ */ new class extends GutterMarker {
+    constructor() {
+      super(...arguments);
+      this.elementClass = "cm-activeLineGutter";
+    }
+  }();
+  var activeLineGutterHighlighter = /* @__PURE__ */ gutterLineClass.compute(["selection"], (state) => {
+    let marks2 = [], last2 = -1;
+    for (let range of state.selection.ranges) {
+      let linePos = state.doc.lineAt(range.head).from;
+      if (linePos > last2) {
+        last2 = linePos;
+        marks2.push(activeLineGutterMarker.range(linePos));
+      }
+    }
+    return RangeSet.of(marks2);
+  });
+  function highlightActiveLineGutter() {
+    return activeLineGutterHighlighter;
+  }
 
   // node_modules/@lezer/common/dist/index.js
   var DefaultBufferLength = 1024;
   var nextPropID = 0;
   var Range2 = class {
-    constructor(from, to) {
-      this.from = from;
+    constructor(from2, to) {
+      this.from = from2;
       this.to = to;
     }
   };
@@ -13148,11 +13547,11 @@
   NodeProp.lookAhead = new NodeProp({ perNode: true });
   NodeProp.mounted = new NodeProp({ perNode: true });
   var MountedTree = class {
-    constructor(tree, overlay, parser, bracketed = false) {
+    constructor(tree, overlay, parser, bracketed2 = false) {
       this.tree = tree;
       this.overlay = overlay;
       this.parser = parser;
-      this.bracketed = bracketed;
+      this.bracketed = bracketed2;
     }
     /**
     @internal
@@ -13265,6 +13664,42 @@
     8
     /* NodeFlag.Anonymous */
   );
+  var NodeSet = class _NodeSet {
+    /**
+    Create a set with the given types. The `id` property of each
+    type should correspond to its position within the array.
+    */
+    constructor(types3) {
+      this.types = types3;
+      for (let i2 = 0; i2 < types3.length; i2++)
+        if (types3[i2].id != i2)
+          throw new RangeError("Node type ids should correspond to array positions when creating a node set");
+    }
+    /**
+    Create a copy of this set with some node properties added. The
+    arguments to this method can be created with
+    [`NodeProp.add`](#common.NodeProp.add).
+    */
+    extend(...props) {
+      let newTypes = [];
+      for (let type of this.types) {
+        let newProps = null;
+        for (let source of props) {
+          let add2 = source(type);
+          if (add2) {
+            if (!newProps)
+              newProps = Object.assign({}, type.props);
+            let value = add2[1], prop = add2[0];
+            if (prop.combine && prop.id in newProps)
+              value = prop.combine(newProps[prop.id], value);
+            newProps[prop.id] = value;
+          }
+        }
+        newTypes.push(newProps ? new NodeType(type.name, newProps, type.id, type.flags) : type);
+      }
+      return new _NodeSet(newTypes);
+    }
+  };
   var CachedNode = /* @__PURE__ */ new WeakMap();
   var CachedInnerNode = /* @__PURE__ */ new WeakMap();
   var IterMode;
@@ -13382,21 +13817,21 @@
     not have its children iterated over (or `leave` called).
     */
     iterate(spec) {
-      let { enter, leave, from = 0, to = this.length } = spec;
+      let { enter, leave, from: from2 = 0, to = this.length } = spec;
       let mode = spec.mode || 0, anon = (mode & IterMode.IncludeAnonymous) > 0;
-      for (let c = this.cursor(mode | IterMode.IncludeAnonymous); ; ) {
+      for (let c2 = this.cursor(mode | IterMode.IncludeAnonymous); ; ) {
         let entered = false;
-        if (c.from <= to && c.to >= from && (!anon && c.type.isAnonymous || enter(c) !== false)) {
-          if (c.firstChild())
+        if (c2.from <= to && c2.to >= from2 && (!anon && c2.type.isAnonymous || enter(c2) !== false)) {
+          if (c2.firstChild())
             continue;
           entered = true;
         }
         for (; ; ) {
-          if (entered && leave && (anon || !c.type.isAnonymous))
-            leave(c);
-          if (c.nextSibling())
+          if (entered && leave && (anon || !c2.type.isAnonymous))
+            leave(c2);
+          if (c2.nextSibling())
             break;
-          if (!c.parent())
+          if (!c2.parent())
             return;
           entered = true;
         }
@@ -13526,29 +13961,29 @@
     /**
     @internal
     */
-    slice(startI, endI, from) {
+    slice(startI, endI, from2) {
       let b = this.buffer;
       let copy = new Uint16Array(endI - startI), len = 0;
       for (let i2 = startI, j = 0; i2 < endI; ) {
         copy[j++] = b[i2++];
-        copy[j++] = b[i2++] - from;
-        let to = copy[j++] = b[i2++] - from;
+        copy[j++] = b[i2++] - from2;
+        let to = copy[j++] = b[i2++] - from2;
         copy[j++] = b[i2++] - startI;
         len = Math.max(len, to);
       }
       return new _TreeBuffer(copy, len, this.set);
     }
   };
-  function checkSide(side, pos, from, to) {
+  function checkSide(side, pos, from2, to) {
     switch (side) {
       case -2:
-        return from < pos;
+        return from2 < pos;
       case -1:
-        return to >= pos && from < pos;
+        return to >= pos && from2 < pos;
       case 0:
-        return from < pos && to > pos;
+        return from2 < pos && to > pos;
       case 1:
-        return from <= pos && to > pos;
+        return from2 <= pos && to > pos;
       case 2:
         return to > pos;
       case 4:
@@ -13581,8 +14016,8 @@
       return new TreeCursor(this, mode);
     }
     getChild(type, before = null, after = null) {
-      let r = getChildren(this, type, before, after);
-      return r.length ? r[0] : null;
+      let r2 = getChildren(this, type, before, after);
+      return r2.length ? r2[0] : null;
     }
     getChildren(type, before = null, after = null) {
       return getChildren(this, type, before, after);
@@ -13619,10 +14054,10 @@
     }
   };
   var TreeNode = class _TreeNode extends BaseNode {
-    constructor(_tree, from, index, _parent) {
+    constructor(_tree, from2, index, _parent) {
       super();
       this._tree = _tree;
-      this.from = from;
+      this.from = from2;
       this.index = index;
       this._parent = _parent;
     }
@@ -13709,8 +14144,8 @@
       let mounted;
       if (!(mode & IterMode.IgnoreOverlays) && (mounted = MountedTree.get(this._tree)) && mounted.overlay) {
         let rPos = pos - this.from, enterBracketed = mode & IterMode.EnterBracketed && mounted.bracketed;
-        for (let { from, to } of mounted.overlay) {
-          if ((side > 0 || enterBracketed ? from <= rPos : from < rPos) && (side < 0 || enterBracketed ? to >= rPos : to > rPos))
+        for (let { from: from2, to } of mounted.overlay) {
+          if ((side > 0 || enterBracketed ? from2 <= rPos : from2 < rPos) && (side < 0 || enterBracketed ? to >= rPos : to > rPos))
             return new _TreeNode(mounted.tree, mounted.overlay[0].from + this.from, -1, this);
         }
       }
@@ -13900,8 +14335,8 @@
       let { buffer } = this.context;
       let startI = this.index + 4, endI = buffer.buffer[this.index + 3];
       if (endI > startI) {
-        let from = buffer.buffer[this.index + 1];
-        children.push(buffer.slice(startI, endI, from));
+        let from2 = buffer.buffer[this.index + 1];
+        children.push(buffer.slice(startI, endI, from2));
         positions.push(0);
       }
       return new Tree(this.type, children, positions, this.to - this.from);
@@ -14222,11 +14657,11 @@
       let cache = this.bufferNode, result = null, depth = 0;
       if (cache && cache.context == this.buffer) {
         scan: for (let index = this.index, d = this.stack.length; d >= 0; ) {
-          for (let c = cache; c; c = c._parent)
-            if (c.index == index) {
+          for (let c2 = cache; c2; c2 = c2._parent)
+            if (c2.index == index) {
               if (index == this.index)
-                return c;
-              result = c;
+                return c2;
+              result = c2;
               depth = d + 1;
               break scan;
             }
@@ -14284,11 +14719,11 @@
     matchContext(context) {
       if (!this.buffer)
         return matchNodeContext(this.node.parent, context);
-      let { buffer } = this.buffer, { types: types2 } = buffer.set;
+      let { buffer } = this.buffer, { types: types3 } = buffer.set;
       for (let i2 = context.length - 1, d = this.stack.length - 1; i2 >= 0; d--) {
         if (d < 0)
           return matchNodeContext(this._tree, context, i2);
-        let type = types2[buffer.buffer[this.stack[d]]];
+        let type = types3[buffer.buffer[this.stack[d]]];
         if (!type.isAnonymous) {
           if (context[i2] && context[i2] != type.name)
             return false;
@@ -14303,9 +14738,9 @@
   }
   function buildTree(data) {
     var _a2;
-    let { buffer, nodeSet, maxBufferLength = DefaultBufferLength, reused = [], minRepeatType = nodeSet.types.length } = data;
+    let { buffer, nodeSet: nodeSet2, maxBufferLength = DefaultBufferLength, reused = [], minRepeatType = nodeSet2.types.length } = data;
     let cursor = Array.isArray(buffer) ? new FlatBufferCursor(buffer, buffer.length) : buffer;
-    let types2 = nodeSet.types;
+    let types3 = nodeSet2.types;
     let contextHash = 0, lookAhead = 0;
     function takeNode(parentStart, minPos, children2, positions2, inRepeat, depth) {
       let { id, start, end, size } = cursor;
@@ -14326,14 +14761,14 @@
           throw new RangeError(`Unrecognized record size: ${size}`);
         }
       }
-      let type = types2[id], node, buffer2;
+      let type = types3[id], node, buffer2;
       let startPos = start - parentStart;
       if (end - start <= maxBufferLength && (buffer2 = findBufferSize(cursor.pos - minPos, inRepeat))) {
         let data2 = new Uint16Array(buffer2.size - buffer2.skip);
         let endPos = cursor.pos - buffer2.size, index = data2.length;
         while (cursor.pos > endPos)
           index = copyToBuffer(buffer2.start, data2, index);
-        node = new TreeBuffer(data2, end - buffer2.start, nodeSet);
+        node = new TreeBuffer(data2, end - buffer2.start, nodeSet2);
         startPos = buffer2.start - parentStart;
       } else {
         let lookAheadAtStart = lookAhead, contextAtStart = contextHash;
@@ -14354,7 +14789,7 @@
           } else if (depth > 2500) {
             takeFlatNode(start, endPos, localChildren, localPositions);
           } else {
-            if (localInRepeat >= 0 && cursor.size == -1 && reused[cursor.id].type == nodeSet.types[localInRepeat]) {
+            if (localInRepeat >= 0 && cursor.size == -1 && reused[cursor.id].type == nodeSet2.types[localInRepeat]) {
               if (lastGroup < localChildren.length)
                 makeRepeatLeaf(localChildren, localPositions, start, lastGroup, cursor.end, lastEnd, localInRepeat, groupLookAhead, contextHash);
               lastGroup = localChildren.length + 1;
@@ -14404,7 +14839,7 @@
           buffer2[j++] = nodes[i2 + 2] - start;
           buffer2[j++] = j;
         }
-        children2.push(new TreeBuffer(buffer2, nodes[2] - start, nodeSet));
+        children2.push(new TreeBuffer(buffer2, nodes[2] - start, nodeSet2));
         positions2.push(start - parentStart);
       }
     }
@@ -14427,14 +14862,14 @@
         return makeTree(type, children2, positions2, length2, lookAhead2, contextHash2);
       };
     }
-    function makeRepeatLeaf(children2, positions2, base2, i2, from, to, type, lookAhead2, contextHash2) {
+    function makeRepeatLeaf(children2, positions2, base2, i2, from2, to, type, lookAhead2, contextHash2) {
       let localChildren = [], localPositions = [];
       while (children2.length > i2) {
         localChildren.push(children2.pop());
-        localPositions.push(positions2.pop() + base2 - from);
+        localPositions.push(positions2.pop() + base2 - from2);
       }
-      children2.push(makeTree(nodeSet.types[type], localChildren, localPositions, to - from, lookAhead2 - to, contextHash2));
-      positions2.push(from - base2);
+      children2.push(makeTree(nodeSet2.types[type], localChildren, localPositions, to - from2, lookAhead2 - to, contextHash2));
+      positions2.push(from2 - base2);
     }
     function makeTree(type, children2, positions2, length2, lookAhead2, contextHash2, props) {
       if (contextHash2) {
@@ -14515,7 +14950,7 @@
     while (cursor.pos > 0)
       takeNode(data.start || 0, data.bufferStart || 0, children, positions, -1, 0);
     let length = (_a2 = data.length) !== null && _a2 !== void 0 ? _a2 : children.length ? positions[0] + children[0].length : 0;
-    return new Tree(types2[data.topID], children.reverse(), positions.reverse(), length);
+    return new Tree(types3[data.topID], children.reverse(), positions.reverse(), length);
   }
   var nodeSizeCache = /* @__PURE__ */ new WeakMap();
   function nodeSize(balanceType, node) {
@@ -14535,17 +14970,17 @@
     }
     return size;
   }
-  function balanceRange(balanceType, children, positions, from, to, start, length, mkTop, mkTree) {
+  function balanceRange(balanceType, children, positions, from2, to, start, length, mkTop, mkTree) {
     let total = 0;
-    for (let i2 = from; i2 < to; i2++)
+    for (let i2 = from2; i2 < to; i2++)
       total += nodeSize(balanceType, children[i2]);
     let maxChild = Math.ceil(
       total * 1.5 / 8
       /* Balance.BranchFactor */
     );
     let localChildren = [], localPositions = [];
-    function divide(children2, positions2, from2, to2, offset) {
-      for (let i2 = from2; i2 < to2; ) {
+    function divide(children2, positions2, from3, to2, offset) {
+      for (let i2 = from3; i2 < to2; ) {
         let groupFrom = i2, groupStart = positions2[i2], groupSize = nodeSize(balanceType, children2[i2]);
         i2++;
         for (; i2 < to2; i2++) {
@@ -14568,7 +15003,7 @@
         localPositions.push(groupStart + offset - start);
       }
     }
-    divide(children, positions, from, to, 0);
+    divide(children, positions, from2, to, 0);
     return (mkTop || mkTree)(localChildren, localPositions, length);
   }
   var TreeFragment = class _TreeFragment {
@@ -14578,8 +15013,8 @@
     [`applyChanges`](#common.TreeFragment^applyChanges) instead of
     calling this directly.
     */
-    constructor(from, to, tree, offset, openStart = false, openEnd = false) {
-      this.from = from;
+    constructor(from2, to, tree, offset, openStart = false, openEnd = false) {
+      this.from = from2;
       this.to = to;
       this.tree = tree;
       this.offset = offset;
@@ -14664,7 +15099,7 @@
     startParse(input, fragments, ranges) {
       if (typeof input == "string")
         input = new StringInput(input);
-      ranges = !ranges ? [new Range2(0, input.length)] : ranges.length ? ranges.map((r) => new Range2(r.from, r.to)) : [new Range2(0, 0)];
+      ranges = !ranges ? [new Range2(0, input.length)] : ranges.length ? ranges.map((r2) => new Range2(r2.from, r2.to)) : [new Range2(0, 0)];
       return this.createParse(input, fragments || [], ranges);
     }
     /**
@@ -14680,20 +15115,20 @@
     }
   };
   var StringInput = class {
-    constructor(string2) {
-      this.string = string2;
+    constructor(string3) {
+      this.string = string3;
     }
     get length() {
       return this.string.length;
     }
-    chunk(from) {
-      return this.string.slice(from);
+    chunk(from2) {
+      return this.string.slice(from2);
     }
     get lineChunks() {
       return false;
     }
-    read(from, to) {
-      return this.string.slice(from, to);
+    read(from2, to) {
+      return this.string.slice(from2, to);
     }
   };
   var stoppedInner = new NodeProp({ perNode: true });
@@ -14902,6 +15337,106 @@
       },
       scope
     };
+  }
+  function highlightTags(highlighters, tags2) {
+    let result = null;
+    for (let highlighter of highlighters) {
+      let value = highlighter.style(tags2);
+      if (value)
+        result = result ? result + " " + value : value;
+    }
+    return result;
+  }
+  function highlightTree(tree, highlighter, putStyle, from2 = 0, to = tree.length) {
+    let builder = new HighlightBuilder(from2, Array.isArray(highlighter) ? highlighter : [highlighter], putStyle);
+    builder.highlightRange(tree.cursor(), from2, to, "", builder.highlighters);
+    builder.flush(to);
+  }
+  var HighlightBuilder = class {
+    constructor(at, highlighters, span) {
+      this.at = at;
+      this.highlighters = highlighters;
+      this.span = span;
+      this.class = "";
+    }
+    startSpan(at, cls) {
+      if (cls != this.class) {
+        this.flush(at);
+        if (at > this.at)
+          this.at = at;
+        this.class = cls;
+      }
+    }
+    flush(to) {
+      if (to > this.at && this.class)
+        this.span(this.at, to, this.class);
+    }
+    highlightRange(cursor, from2, to, inheritedClass, highlighters) {
+      let { type, from: start, to: end } = cursor;
+      if (start >= to || end <= from2)
+        return;
+      if (type.isTop)
+        highlighters = this.highlighters.filter((h) => !h.scope || h.scope(type));
+      let cls = inheritedClass;
+      let rule = getStyleTags(cursor) || Rule.empty;
+      let tagCls = highlightTags(highlighters, rule.tags);
+      if (tagCls) {
+        if (cls)
+          cls += " ";
+        cls += tagCls;
+        if (rule.mode == 1)
+          inheritedClass += (inheritedClass ? " " : "") + tagCls;
+      }
+      this.startSpan(Math.max(from2, start), cls);
+      if (rule.opaque)
+        return;
+      let mounted = cursor.tree && cursor.tree.prop(NodeProp.mounted);
+      if (mounted && mounted.overlay) {
+        let inner = cursor.node.enter(mounted.overlay[0].from + start, 1);
+        let innerHighlighters = this.highlighters.filter((h) => !h.scope || h.scope(mounted.tree.type));
+        let hasChild2 = cursor.firstChild();
+        for (let i2 = 0, pos = start; ; i2++) {
+          let next = i2 < mounted.overlay.length ? mounted.overlay[i2] : null;
+          let nextPos = next ? next.from + start : end;
+          let rangeFrom2 = Math.max(from2, pos), rangeTo2 = Math.min(to, nextPos);
+          if (rangeFrom2 < rangeTo2 && hasChild2) {
+            while (cursor.from < rangeTo2) {
+              this.highlightRange(cursor, rangeFrom2, rangeTo2, inheritedClass, highlighters);
+              this.startSpan(Math.min(rangeTo2, cursor.to), cls);
+              if (cursor.to >= nextPos || !cursor.nextSibling())
+                break;
+            }
+          }
+          if (!next || nextPos > to)
+            break;
+          pos = next.to + start;
+          if (pos > from2) {
+            this.highlightRange(inner.cursor(), Math.max(from2, next.from + start), Math.min(to, pos), "", innerHighlighters);
+            this.startSpan(Math.min(to, pos), cls);
+          }
+        }
+        if (hasChild2)
+          cursor.parent();
+      } else if (cursor.firstChild()) {
+        if (mounted)
+          inheritedClass = "";
+        do {
+          if (cursor.to <= from2)
+            continue;
+          if (cursor.from >= to)
+            break;
+          this.highlightRange(cursor, from2, to, inheritedClass, highlighters);
+          this.startSpan(Math.min(to, cursor.to), cls);
+        } while (cursor.nextSibling());
+        cursor.parent();
+      }
+    }
+  };
+  function getStyleTags(node) {
+    let rule = node.type.prop(ruleNodeProp);
+    while (rule && rule.context && !node.matchContext(rule.context))
+      rule = rule.next;
+    return rule || null;
   }
   var t = Tag.define;
   var comment = t();
@@ -15323,15 +15858,15 @@
   ]);
 
   // node_modules/@codemirror/streamparser/dist/index.js
-  function countCol(string2, end, tabSize, startIndex = 0, startValue = 0) {
+  function countCol(string3, end, tabSize, startIndex = 0, startValue = 0) {
     if (end == null) {
-      end = string2.search(/[^\s\u00a0]/);
+      end = string3.search(/[^\s\u00a0]/);
       if (end == -1)
-        end = string2.length;
+        end = string3.length;
     }
     let n = startValue;
     for (let i2 = startIndex; i2 < end; i2++) {
-      if (string2.charCodeAt(i2) == 9)
+      if (string3.charCodeAt(i2) == 9)
         n += tabSize - n % tabSize;
       else
         n++;
@@ -15342,8 +15877,8 @@
     /**
     Create a stream.
     */
-    constructor(string2, tabSize, indentUnit2, overrideIndent) {
-      this.string = string2;
+    constructor(string3, tabSize, indentUnit2, overrideIndent) {
+      this.string = string3;
       this.tabSize = tabSize;
       this.indentUnit = indentUnit2;
       this.overrideIndent = overrideIndent;
@@ -15496,6 +16031,11 @@
   // node_modules/@codemirror/language/dist/index.js
   var _a;
   var languageDataProp = /* @__PURE__ */ new NodeProp();
+  function defineLanguageFacet(baseData) {
+    return Facet.define({
+      combine: baseData ? (values) => values.concat(baseData) : void 0
+    });
+  }
   var sublanguageProp = /* @__PURE__ */ new NodeProp();
   var Language = class {
     /**
@@ -15550,23 +16090,23 @@
       if (!lang || !lang.allowsNesting)
         return [];
       let result = [];
-      let explore = (tree, from) => {
+      let explore = (tree, from2) => {
         if (tree.prop(languageDataProp) == this.data) {
-          result.push({ from, to: from + tree.length });
+          result.push({ from: from2, to: from2 + tree.length });
           return;
         }
         let mount = tree.prop(NodeProp.mounted);
         if (mount) {
           if (mount.tree.prop(languageDataProp) == this.data) {
             if (mount.overlay)
-              for (let r of mount.overlay)
-                result.push({ from: r.from + from, to: r.to + from });
+              for (let r2 of mount.overlay)
+                result.push({ from: r2.from + from2, to: r2.to + from2 });
             else
-              result.push({ from, to: from + tree.length });
+              result.push({ from: from2, to: from2 + tree.length });
             return;
           } else if (mount.overlay) {
             let size = result.length;
-            explore(mount.tree, mount.overlay[0].from + from);
+            explore(mount.tree, mount.overlay[0].from + from2);
             if (result.length > size)
               return;
           }
@@ -15574,7 +16114,7 @@
         for (let i2 = 0; i2 < tree.children.length; i2++) {
           let ch = tree.children[i2];
           if (ch instanceof Tree)
-            explore(ch, tree.positions[i2] + from);
+            explore(ch, tree.positions[i2] + from2);
         }
       };
       explore(syntaxTree(state), 0);
@@ -15627,12 +16167,12 @@
     get lineChunks() {
       return true;
     }
-    read(from, to) {
+    read(from2, to) {
       let stringStart = this.cursorPos - this.string.length;
-      if (from < stringStart || to >= this.cursorPos)
-        return this.doc.sliceString(from, to);
+      if (from2 < stringStart || to >= this.cursorPos)
+        return this.doc.sliceString(from2, to);
       else
-        return this.string.slice(from - stringStart, to - stringStart);
+        return this.string.slice(from2 - stringStart, to - stringStart);
     }
   };
   var currentContext = null;
@@ -15723,8 +16263,8 @@
       }
     }
     withoutTempSkipped(fragments) {
-      for (let r; r = this.tempSkipped.pop(); )
-        fragments = cutFragments(fragments, r.from, r.to);
+      for (let r2; r2 = this.tempSkipped.pop(); )
+        fragments = cutFragments(fragments, r2.from, r2.to);
       return fragments;
     }
     /**
@@ -15742,10 +16282,10 @@
         viewport = { from: changes.mapPos(viewport.from, -1), to: changes.mapPos(viewport.to, 1) };
         if (this.skipped.length) {
           skipped = [];
-          for (let r of this.skipped) {
-            let from = changes.mapPos(r.from, 1), to = changes.mapPos(r.to, -1);
-            if (from < to)
-              skipped.push({ from, to });
+          for (let r2 of this.skipped) {
+            let from2 = changes.mapPos(r2.from, 1), to = changes.mapPos(r2.to, -1);
+            if (from2 < to)
+              skipped.push({ from: from2, to });
           }
         }
       }
@@ -15760,9 +16300,9 @@
       this.viewport = viewport;
       let startLen = this.skipped.length;
       for (let i2 = 0; i2 < this.skipped.length; i2++) {
-        let { from, to } = this.skipped[i2];
-        if (from < viewport.to && to > viewport.from) {
-          this.fragments = cutFragments(this.fragments, from, to);
+        let { from: from2, to } = this.skipped[i2];
+        if (from2 < viewport.to && to > viewport.from) {
+          this.fragments = cutFragments(this.fragments, from2, to);
           this.skipped.splice(i2--, 1);
         }
       }
@@ -15785,8 +16325,8 @@
     because it wasn't in view, and the parse should be restarted
     when it comes into view.
     */
-    skipUntilInView(from, to) {
-      this.skipped.push({ from, to });
+    skipUntilInView(from2, to) {
+      this.skipped.push({ from: from2, to });
     }
     /**
     Returns a parser intended to be used as placeholder when
@@ -15800,19 +16340,19 @@
     static getSkippingParser(until) {
       return new class extends Parser {
         createParse(input, fragments, ranges) {
-          let from = ranges[0].from, to = ranges[ranges.length - 1].to;
+          let from2 = ranges[0].from, to = ranges[ranges.length - 1].to;
           let parser = {
-            parsedPos: from,
+            parsedPos: from2,
             advance() {
               let cx = currentContext;
               if (cx) {
-                for (let r of ranges)
-                  cx.tempSkipped.push(r);
+                for (let r2 of ranges)
+                  cx.tempSkipped.push(r2);
                 if (until)
                   cx.scheduleOn = cx.scheduleOn ? Promise.all([cx.scheduleOn, until]) : until;
               }
               this.parsedPos = to;
-              return new Tree(NodeType.none, [], [], to - from);
+              return new Tree(NodeType.none, [], [], to - from2);
             },
             stoppedAt: null,
             stopAt() {
@@ -15838,8 +16378,8 @@
       return currentContext;
     }
   };
-  function cutFragments(fragments, from, to) {
-    return TreeFragment.applyChanges(fragments, [{ fromA: from, toA: to, fromB: from, toB: to }]);
+  function cutFragments(fragments, from2, to) {
+    return TreeFragment.applyChanges(fragments, [{ fromA: from2, toA: to, fromB: from2, toB: to }]);
   }
   var LanguageState = class _LanguageState {
     constructor(context) {
@@ -16062,16 +16602,16 @@
     textAfterPos(pos, bias = 1) {
       if (this.options.simulateDoubleBreak && pos == this.options.simulateBreak)
         return "";
-      let { text, from } = this.lineAt(pos, bias);
-      return text.slice(pos - from, Math.min(text.length, pos + 100 - from));
+      let { text, from: from2 } = this.lineAt(pos, bias);
+      return text.slice(pos - from2, Math.min(text.length, pos + 100 - from2));
     }
     /**
     Find the column for the given position.
     */
     column(pos, bias = 1) {
-      let { text, from } = this.lineAt(pos, bias);
-      let result = this.countColumn(text, pos - from);
-      let override = this.options.overrideIndentation ? this.options.overrideIndentation(from) : -1;
+      let { text, from: from2 } = this.lineAt(pos, bias);
+      let result = this.countColumn(text, pos - from2);
+      let override = this.options.overrideIndentation ? this.options.overrideIndentation(from2) : -1;
       if (override > -1)
         result += override - this.countColumn(text, text.search(/\S|$/));
       return result;
@@ -16087,10 +16627,10 @@
     Find the indentation column of the line at the given point.
     */
     lineIndent(pos, bias = 1) {
-      let { text, from } = this.lineAt(pos, bias);
+      let { text, from: from2 } = this.lineAt(pos, bias);
       let override = this.options.overrideIndentation;
       if (override) {
-        let overriden = override(from);
+        let overriden = override(from2);
         if (overriden > -1)
           return overriden;
       }
@@ -16110,11 +16650,11 @@
     let stack = ast.resolveStack(pos);
     let inner = ast.resolveInner(pos, -1).resolve(pos, 0).enterUnfinishedNodesBefore(pos);
     if (inner != stack.node) {
-      let add = [];
+      let add2 = [];
       for (let cur = inner; cur && !(cur.from < stack.node.from || cur.to > stack.node.to || cur.from == stack.node.from && cur.type == stack.node.type); cur = cur.parent)
-        add.push(cur);
-      for (let i2 = add.length - 1; i2 >= 0; i2--)
-        stack = { node: add[i2], next: stack };
+        add2.push(cur);
+      for (let i2 = add2.length - 1; i2 >= 0; i2--)
+        stack = { node: add2[i2], next: stack };
     }
     return indentFor(stack, cx, pos);
   }
@@ -16231,9 +16771,9 @@
       pos = next.to;
     }
   }
-  function delimitedStrategy(context, align, units, closing, closedAt) {
+  function delimitedStrategy(context, align, units, closing2, closedAt) {
     let after = context.textAfter, space = after.match(/^\s*/)[0].length;
-    let closed = closing && after.slice(space, space + closing.length) == closing || closedAt == context.pos + space;
+    let closed = closing2 && after.slice(space, space + closing2.length) == closing2 || closedAt == context.pos + space;
     let aligned = align ? bracketedAligned(context) : null;
     if (aligned)
       return closed ? context.column(aligned.from) : context.column(aligned.to);
@@ -16279,6 +16819,68 @@
       return new _HighlightStyle(specs, options || {});
     }
   };
+  var highlighterFacet = /* @__PURE__ */ Facet.define();
+  var fallbackHighlighter = /* @__PURE__ */ Facet.define({
+    combine(values) {
+      return values.length ? [values[0]] : null;
+    }
+  });
+  function getHighlighters(state) {
+    let main = state.facet(highlighterFacet);
+    return main.length ? main : state.facet(fallbackHighlighter);
+  }
+  function syntaxHighlighting(highlighter, options) {
+    let ext = [treeHighlighter], themeType;
+    if (highlighter instanceof HighlightStyle) {
+      if (highlighter.module)
+        ext.push(EditorView.styleModule.of(highlighter.module));
+      themeType = highlighter.themeType;
+    }
+    if (options === null || options === void 0 ? void 0 : options.fallback)
+      ext.push(fallbackHighlighter.of(highlighter));
+    else if (themeType)
+      ext.push(highlighterFacet.computeN([EditorView.darkTheme], (state) => {
+        return state.facet(EditorView.darkTheme) == (themeType == "dark") ? [highlighter] : [];
+      }));
+    else
+      ext.push(highlighterFacet.of(highlighter));
+    return ext;
+  }
+  var TreeHighlighter = class {
+    constructor(view) {
+      this.markCache = /* @__PURE__ */ Object.create(null);
+      this.tree = syntaxTree(view.state);
+      this.decorations = this.buildDeco(view, getHighlighters(view.state));
+      this.decoratedTo = view.viewport.to;
+    }
+    update(update) {
+      let tree = syntaxTree(update.state), highlighters = getHighlighters(update.state);
+      let styleChange = highlighters != getHighlighters(update.startState);
+      let { viewport } = update.view, decoratedToMapped = update.changes.mapPos(this.decoratedTo, 1);
+      if (tree.length < viewport.to && !styleChange && tree.type == this.tree.type && decoratedToMapped >= viewport.to) {
+        this.decorations = this.decorations.map(update.changes);
+        this.decoratedTo = decoratedToMapped;
+      } else if (tree != this.tree || update.viewportChanged || styleChange) {
+        this.tree = tree;
+        this.decorations = this.buildDeco(update.view, highlighters);
+        this.decoratedTo = viewport.to;
+      }
+    }
+    buildDeco(view, highlighters) {
+      if (!highlighters || !this.tree.length)
+        return Decoration.none;
+      let builder = new RangeSetBuilder();
+      for (let { from: from2, to } of view.visibleRanges) {
+        highlightTree(this.tree, highlighters, (from3, to2, style) => {
+          builder.add(from3, to2, this.markCache[style] || (this.markCache[style] = Decoration.mark({ class: style })));
+        }, from2, to);
+      }
+      return builder.finish();
+    }
+  };
+  var treeHighlighter = /* @__PURE__ */ Prec.high(/* @__PURE__ */ ViewPlugin.fromClass(TreeHighlighter, {
+    decorations: (v) => v.decorations
+  }));
   var defaultHighlightStyle = /* @__PURE__ */ HighlightStyle.define([
     {
       tag: tags.meta,
@@ -16358,8 +16960,70 @@
       color: "#f00"
     }
   ]);
+  var baseTheme2 = /* @__PURE__ */ EditorView.baseTheme({
+    "&.cm-focused .cm-matchingBracket": { backgroundColor: "#328c8252" },
+    "&.cm-focused .cm-nonmatchingBracket": { backgroundColor: "#bb555544" }
+  });
   var DefaultScanDist = 1e4;
   var DefaultBrackets = "()[]{}";
+  var bracketMatchingConfig = /* @__PURE__ */ Facet.define({
+    combine(configs) {
+      return combineConfig(configs, {
+        afterCursor: true,
+        brackets: DefaultBrackets,
+        maxScanDistance: DefaultScanDist,
+        renderMatch: defaultRenderMatch
+      });
+    }
+  });
+  var matchingMark = /* @__PURE__ */ Decoration.mark({ class: "cm-matchingBracket" });
+  var nonmatchingMark = /* @__PURE__ */ Decoration.mark({ class: "cm-nonmatchingBracket" });
+  function defaultRenderMatch(match) {
+    let decorations2 = [];
+    let mark = match.matched ? matchingMark : nonmatchingMark;
+    decorations2.push(mark.range(match.start.from, match.start.to));
+    if (match.end)
+      decorations2.push(mark.range(match.end.from, match.end.to));
+    return decorations2;
+  }
+  function bracketDeco(state) {
+    let decorations2 = [];
+    let config = state.facet(bracketMatchingConfig);
+    for (let range of state.selection.ranges) {
+      if (!range.empty)
+        continue;
+      let match = matchBrackets(state, range.head, -1, config) || range.head > 0 && matchBrackets(state, range.head - 1, 1, config) || config.afterCursor && (matchBrackets(state, range.head, 1, config) || range.head < state.doc.length && matchBrackets(state, range.head + 1, -1, config));
+      if (match)
+        decorations2 = decorations2.concat(config.renderMatch(match, state));
+    }
+    return Decoration.set(decorations2, true);
+  }
+  var bracketMatcher = /* @__PURE__ */ ViewPlugin.fromClass(class {
+    constructor(view) {
+      this.paused = false;
+      this.decorations = bracketDeco(view.state);
+    }
+    update(update) {
+      if (update.docChanged || update.selectionSet || this.paused) {
+        if (update.view.composing) {
+          this.decorations = this.decorations.map(update.changes);
+          this.paused = true;
+        } else {
+          this.decorations = bracketDeco(update.state);
+          this.paused = false;
+        }
+      }
+    }
+  }, {
+    decorations: (v) => v.decorations
+  });
+  var bracketMatchingUnique = [
+    bracketMatcher,
+    baseTheme2
+  ];
+  function bracketMatching(config = {}) {
+    return [bracketMatchingConfig.of(config), bracketMatchingUnique];
+  }
   var bracketMatchingHandle = /* @__PURE__ */ new NodeProp();
   function matchingNodes(node, dir, brackets) {
     let byProp = node.prop(dir < 0 ? NodeProp.openedBy : NodeProp.closedBy);
@@ -16446,8 +17110,297 @@
     }
     return iter.done ? { start: startToken, matched: false } : null;
   }
+  function fullParser(spec) {
+    return {
+      name: spec.name || "",
+      token: spec.token,
+      blankLine: spec.blankLine || (() => {
+      }),
+      startState: spec.startState || (() => true),
+      copyState: spec.copyState || defaultCopyState,
+      indent: spec.indent || (() => null),
+      languageData: spec.languageData || {},
+      tokenTable: spec.tokenTable || noTokens,
+      mergeTokens: spec.mergeTokens !== false
+    };
+  }
+  function defaultCopyState(state) {
+    if (typeof state != "object")
+      return state;
+    let newState = {};
+    for (let prop in state) {
+      let val = state[prop];
+      newState[prop] = val instanceof Array ? val.slice() : val;
+    }
+    return newState;
+  }
+  var IndentedFrom = /* @__PURE__ */ new WeakMap();
+  var StreamLanguage = class _StreamLanguage extends Language {
+    constructor(parser) {
+      let data = defineLanguageFacet(parser.languageData);
+      let p = fullParser(parser), self;
+      let impl = new class extends Parser {
+        createParse(input, fragments, ranges) {
+          return new Parse(self, input, fragments, ranges);
+        }
+      }();
+      super(data, impl, [], parser.name);
+      this.topNode = docID(data, this);
+      self = this;
+      this.streamParser = p;
+      this.stateAfter = new NodeProp({ perNode: true });
+      this.tokenTable = parser.tokenTable ? new TokenTable(p.tokenTable) : defaultTokenTable;
+    }
+    /**
+    Define a stream language.
+    */
+    static define(spec) {
+      return new _StreamLanguage(spec);
+    }
+    /**
+    @internal
+    */
+    getIndent(cx) {
+      let from2 = void 0;
+      let { overrideIndentation } = cx.options;
+      if (overrideIndentation) {
+        from2 = IndentedFrom.get(cx.state);
+        if (from2 != null && from2 < cx.pos - 1e4)
+          from2 = void 0;
+      }
+      let start = findState(this, cx.node.tree, cx.node.from, cx.node.from, from2 !== null && from2 !== void 0 ? from2 : cx.pos), statePos, state;
+      if (start) {
+        state = start.state;
+        statePos = start.pos + 1;
+      } else {
+        state = this.streamParser.startState(cx.unit);
+        statePos = cx.node.from;
+      }
+      if (cx.pos - statePos > 1e4)
+        return null;
+      while (statePos < cx.pos) {
+        let line2 = cx.state.doc.lineAt(statePos), end = Math.min(cx.pos, line2.to);
+        if (line2.length) {
+          let indentation = overrideIndentation ? overrideIndentation(line2.from) : -1;
+          let stream = new StringStream(line2.text, cx.state.tabSize, cx.unit, indentation < 0 ? void 0 : indentation);
+          while (stream.pos < end - line2.from)
+            readToken(this.streamParser.token, stream, state);
+        } else {
+          this.streamParser.blankLine(state, cx.unit);
+        }
+        if (end == cx.pos)
+          break;
+        statePos = line2.to + 1;
+      }
+      let line = cx.lineAt(cx.pos);
+      if (overrideIndentation && from2 == null)
+        IndentedFrom.set(cx.state, line.from);
+      return this.streamParser.indent(state, /^\s*(.*)/.exec(line.text)[1], cx);
+    }
+    get allowsNesting() {
+      return false;
+    }
+  };
+  function findState(lang, tree, off, startPos, before) {
+    let state = off >= startPos && off + tree.length <= before && tree.prop(lang.stateAfter);
+    if (state)
+      return { state: lang.streamParser.copyState(state), pos: off + tree.length };
+    for (let i2 = tree.children.length - 1; i2 >= 0; i2--) {
+      let child = tree.children[i2], pos = off + tree.positions[i2];
+      let found = child instanceof Tree && pos < before && findState(lang, child, pos, startPos, before);
+      if (found)
+        return found;
+    }
+    return null;
+  }
+  function cutTree(lang, tree, from2, to, inside) {
+    if (inside && from2 <= 0 && to >= tree.length)
+      return tree;
+    if (!inside && from2 == 0 && tree.type == lang.topNode)
+      inside = true;
+    for (let i2 = tree.children.length - 1; i2 >= 0; i2--) {
+      let pos = tree.positions[i2], child = tree.children[i2], inner;
+      if (pos < to && child instanceof Tree) {
+        if (!(inner = cutTree(lang, child, from2 - pos, to - pos, inside)))
+          break;
+        return !inside ? inner : new Tree(tree.type, tree.children.slice(0, i2).concat(inner), tree.positions.slice(0, i2 + 1), pos + inner.length);
+      }
+    }
+    return null;
+  }
+  function findStartInFragments(lang, fragments, startPos, endPos, editorState) {
+    for (let f of fragments) {
+      let from2 = f.from + (f.openStart ? 25 : 0), to = f.to - (f.openEnd ? 25 : 0);
+      let found = from2 <= startPos && to > startPos && findState(lang, f.tree, 0 - f.offset, startPos, to), tree;
+      if (found && found.pos <= endPos && (tree = cutTree(lang, f.tree, startPos + f.offset, found.pos + f.offset, false)))
+        return { state: found.state, tree };
+    }
+    return { state: lang.streamParser.startState(editorState ? getIndentUnit(editorState) : 4), tree: Tree.empty };
+  }
+  var Parse = class {
+    constructor(lang, input, fragments, ranges) {
+      this.lang = lang;
+      this.input = input;
+      this.fragments = fragments;
+      this.ranges = ranges;
+      this.stoppedAt = null;
+      this.chunks = [];
+      this.chunkPos = [];
+      this.chunk = [];
+      this.chunkReused = void 0;
+      this.rangeIndex = 0;
+      this.to = ranges[ranges.length - 1].to;
+      let context = ParseContext.get(), from2 = ranges[0].from;
+      let { state, tree } = findStartInFragments(lang, fragments, from2, this.to, context === null || context === void 0 ? void 0 : context.state);
+      this.state = state;
+      this.parsedPos = this.chunkStart = from2 + tree.length;
+      for (let i2 = 0; i2 < tree.children.length; i2++) {
+        this.chunks.push(tree.children[i2]);
+        this.chunkPos.push(tree.positions[i2]);
+      }
+      if (context && this.parsedPos < context.viewport.from - 1e5 && ranges.some((r2) => r2.from <= context.viewport.from && r2.to >= context.viewport.from)) {
+        this.state = this.lang.streamParser.startState(getIndentUnit(context.state));
+        context.skipUntilInView(this.parsedPos, context.viewport.from);
+        this.parsedPos = context.viewport.from;
+      }
+      this.moveRangeIndex();
+    }
+    advance() {
+      let context = ParseContext.get();
+      let parseEnd = this.stoppedAt == null ? this.to : Math.min(this.to, this.stoppedAt);
+      let end = Math.min(
+        parseEnd,
+        this.chunkStart + 512
+        /* C.ChunkSize */
+      );
+      if (context)
+        end = Math.min(end, context.viewport.to);
+      while (this.parsedPos < end)
+        this.parseLine(context);
+      if (this.chunkStart < this.parsedPos)
+        this.finishChunk();
+      if (this.parsedPos >= parseEnd)
+        return this.finish();
+      if (context && this.parsedPos >= context.viewport.to) {
+        context.skipUntilInView(this.parsedPos, parseEnd);
+        return this.finish();
+      }
+      return null;
+    }
+    stopAt(pos) {
+      this.stoppedAt = pos;
+    }
+    lineAfter(pos) {
+      let chunk = this.input.chunk(pos);
+      if (!this.input.lineChunks) {
+        let eol = chunk.indexOf("\n");
+        if (eol > -1)
+          chunk = chunk.slice(0, eol);
+      } else if (chunk == "\n") {
+        chunk = "";
+      }
+      return pos + chunk.length <= this.to ? chunk : chunk.slice(0, this.to - pos);
+    }
+    nextLine() {
+      let from2 = this.parsedPos, line = this.lineAfter(from2), end = from2 + line.length;
+      for (let index = this.rangeIndex; ; ) {
+        let rangeEnd2 = this.ranges[index].to;
+        if (rangeEnd2 >= end)
+          break;
+        line = line.slice(0, rangeEnd2 - (end - line.length));
+        index++;
+        if (index == this.ranges.length)
+          break;
+        let rangeStart = this.ranges[index].from;
+        let after = this.lineAfter(rangeStart);
+        line += after;
+        end = rangeStart + after.length;
+      }
+      return { line, end };
+    }
+    skipGapsTo(pos, offset, side) {
+      for (; ; ) {
+        let end = this.ranges[this.rangeIndex].to, offPos = pos + offset;
+        if (side > 0 ? end > offPos : end >= offPos)
+          break;
+        let start = this.ranges[++this.rangeIndex].from;
+        offset += start - end;
+      }
+      return offset;
+    }
+    moveRangeIndex() {
+      while (this.ranges[this.rangeIndex].to < this.parsedPos)
+        this.rangeIndex++;
+    }
+    emitToken(id, from2, to, offset) {
+      let size = 4;
+      if (this.ranges.length > 1) {
+        offset = this.skipGapsTo(from2, offset, 1);
+        from2 += offset;
+        let len0 = this.chunk.length;
+        offset = this.skipGapsTo(to, offset, -1);
+        to += offset;
+        size += this.chunk.length - len0;
+      }
+      let last2 = this.chunk.length - 4;
+      if (this.lang.streamParser.mergeTokens && size == 4 && last2 >= 0 && this.chunk[last2] == id && this.chunk[last2 + 2] == from2)
+        this.chunk[last2 + 2] = to;
+      else
+        this.chunk.push(id, from2, to, size);
+      return offset;
+    }
+    parseLine(context) {
+      let { line, end } = this.nextLine(), offset = 0, { streamParser } = this.lang;
+      let stream = new StringStream(line, context ? context.state.tabSize : 4, context ? getIndentUnit(context.state) : 2);
+      if (stream.eol()) {
+        streamParser.blankLine(this.state, stream.indentUnit);
+      } else {
+        while (!stream.eol()) {
+          let token = readToken(streamParser.token, stream, this.state);
+          if (token)
+            offset = this.emitToken(this.lang.tokenTable.resolve(token), this.parsedPos + stream.start, this.parsedPos + stream.pos, offset);
+          if (stream.start > 1e4)
+            break;
+        }
+      }
+      this.parsedPos = end;
+      this.moveRangeIndex();
+      if (this.parsedPos < this.to)
+        this.parsedPos++;
+    }
+    finishChunk() {
+      let tree = Tree.build({
+        buffer: this.chunk,
+        start: this.chunkStart,
+        length: this.parsedPos - this.chunkStart,
+        nodeSet,
+        topID: 0,
+        maxBufferLength: 512,
+        reused: this.chunkReused
+      });
+      tree = new Tree(tree.type, tree.children, tree.positions, tree.length, [[this.lang.stateAfter, this.lang.streamParser.copyState(this.state)]]);
+      this.chunks.push(tree);
+      this.chunkPos.push(this.chunkStart - this.ranges[0].from);
+      this.chunk = [];
+      this.chunkReused = void 0;
+      this.chunkStart = this.parsedPos;
+    }
+    finish() {
+      return new Tree(this.lang.topNode, this.chunks, this.chunkPos, this.parsedPos - this.ranges[0].from).balance();
+    }
+  };
+  function readToken(token, stream, state) {
+    stream.start = stream.pos;
+    for (let i2 = 0; i2 < 10; i2++) {
+      let result = token(stream, state);
+      if (stream.pos > stream.start)
+        return result;
+    }
+    throw new Error("Stream parser failed to advance stream.");
+  }
   var noTokens = /* @__PURE__ */ Object.create(null);
   var typeArray = [NodeType.none];
+  var nodeSet = /* @__PURE__ */ new NodeSet(typeArray);
   var warned = [];
   var byTag = /* @__PURE__ */ Object.create(null);
   var defaultTable = /* @__PURE__ */ Object.create(null);
@@ -16466,6 +17419,16 @@
     ["property", "propertyName"]
   ])
     defaultTable[legacyName] = /* @__PURE__ */ createTokenType(noTokens, name2);
+  var TokenTable = class {
+    constructor(extra) {
+      this.extra = extra;
+      this.table = Object.assign(/* @__PURE__ */ Object.create(null), defaultTable);
+    }
+    resolve(tag) {
+      return !tag ? 0 : this.table[tag] || (this.table[tag] = createTokenType(this.extra, tag));
+    }
+  };
+  var defaultTokenTable = /* @__PURE__ */ new TokenTable(noTokens);
   function warnForPart(part, msg) {
     if (warned.indexOf(part) > -1)
       return;
@@ -16509,6 +17472,14 @@
     typeArray.push(type);
     return type.id;
   }
+  function docID(data, lang) {
+    let type = NodeType.define({ id: typeArray.length, name: "Document", props: [
+      languageDataProp.add(() => data),
+      indentNodeProp.add(() => (cx) => lang.getIndent(cx))
+    ], top: true });
+    typeArray.push(type);
+    return type;
+  }
   var marks = {
     rtl: /* @__PURE__ */ Decoration.mark({ class: "cm-iso", inclusive: true, attributes: { dir: "rtl" }, bidiIsolate: Direction.RTL }),
     ltr: /* @__PURE__ */ Decoration.mark({ class: "cm-iso", inclusive: true, attributes: { dir: "ltr" }, bidiIsolate: Direction.LTR }),
@@ -16551,22 +17522,22 @@
     return data.length ? data[0] : {};
   }
   var SearchMargin = 50;
-  function findBlockComment(state, { open, close }, from, to) {
-    let textBefore = state.sliceDoc(from - SearchMargin, from);
+  function findBlockComment(state, { open, close }, from2, to) {
+    let textBefore = state.sliceDoc(from2 - SearchMargin, from2);
     let textAfter = state.sliceDoc(to, to + SearchMargin);
     let spaceBefore = /\s*$/.exec(textBefore)[0].length, spaceAfter = /^\s*/.exec(textAfter)[0].length;
     let beforeOff = textBefore.length - spaceBefore;
     if (textBefore.slice(beforeOff - open.length, beforeOff) == open && textAfter.slice(spaceAfter, spaceAfter + close.length) == close) {
       return {
-        open: { pos: from - spaceBefore, margin: spaceBefore && 1 },
+        open: { pos: from2 - spaceBefore, margin: spaceBefore && 1 },
         close: { pos: to + spaceAfter, margin: spaceAfter && 1 }
       };
     }
     let startText, endText;
-    if (to - from <= 2 * SearchMargin) {
-      startText = endText = state.sliceDoc(from, to);
+    if (to - from2 <= 2 * SearchMargin) {
+      startText = endText = state.sliceDoc(from2, to);
     } else {
-      startText = state.sliceDoc(from, from + SearchMargin);
+      startText = state.sliceDoc(from2, from2 + SearchMargin);
       endText = state.sliceDoc(to - SearchMargin, to);
     }
     let startSpace = /^\s*/.exec(startText)[0].length, endSpace = /\s*$/.exec(endText)[0].length;
@@ -16574,7 +17545,7 @@
     if (startText.slice(startSpace, startSpace + open.length) == open && endText.slice(endOff, endOff + close.length) == close) {
       return {
         open: {
-          pos: from + startSpace + open.length,
+          pos: from2 + startSpace + open.length,
           margin: /\s/.test(startText.charAt(startSpace + open.length)) ? 1 : 0
         },
         close: {
@@ -16587,11 +17558,11 @@
   }
   function selectedLineRanges(state) {
     let ranges = [];
-    for (let r of state.selection.ranges) {
-      let fromLine = state.doc.lineAt(r.from);
-      let toLine = r.to <= fromLine.to ? fromLine : state.doc.lineAt(r.to);
-      if (toLine.from > fromLine.from && toLine.from == r.to)
-        toLine = r.to == fromLine.to + 1 ? fromLine : state.doc.lineAt(r.to - 1);
+    for (let r2 of state.selection.ranges) {
+      let fromLine = state.doc.lineAt(r2.from);
+      let toLine = r2.to <= fromLine.to ? fromLine : state.doc.lineAt(r2.to);
+      if (toLine.from > fromLine.from && toLine.from == r2.to)
+        toLine = r2.to == fromLine.to + 1 ? fromLine : state.doc.lineAt(r2.to - 1);
       let last2 = ranges.length - 1;
       if (last2 >= 0 && ranges[last2].to > fromLine.from)
         ranges[last2].to = toLine.to;
@@ -16601,17 +17572,17 @@
     return ranges;
   }
   function changeBlockComment(option, state, ranges = state.selection.ranges) {
-    let tokens = ranges.map((r) => getConfig(state, r.from).block);
-    if (!tokens.every((c) => c))
+    let tokens = ranges.map((r2) => getConfig(state, r2.from).block);
+    if (!tokens.every((c2) => c2))
       return null;
-    let comments = ranges.map((r, i2) => findBlockComment(state, tokens[i2], r.from, r.to));
-    if (option != 2 && !comments.every((c) => c)) {
+    let comments = ranges.map((r2, i2) => findBlockComment(state, tokens[i2], r2.from, r2.to));
+    if (option != 2 && !comments.every((c2) => c2)) {
       return { changes: state.changes(ranges.map((range, i2) => {
         if (comments[i2])
           return [];
         return [{ from: range.from, insert: tokens[i2].open + " " }, { from: range.to, insert: " " + tokens[i2].close }];
       })) };
-    } else if (option != 1 && comments.some((c) => c)) {
+    } else if (option != 1 && comments.some((c2) => c2)) {
       let changes = [];
       for (let i2 = 0, comment2; i2 < comments.length; i2++)
         if (comment2 = comments[i2]) {
@@ -16625,23 +17596,23 @@
   function changeLineComment(option, state, ranges = state.selection.ranges) {
     let lines = [];
     let prevLine = -1;
-    ranges: for (let { from, to } of ranges) {
+    ranges: for (let { from: from2, to } of ranges) {
       let startI = lines.length, minIndent = 1e9, token;
-      for (let pos = from; pos <= to; ) {
+      for (let pos = from2; pos <= to; ) {
         let line = state.doc.lineAt(pos);
         if (token == void 0) {
           token = getConfig(state, line.from).line;
           if (!token)
             continue ranges;
         }
-        if (line.from > prevLine && (from == to || to > line.from)) {
+        if (line.from > prevLine && (from2 == to || to > line.from)) {
           prevLine = line.from;
           let indent = /^\s*/.exec(line.text)[0].length;
-          let empty = indent == line.length;
+          let empty2 = indent == line.length;
           let comment2 = line.text.slice(indent, indent + token.length) == token ? indent : -1;
           if (indent < line.text.length && indent < minIndent)
             minIndent = indent;
-          lines.push({ line, comment: comment2, token, indent, empty, single: false });
+          lines.push({ line, comment: comment2, token, indent, empty: empty2, single: false });
         }
         pos = line.to + 1;
       }
@@ -16655,8 +17626,8 @@
     }
     if (option != 2 && lines.some((l) => l.comment < 0 && (!l.empty || l.single))) {
       let changes = [];
-      for (let { line, token, indent, empty, single } of lines)
-        if (single || !empty)
+      for (let { line, token, indent, empty: empty2, single } of lines)
+        if (single || !empty2)
           changes.push({ from: line.from + indent, insert: token + " " });
       let changeSet = state.changes(changes);
       return { changes: changeSet, selection: state.selection.map(changeSet, 1) };
@@ -16664,10 +17635,10 @@
       let changes = [];
       for (let { line, comment: comment2, token } of lines)
         if (comment2 >= 0) {
-          let from = line.from + comment2, to = from + token.length;
+          let from2 = line.from + comment2, to = from2 + token.length;
           if (line.text[to - line.from] == " ")
             to++;
-          changes.push({ from, to });
+          changes.push({ from: from2, to });
         }
       return { changes };
     }
@@ -16697,13 +17668,13 @@
       let config = tr.state.facet(historyConfig);
       let fromHist = tr.annotation(fromHistory);
       if (fromHist) {
-        let item = HistEvent.fromTransaction(tr, fromHist.selection), from = fromHist.side;
-        let other = from == 0 ? state.undone : state.done;
+        let item = HistEvent.fromTransaction(tr, fromHist.selection), from2 = fromHist.side;
+        let other = from2 == 0 ? state.undone : state.done;
         if (item)
           other = updateBranch(other, other.length, config.minDepth, item);
         else
           other = addSelection(other, tr.startState.selection);
-        return new HistoryState(from == 0 ? fromHist.rest : other, from == 0 ? other : fromHist.rest);
+        return new HistoryState(from2 == 0 ? fromHist.rest : other, from2 == 0 ? other : fromHist.rest);
       }
       let isolate = tr.annotation(isolateHistory);
       if (isolate == "full" || isolate == "before")
@@ -16812,15 +17783,15 @@
     a.iterChangedRanges((f, t2) => ranges.push(f, t2));
     b.iterChangedRanges((_f, _t, f, t2) => {
       for (let i2 = 0; i2 < ranges.length; ) {
-        let from = ranges[i2++], to = ranges[i2++];
-        if (t2 >= from && f <= to)
+        let from2 = ranges[i2++], to = ranges[i2++];
+        if (t2 >= from2 && f <= to)
           isAdjacent2 = true;
       }
     });
     return isAdjacent2;
   }
   function eqSelectionShape(a, b) {
-    return a.ranges.length == b.ranges.length && a.ranges.filter((r, i2) => r.empty != b.ranges[i2].empty).length === 0;
+    return a.ranges.length == b.ranges.length && a.ranges.filter((r2, i2) => r2.empty != b.ranges[i2].empty).length === 0;
   }
   function conc(a, b) {
     return !a.length ? b : !b.length ? a : a.concat(b);
@@ -17153,7 +18124,7 @@
     return true;
   };
   var selectLine = ({ state, dispatch }) => {
-    let ranges = selectedLineBlocks(state).map(({ from, to }) => EditorSelection.undirectionalRange(from, Math.min(to + 1, state.doc.length)));
+    let ranges = selectedLineBlocks(state).map(({ from: from2, to }) => EditorSelection.undirectionalRange(from2, Math.min(to + 1, state.doc.length)));
     dispatch(state.update({ selection: EditorSelection.create(ranges), userEvent: "select" }));
     return true;
   };
@@ -17185,7 +18156,7 @@
         for (let cur = range; ; ) {
           let next = view.moveVertically(cur, forward);
           if (next.head < line.from || next.head > line.to) {
-            if (!ranges.some((r) => r.head == next.head))
+            if (!ranges.some((r2) => r2.head == next.head))
               ranges.push(next);
             break;
           } else if (next.head == cur.head) {
@@ -17218,23 +18189,23 @@
       return false;
     let event = "delete.selection", { state } = target;
     let changes = state.changeByRange((range) => {
-      let { from, to } = range;
-      if (from == to) {
+      let { from: from2, to } = range;
+      if (from2 == to) {
         let towards = by(range);
-        if (towards < from) {
+        if (towards < from2) {
           event = "delete.backward";
           towards = skipAtomic(target, towards, false);
-        } else if (towards > from) {
+        } else if (towards > from2) {
           event = "delete.forward";
           towards = skipAtomic(target, towards, true);
         }
-        from = Math.min(from, towards);
+        from2 = Math.min(from2, towards);
         to = Math.max(to, towards);
       } else {
-        from = skipAtomic(target, from, false);
+        from2 = skipAtomic(target, from2, false);
         to = skipAtomic(target, to, true);
       }
-      return from == to ? { range } : { changes: { from, to }, range: EditorSelection.cursor(from, from < range.head ? -1 : 1) };
+      return from2 == to ? { range } : { changes: { from: from2, to }, range: EditorSelection.cursor(from2, from2 < range.head ? -1 : 1) };
     });
     if (changes.changes.empty)
       return false;
@@ -17248,9 +18219,9 @@
   function skipAtomic(target, pos, forward) {
     if (target instanceof EditorView)
       for (let ranges of target.state.facet(EditorView.atomicRanges).map((f) => f(target)))
-        ranges.between(pos, pos, (from, to) => {
-          if (from < pos && to > pos)
-            pos = forward ? to : from;
+        ranges.between(pos, pos, (from2, to) => {
+          if (from2 < pos && to > pos)
+            pos = forward ? to : from2;
         });
     return pos;
   }
@@ -17327,10 +18298,10 @@
       if (!range.empty || range.from == 0 || range.from == state.doc.length)
         return { range };
       let pos = range.from, line = state.doc.lineAt(pos);
-      let from = pos == line.from ? pos - 1 : findClusterBreak2(line.text, pos - line.from, false) + line.from;
+      let from2 = pos == line.from ? pos - 1 : findClusterBreak2(line.text, pos - line.from, false) + line.from;
       let to = pos == line.to ? pos + 1 : findClusterBreak2(line.text, pos - line.from, true) + line.from;
       return {
-        changes: { from, to, insert: state.doc.slice(pos, to).append(state.doc.slice(from, pos)) },
+        changes: { from: from2, to, insert: state.doc.slice(pos, to).append(state.doc.slice(from2, pos)) },
         range: EditorSelection.cursor(to)
       };
     });
@@ -17367,12 +18338,12 @@
       let size = nextLine.length + 1;
       if (forward) {
         changes.push({ from: block.to, to: nextLine.to }, { from: block.from, insert: nextLine.text + state.lineBreak });
-        for (let r of block.ranges)
-          ranges.push(EditorSelection.range(Math.min(state.doc.length, r.anchor + size), Math.min(state.doc.length, r.head + size)));
+        for (let r2 of block.ranges)
+          ranges.push(EditorSelection.range(Math.min(state.doc.length, r2.anchor + size), Math.min(state.doc.length, r2.head + size)));
       } else {
         changes.push({ from: nextLine.from, to: block.from }, { from: block.to, insert: state.lineBreak + nextLine.text });
-        for (let r of block.ranges)
-          ranges.push(EditorSelection.range(r.anchor - size, r.head - size));
+        for (let r2 of block.ranges)
+          ranges.push(EditorSelection.range(r2.anchor - size, r2.head - size));
       }
     }
     if (!changes.length)
@@ -17411,12 +18382,12 @@
   var deleteLine = (view) => {
     if (view.state.readOnly)
       return false;
-    let { state } = view, changes = state.changes(selectedLineBlocks(state).map(({ from, to }) => {
-      if (from > 0)
-        from--;
+    let { state } = view, changes = state.changes(selectedLineBlocks(state).map(({ from: from2, to }) => {
+      if (from2 > 0)
+        from2--;
       else if (to < state.doc.length)
         to++;
-      return { from, to };
+      return { from: from2, to };
     }));
     let selection = updateSel(state.selection, (range) => {
       let dist2 = void 0;
@@ -17450,26 +18421,26 @@
       if (state.readOnly)
         return false;
       let changes = state.changeByRange((range) => {
-        let { from, to } = range, line = state.doc.lineAt(from);
-        let explode = !atEof && from == to && isBetweenBrackets(state, from);
+        let { from: from2, to } = range, line = state.doc.lineAt(from2);
+        let explode = !atEof && from2 == to && isBetweenBrackets(state, from2);
         if (atEof)
-          from = to = (to <= line.to ? line : state.doc.lineAt(to)).to;
-        let cx = new IndentContext(state, { simulateBreak: from, simulateDoubleBreak: !!explode });
-        let indent = getIndentation(cx, from);
+          from2 = to = (to <= line.to ? line : state.doc.lineAt(to)).to;
+        let cx = new IndentContext(state, { simulateBreak: from2, simulateDoubleBreak: !!explode });
+        let indent = getIndentation(cx, from2);
         if (indent == null)
-          indent = countColumn(/^\s*/.exec(state.doc.lineAt(from).text)[0], state.tabSize);
+          indent = countColumn(/^\s*/.exec(state.doc.lineAt(from2).text)[0], state.tabSize);
         while (to < line.to && /\s/.test(line.text[to - line.from]))
           to++;
         if (explode)
-          ({ from, to } = explode);
-        else if (from > line.from && from < line.from + 100 && !/\S/.test(line.text.slice(0, from)))
-          from = line.from;
+          ({ from: from2, to } = explode);
+        else if (from2 > line.from && from2 < line.from + 100 && !/\S/.test(line.text.slice(0, from2)))
+          from2 = line.from;
         let insert2 = ["", indentString(state, indent)];
         if (explode)
           insert2.push(indentString(state, cx.lineIndent(line.from, -1)));
         return {
-          changes: { from, to, insert: Text.of(insert2) },
-          range: EditorSelection.cursor(from + 1 + insert2[1].length)
+          changes: { from: from2, to, insert: Text.of(insert2) },
+          range: EditorSelection.cursor(from2 + 1 + insert2[1].length)
         };
       });
       dispatch(state.update(changes, { scrollIntoView: true, userEvent: "input" }));
@@ -17835,8 +18806,8 @@
   };
 
   // node_modules/@codemirror/legacy-modes/mode/python.js
-  function wordRegexp(words3) {
-    return new RegExp("^((" + words3.join(")|(") + "))\\b");
+  function wordRegexp(words4) {
+    return new RegExp("^((" + words4.join(")|(") + "))\\b");
   }
   var wordOperators = wordRegexp(["and", "or", "not", "is"]);
   var commonKeywords2 = [
@@ -17943,14 +18914,14 @@
   function mkPython(parserConf) {
     var ERRORCLASS = "error";
     var delimiters = parserConf.delimiters || parserConf.singleDelimiters || /^[\(\)\[\]\{\}@,:`=;\.\\]/;
-    var operators = [
+    var operators3 = [
       parserConf.singleOperators,
       parserConf.doubleOperators,
       parserConf.doubleDelimiters,
       parserConf.tripleDelimiters,
       parserConf.operators || /^([-+*/%\/&|^]=?|[<>=]+|\/\/=?|\*\*=?|!=|[~!@]|\.\.\.)/
     ];
-    for (var i2 = 0; i2 < operators.length; i2++) if (!operators[i2]) operators.splice(i2--, 1);
+    for (var i2 = 0; i2 < operators3.length; i2++) if (!operators3[i2]) operators3.splice(i2--, 1);
     var hangingIndent = parserConf.hangingIndent;
     var myKeywords = commonKeywords2, myBuiltins = commonBuiltins;
     if (parserConf.extra_keywords != void 0)
@@ -17959,12 +18930,12 @@
       myBuiltins = myBuiltins.concat(parserConf.extra_builtins);
     var py3 = !(parserConf.version && Number(parserConf.version) < 3);
     if (py3) {
-      var identifiers = parserConf.identifiers || /^[_A-Za-z\u00A1-\uFFFF][_A-Za-z0-9\u00A1-\uFFFF]*/;
+      var identifiers2 = parserConf.identifiers || /^[_A-Za-z\u00A1-\uFFFF][_A-Za-z0-9\u00A1-\uFFFF]*/;
       myKeywords = myKeywords.concat(["nonlocal", "None", "aiter", "anext", "async", "await", "breakpoint", "match", "case"]);
       myBuiltins = myBuiltins.concat(["ascii", "bytes", "exec", "print"]);
       var stringPrefixes = new RegExp(`^(([rbuf]|(br)|(rb)|(fr)|(rf))?('{3}|"{3}|['"]))`, "i");
     } else {
-      var identifiers = parserConf.identifiers || /^[_A-Za-z][_A-Za-z0-9]*/;
+      var identifiers2 = parserConf.identifiers || /^[_A-Za-z][_A-Za-z0-9]*/;
       myKeywords = myKeywords.concat(["exec", "print"]);
       myBuiltins = myBuiltins.concat([
         "apply",
@@ -17986,9 +18957,9 @@
       ]);
       var stringPrefixes = new RegExp(`^(([rubf]|(ur)|(br))?('{3}|"{3}|['"]))`, "i");
     }
-    var keywords = wordRegexp(myKeywords);
-    var builtins = wordRegexp(myBuiltins);
-    function tokenBase2(stream, state) {
+    var keywords7 = wordRegexp(myKeywords);
+    var builtins4 = wordRegexp(myBuiltins);
+    function tokenBase7(stream, state) {
       var sol = stream.sol() && state.lastToken != "\\";
       if (sol) state.indent = stream.indentation();
       if (sol && top2(state).type == "py") {
@@ -18051,18 +19022,18 @@
           return state.tokenize(stream, state);
         }
       }
-      for (var i3 = 0; i3 < operators.length; i3++)
-        if (stream.match(operators[i3])) return "operator";
+      for (var i3 = 0; i3 < operators3.length; i3++)
+        if (stream.match(operators3[i3])) return "operator";
       if (stream.match(delimiters)) return "punctuation";
-      if (state.lastToken == "." && stream.match(identifiers))
+      if (state.lastToken == "." && stream.match(identifiers2))
         return "property";
-      if (stream.match(keywords) || stream.match(wordOperators))
+      if (stream.match(keywords7) || stream.match(wordOperators))
         return "keyword";
-      if (stream.match(builtins))
+      if (stream.match(builtins4))
         return "builtin";
       if (stream.match(/^(self|cls)\b/))
         return "self";
-      if (stream.match(identifiers)) {
+      if (stream.match(identifiers2)) {
         if (state.lastToken == "def" || state.lastToken == "class")
           return "def";
         return "variable";
@@ -18083,13 +19054,13 @@
               state.tokenize = tokenNestedExpr(depth + 1);
             } else if (stream.current() == "}") {
               if (depth > 1) state.tokenize = tokenNestedExpr(depth - 1);
-              else state.tokenize = tokenString2;
+              else state.tokenize = tokenString6;
             }
           }
           return inner;
         };
       }
-      function tokenString2(stream, state) {
+      function tokenString6(stream, state) {
         while (!stream.eol()) {
           stream.eatWhile(/[^'"\{\}\\]/);
           if (stream.eat("\\")) {
@@ -18121,15 +19092,15 @@
         }
         return OUTCLASS;
       }
-      tokenString2.isString = true;
-      return tokenString2;
+      tokenString6.isString = true;
+      return tokenString6;
     }
     function tokenStringFactory(delimiter, tokenOuter) {
       while ("rubf".indexOf(delimiter.charAt(0).toLowerCase()) >= 0)
         delimiter = delimiter.substr(1);
       var singleline = delimiter.length == 1;
       var OUTCLASS = "string";
-      function tokenString2(stream, state) {
+      function tokenString6(stream, state) {
         while (!stream.eol()) {
           stream.eatWhile(/[^'"\\]/);
           if (stream.eat("\\")) {
@@ -18151,8 +19122,8 @@
         }
         return OUTCLASS;
       }
-      tokenString2.isString = true;
-      return tokenString2;
+      tokenString6.isString = true;
+      return tokenString6;
     }
     function pushPyScope(stream, state) {
       while (top2(state).type != "py") state.scopes.pop();
@@ -18186,7 +19157,7 @@
       var style = state.tokenize(stream, state);
       var current = stream.current();
       if (state.beginningOfLine && current == "@")
-        return stream.match(identifiers, false) ? "meta" : py3 ? "operator" : ERRORCLASS;
+        return stream.match(identifiers2, false) ? "meta" : py3 ? "operator" : ERRORCLASS;
       if (/\S/.test(current)) state.beginningOfLine = false;
       if ((style == "variable" || style == "builtin") && state.lastToken == "meta")
         style = "meta";
@@ -18213,7 +19184,7 @@
       name: "python",
       startState: function() {
         return {
-          tokenize: tokenBase2,
+          tokenize: tokenBase7,
           scopes: [{ offset: 0, type: "py", align: null }],
           indent: 0,
           lastToken: null,
@@ -18233,14 +19204,14 @@
         return addErr ? ERRORCLASS : style;
       },
       indent: function(state, textAfter, cx) {
-        if (state.tokenize != tokenBase2)
+        if (state.tokenize != tokenBase7)
           return state.tokenize.isString ? null : 0;
         var scope = top2(state);
-        var closing = scope.type == textAfter.charAt(0) || scope.type == "py" && !state.dedent && /^(else:|elif |except |finally:)/.test(textAfter);
+        var closing2 = scope.type == textAfter.charAt(0) || scope.type == "py" && !state.dedent && /^(else:|elif |except |finally:)/.test(textAfter);
         if (scope.align != null)
-          return scope.align - (closing ? 1 : 0);
+          return scope.align - (closing2 ? 1 : 0);
         else
-          return scope.offset - (closing ? hangingIndent || cx.unit : 0);
+          return scope.offset - (closing2 ? hangingIndent || cx.unit : 0);
       },
       languageData: {
         autocomplete: commonKeywords2.concat(commonBuiltins).concat(["exec", "print"]),
@@ -18264,8 +19235,8 @@
     var jsonldMode = parserConfig.jsonld;
     var jsonMode = parserConfig.json || jsonldMode;
     var isTS = parserConfig.typescript;
-    var wordRE = parserConfig.wordCharacters || /[\w$\xa1-\uffff]/;
-    var keywords = (function() {
+    var wordRE2 = parserConfig.wordCharacters || /[\w$\xa1-\uffff]/;
+    var keywords7 = (function() {
       function kw(type2) {
         return { type: type2, style: "keyword" };
       }
@@ -18315,7 +19286,7 @@
         "await": C2
       };
     })();
-    var isOperatorChar = /[+\-*&%=<>!?|~^@]/;
+    var isOperatorChar2 = /[+\-*&%=<>!?|~^@]/;
     var isJsonldKeyword = /^@(context|id|value|language|type|container|list|set|reverse|index|base|vocab|graph)"/;
     function readRegexp(stream) {
       var escaped = false, next, inSet = false;
@@ -18334,10 +19305,10 @@
       content2 = cont2;
       return style;
     }
-    function tokenBase2(stream, state) {
+    function tokenBase7(stream, state) {
       var ch = stream.next();
       if (ch == '"' || ch == "'") {
-        state.tokenize = tokenString2(ch);
+        state.tokenize = tokenString6(ch);
         return state.tokenize(stream, state);
       } else if (ch == "." && stream.match(/^\d[\d_]*(?:[eE][+\-]?[\d_]+)?/)) {
         return ret("number", "number");
@@ -18354,8 +19325,8 @@
         return ret("number", "number");
       } else if (ch == "/") {
         if (stream.eat("*")) {
-          state.tokenize = tokenComment;
-          return tokenComment(stream, state);
+          state.tokenize = tokenComment4;
+          return tokenComment4(stream, state);
         } else if (stream.eat("/")) {
           stream.skipToEnd();
           return ret("comment", "comment");
@@ -18373,12 +19344,12 @@
       } else if (ch == "#" && stream.peek() == "!") {
         stream.skipToEnd();
         return ret("meta", "meta");
-      } else if (ch == "#" && stream.eatWhile(wordRE)) {
+      } else if (ch == "#" && stream.eatWhile(wordRE2)) {
         return ret("variable", "property");
       } else if (ch == "<" && stream.match("!--") || ch == "-" && stream.match("->") && !/\S/.test(stream.string.slice(0, stream.start))) {
         stream.skipToEnd();
         return ret("comment", "comment");
-      } else if (isOperatorChar.test(ch)) {
+      } else if (isOperatorChar2.test(ch)) {
         if (ch != ">" || !state.lexical || state.lexical.type != ">") {
           if (stream.eat("=")) {
             if (ch == "!" || ch == "=") stream.eat("=");
@@ -18389,12 +19360,12 @@
         }
         if (ch == "?" && stream.eat(".")) return ret(".");
         return ret("operator", "operator", stream.current());
-      } else if (wordRE.test(ch)) {
-        stream.eatWhile(wordRE);
+      } else if (wordRE2.test(ch)) {
+        stream.eatWhile(wordRE2);
         var word = stream.current();
         if (state.lastType != ".") {
-          if (keywords.propertyIsEnumerable(word)) {
-            var kw = keywords[word];
+          if (keywords7.propertyIsEnumerable(word)) {
+            var kw = keywords7[word];
             return ret(kw.type, kw.style, word);
           }
           if (word == "async" && stream.match(/^(\s|\/\*([^*]|\*(?!\/))*?\*\/)*[\[\(\w]/, false))
@@ -18403,26 +19374,26 @@
         return ret("variable", "variable", word);
       }
     }
-    function tokenString2(quote) {
+    function tokenString6(quote) {
       return function(stream, state) {
         var escaped = false, next;
         if (jsonldMode && stream.peek() == "@" && stream.match(isJsonldKeyword)) {
-          state.tokenize = tokenBase2;
+          state.tokenize = tokenBase7;
           return ret("jsonld-keyword", "meta");
         }
         while ((next = stream.next()) != null) {
           if (next == quote && !escaped) break;
           escaped = !escaped && next == "\\";
         }
-        if (!escaped) state.tokenize = tokenBase2;
+        if (!escaped) state.tokenize = tokenBase7;
         return ret("string", "string");
       };
     }
-    function tokenComment(stream, state) {
+    function tokenComment4(stream, state) {
       var maybeEnd = false, ch;
       while (ch = stream.next()) {
         if (ch == "/" && maybeEnd) {
-          state.tokenize = tokenBase2;
+          state.tokenize = tokenBase7;
           break;
         }
         maybeEnd = ch == "*";
@@ -18433,7 +19404,7 @@
       var escaped = false, next;
       while ((next = stream.next()) != null) {
         if (!escaped && (next == "`" || next == "$" && stream.eat("{"))) {
-          state.tokenize = tokenBase2;
+          state.tokenize = tokenBase7;
           break;
         }
         escaped = !escaped && next == "\\";
@@ -18464,7 +19435,7 @@
           }
         } else if (bracket2 >= 3 && bracket2 < 6) {
           ++depth;
-        } else if (wordRE.test(ch)) {
+        } else if (wordRE2.test(ch)) {
           sawSomething = true;
         } else if (/["'\/`]/.test(ch)) {
           for (; ; --pos) {
@@ -18565,17 +19536,17 @@
         var inner = registerVarScoped(varname, context.prev);
         if (!inner) return null;
         if (inner == context.prev) return context;
-        return new Context(inner, context.vars, true);
+        return new Context4(inner, context.vars, true);
       } else if (inList(varname, context.vars)) {
         return context;
       } else {
-        return new Context(context.prev, new Var(varname, context.vars), false);
+        return new Context4(context.prev, new Var(varname, context.vars), false);
       }
     }
     function isModifier(name2) {
       return name2 == "public" || name2 == "private" || name2 == "protected" || name2 == "abstract" || name2 == "readonly";
     }
-    function Context(prev, vars, block2) {
+    function Context4(prev, vars, block2) {
       this.prev = prev;
       this.vars = vars;
       this.block = block2;
@@ -18586,11 +19557,11 @@
     }
     var defaultVars = new Var("this", new Var("arguments", null));
     function pushcontext() {
-      cx.state.context = new Context(cx.state.context, cx.state.localVars, false);
+      cx.state.context = new Context4(cx.state.context, cx.state.localVars, false);
       cx.state.localVars = defaultVars;
     }
     function pushblockcontext() {
-      cx.state.context = new Context(cx.state.context, cx.state.localVars, true);
+      cx.state.context = new Context4(cx.state.context, cx.state.localVars, true);
       cx.state.localVars = null;
     }
     pushcontext.lex = pushblockcontext.lex = true;
@@ -18745,7 +19716,7 @@
       }
       if (type2 == ";") return;
       if (type2 == "(") return contCommasep(expressionNoComma, ")", "call", me);
-      if (type2 == ".") return cont(property, me);
+      if (type2 == ".") return cont(property2, me);
       if (type2 == "[") return cont(pushlex("]"), maybeexpression, expect("]"), poplex, me);
       if (isTS && value == "as") {
         cx.marked = "keyword";
@@ -18800,7 +19771,7 @@
       if (type2 == ":") return cont(poplex, statement);
       return pass(maybeoperatorComma, expect(";"), poplex);
     }
-    function property(type2) {
+    function property2(type2) {
       if (type2 == "variable") {
         cx.marked = "property";
         return cont();
@@ -19178,21 +20149,21 @@
       return pass(pattern, maybeAssign);
     }
     function isContinuedStatement(state, textAfter) {
-      return state.lastType == "operator" || state.lastType == "," || isOperatorChar.test(textAfter.charAt(0)) || /[,.]/.test(textAfter.charAt(0));
+      return state.lastType == "operator" || state.lastType == "," || isOperatorChar2.test(textAfter.charAt(0)) || /[,.]/.test(textAfter.charAt(0));
     }
     function expressionAllowed(stream, state, backUp) {
-      return state.tokenize == tokenBase2 && /^(?:operator|sof|keyword [bcd]|case|new|export|default|spread|[\[{}\(,;:]|=>)$/.test(state.lastType) || state.lastType == "quasi" && /\{\s*$/.test(stream.string.slice(0, stream.pos - (backUp || 0)));
+      return state.tokenize == tokenBase7 && /^(?:operator|sof|keyword [bcd]|case|new|export|default|spread|[\[{}\(,;:]|=>)$/.test(state.lastType) || state.lastType == "quasi" && /\{\s*$/.test(stream.string.slice(0, stream.pos - (backUp || 0)));
     }
     return {
       name: parserConfig.name,
       startState: function(indentUnit2) {
         var state = {
-          tokenize: tokenBase2,
+          tokenize: tokenBase7,
           lastType: "sof",
           cc: [],
           lexical: new JSLexical(-indentUnit2, 0, "block", false),
           localVars: parserConfig.localVars,
-          context: parserConfig.localVars && new Context(null, null, false),
+          context: parserConfig.localVars && new Context4(null, null, false),
           indented: 0
         };
         if (parserConfig.globalVars && typeof parserConfig.globalVars == "object")
@@ -19206,35 +20177,35 @@
           state.indented = stream.indentation();
           findFatArrow(stream, state);
         }
-        if (state.tokenize != tokenComment && stream.eatSpace()) return null;
+        if (state.tokenize != tokenComment4 && stream.eatSpace()) return null;
         var style = state.tokenize(stream, state);
         if (type == "comment") return style;
         state.lastType = type == "operator" && (content2 == "++" || content2 == "--") ? "incdec" : type;
         return parseJS(state, style, type, content2, stream);
       },
       indent: function(state, textAfter, cx2) {
-        if (state.tokenize == tokenComment || state.tokenize == tokenQuasi) return null;
-        if (state.tokenize != tokenBase2) return 0;
+        if (state.tokenize == tokenComment4 || state.tokenize == tokenQuasi) return null;
+        if (state.tokenize != tokenBase7) return 0;
         var firstChar = textAfter && textAfter.charAt(0), lexical = state.lexical, top3;
         if (!/^\s*else\b/.test(textAfter)) for (var i2 = state.cc.length - 1; i2 >= 0; --i2) {
-          var c = state.cc[i2];
-          if (c == poplex) lexical = lexical.prev;
-          else if (c != maybeelse && c != popcontext) break;
+          var c2 = state.cc[i2];
+          if (c2 == poplex) lexical = lexical.prev;
+          else if (c2 != maybeelse && c2 != popcontext) break;
         }
         while ((lexical.type == "stat" || lexical.type == "form") && (firstChar == "}" || (top3 = state.cc[state.cc.length - 1]) && (top3 == maybeoperatorComma || top3 == maybeoperatorNoComma) && !/^[,\.=+\-*:?[\(]/.test(textAfter)))
           lexical = lexical.prev;
         if (statementIndent && lexical.type == ")" && lexical.prev.type == "stat")
           lexical = lexical.prev;
-        var type2 = lexical.type, closing = firstChar == type2;
+        var type2 = lexical.type, closing2 = firstChar == type2;
         if (type2 == "vardef") return lexical.indented + (state.lastType == "operator" || state.lastType == "," ? lexical.info.length + 1 : 0);
         else if (type2 == "form" && firstChar == "{") return lexical.indented;
         else if (type2 == "form") return lexical.indented + cx2.unit;
         else if (type2 == "stat")
           return lexical.indented + (isContinuedStatement(state, textAfter) ? statementIndent || cx2.unit : 0);
-        else if (lexical.info == "switch" && !closing && parserConfig.doubleIndentSwitch != false)
+        else if (lexical.info == "switch" && !closing2 && parserConfig.doubleIndentSwitch != false)
           return lexical.indented + (/^(?:case|default)\b/.test(textAfter) ? cx2.unit : 2 * cx2.unit);
-        else if (lexical.align) return lexical.column + (closing ? 0 : 1);
-        else return lexical.indented + (closing ? 0 : cx2.unit);
+        else if (lexical.align) return lexical.column + (closing2 ? 0 : 1);
+        else return lexical.indented + (closing2 ? 0 : cx2.unit);
       },
       languageData: {
         indentOnInput: /^\s*(?:case .*?:|default:|\{|\})$/,
@@ -19251,8 +20222,8 @@
 
   // node_modules/@codemirror/legacy-modes/mode/sql.js
   function sql(parserConfig) {
-    var client = parserConfig.client || {}, atoms = parserConfig.atoms || { "false": true, "true": true, "null": true }, builtin = parserConfig.builtin || set(defaultBuiltin), keywords = parserConfig.keywords || set(sqlKeywords), operatorChars = parserConfig.operatorChars || /^[*+\-%<>!=&|~^\/]/, support = parserConfig.support || {}, hooks = parserConfig.hooks || {}, dateSQL = parserConfig.dateSQL || { "date": true, "time": true, "timestamp": true }, backslashStringEscapes = parserConfig.backslashStringEscapes !== false, brackets = parserConfig.brackets || /^[\{}\(\)\[\]]/, punctuation2 = parserConfig.punctuation || /^[;.,:]/;
-    function tokenBase2(stream, state) {
+    var client = parserConfig.client || {}, atoms4 = parserConfig.atoms || { "false": true, "true": true, "null": true }, builtin = parserConfig.builtin || set(defaultBuiltin), keywords7 = parserConfig.keywords || set(sqlKeywords), operatorChars = parserConfig.operatorChars || /^[*+\-%<>!=&|~^\/]/, support = parserConfig.support || {}, hooks = parserConfig.hooks || {}, dateSQL = parserConfig.dateSQL || { "date": true, "time": true, "timestamp": true }, backslashStringEscapes = parserConfig.backslashStringEscapes !== false, brackets = parserConfig.brackets || /^[\{}\(\)\[\]]/, punctuation3 = parserConfig.punctuation || /^[;.,:]/;
+    function tokenBase7(stream, state) {
       var ch = stream.next();
       if (hooks[ch]) {
         var result = hooks[ch](stream, state);
@@ -19285,7 +20256,7 @@
         stream.skipToEnd();
         return "comment";
       } else if (ch == "/" && stream.eat("*")) {
-        state.tokenize = tokenComment(1);
+        state.tokenize = tokenComment4(1);
         return state.tokenize(stream, state);
       } else if (ch == ".") {
         if (support.zerolessFloat && stream.match(/^(?:\d+(?:e[+-]?\d+)?)/i))
@@ -19299,8 +20270,8 @@
         return "operator";
       } else if (brackets.test(ch)) {
         return "bracket";
-      } else if (punctuation2.test(ch)) {
-        stream.eatWhile(punctuation2);
+      } else if (punctuation3.test(ch)) {
+        stream.eatWhile(punctuation3);
         return "punctuation";
       } else if (ch == "{" && (stream.match(/^( )*(d|D|t|T|ts|TS)( )*'[^']*'( )*}/) || stream.match(/^( )*(d|D|t|T|ts|TS)( )*"[^"]*"( )*}/))) {
         return "number";
@@ -19309,9 +20280,9 @@
         var word = stream.current().toLowerCase();
         if (dateSQL.hasOwnProperty(word) && (stream.match(/^( )+'[^']*'/) || stream.match(/^( )+"[^"]*"/)))
           return "number";
-        if (atoms.hasOwnProperty(word)) return "atom";
+        if (atoms4.hasOwnProperty(word)) return "atom";
         if (builtin.hasOwnProperty(word)) return "type";
-        if (keywords.hasOwnProperty(word)) return "keyword";
+        if (keywords7.hasOwnProperty(word)) return "keyword";
         if (client.hasOwnProperty(word)) return "builtin";
         return null;
       }
@@ -19321,7 +20292,7 @@
         var escaped = false, ch;
         while ((ch = stream.next()) != null) {
           if (ch == quote && !escaped) {
-            state.tokenize = tokenBase2;
+            state.tokenize = tokenBase7;
             break;
           }
           escaped = (backslashStringEscapes || backslashEscapes) && !escaped && ch == "\\";
@@ -19329,17 +20300,17 @@
         return "string";
       };
     }
-    function tokenComment(depth) {
+    function tokenComment4(depth) {
       return function(stream, state) {
         var m = stream.match(/^.*?(\/\*|\*\/)/);
         if (!m) stream.skipToEnd();
-        else if (m[1] == "/*") state.tokenize = tokenComment(depth + 1);
-        else if (depth > 1) state.tokenize = tokenComment(depth - 1);
-        else state.tokenize = tokenBase2;
+        else if (m[1] == "/*") state.tokenize = tokenComment4(depth + 1);
+        else if (depth > 1) state.tokenize = tokenComment4(depth - 1);
+        else state.tokenize = tokenBase7;
         return "comment";
       };
     }
-    function pushContext(stream, state, type) {
+    function pushContext4(stream, state, type) {
       state.context = {
         prev: state.context,
         indent: stream.indentation(),
@@ -19347,40 +20318,40 @@
         type
       };
     }
-    function popContext(state) {
+    function popContext4(state) {
       state.indent = state.context.indent;
       state.context = state.context.prev;
     }
     return {
       name: "sql",
       startState: function() {
-        return { tokenize: tokenBase2, context: null };
+        return { tokenize: tokenBase7, context: null };
       },
       token: function(stream, state) {
         if (stream.sol()) {
           if (state.context && state.context.align == null)
             state.context.align = false;
         }
-        if (state.tokenize == tokenBase2 && stream.eatSpace()) return null;
+        if (state.tokenize == tokenBase7 && stream.eatSpace()) return null;
         var style = state.tokenize(stream, state);
         if (style == "comment") return style;
         if (state.context && state.context.align == null)
           state.context.align = true;
         var tok = stream.current();
         if (tok == "(")
-          pushContext(stream, state, ")");
+          pushContext4(stream, state, ")");
         else if (tok == "[")
-          pushContext(stream, state, "]");
+          pushContext4(stream, state, "]");
         else if (state.context && state.context.type == tok)
-          popContext(state);
+          popContext4(state);
         return style;
       },
       indent: function(state, textAfter, iCx) {
         var cx = state.context;
         if (!cx) return null;
-        var closing = textAfter.charAt(0) == cx.type;
-        if (cx.align) return cx.col + (closing ? 0 : 1);
-        else return cx.indent + (closing ? 0 : iCx.unit);
+        var closing2 = textAfter.charAt(0) == cx.type;
+        if (cx.align) return cx.col + (closing2 ? 0 : 1);
+        else return cx.indent + (closing2 ? 0 : iCx.unit);
       },
       languageData: {
         commentTokens: {
@@ -19435,8 +20406,8 @@
   }
   var sqlKeywords = "alter and as asc between by count create delete desc distinct drop from group having in insert into is join like not on or order select set table union update values where limit ";
   function set(str) {
-    var obj = {}, words3 = str.split(" ");
-    for (var i2 = 0; i2 < words3.length; ++i2) obj[words3[i2]] = true;
+    var obj = {}, words4 = str.split(" ");
+    for (var i2 = 0; i2 < words4.length; ++i2) obj[words4[i2]] = true;
     return obj;
   }
   var defaultBuiltin = "bool boolean bit blob enum long longblob longtext medium mediumblob mediumint mediumtext time timestamp tinyblob tinyint tinytext text bigint int int1 int2 int3 int4 int8 integer float float4 float8 double char varbinary varchar varcharacter precision real date datetime year unsigned signed decimal numeric";
@@ -19591,12 +20562,7571 @@
     support: set("decimallessFloat zerolessFloat binaryNumber hexNumber")
   });
 
+  // node_modules/@codemirror/search/dist/index.js
+  var basicNormalize = typeof String.prototype.normalize == "function" ? (x) => x.normalize("NFKD") : (x) => x;
+  var SearchCursor = class {
+    /**
+    Create a text cursor. The query is the search string, `from` to
+    `to` provides the region to search.
+    
+    When `normalize` is given, it will be called, on both the query
+    string and the content it is matched against, before comparing.
+    You can, for example, create a case-insensitive search by
+    passing `s => s.toLowerCase()`.
+    
+    Text is always normalized with
+    [`.normalize("NFKD")`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize)
+    (when supported).
+    */
+    constructor(text, query, from2 = 0, to = text.length, normalize, test) {
+      this.test = test;
+      this.value = { from: 0, to: 0, precise: false };
+      this.done = false;
+      this.matches = [];
+      this.buffer = "";
+      this.bufferPos = 0;
+      this.iter = text.iterRange(from2, to);
+      this.bufferStart = from2;
+      this.normalize = normalize ? (x) => normalize(basicNormalize(x)) : basicNormalize;
+      this.query = this.normalize(query);
+    }
+    peek() {
+      if (this.bufferPos == this.buffer.length) {
+        this.bufferStart += this.buffer.length;
+        this.iter.next();
+        if (this.iter.done)
+          return -1;
+        this.bufferPos = 0;
+        this.buffer = this.iter.value;
+      }
+      return codePointAt2(this.buffer, this.bufferPos);
+    }
+    /**
+    Look for the next match. Updates the iterator's
+    [`value`](https://codemirror.net/6/docs/ref/#search.SearchCursor.value) and
+    [`done`](https://codemirror.net/6/docs/ref/#search.SearchCursor.done) properties. Should be called
+    at least once before using the cursor.
+    */
+    next() {
+      while (this.matches.length)
+        this.matches.pop();
+      return this.nextOverlapping();
+    }
+    /**
+    The `next` method will ignore matches that partially overlap a
+    previous match. This method behaves like `next`, but includes
+    such matches.
+    */
+    nextOverlapping() {
+      for (; ; ) {
+        let next = this.peek();
+        if (next < 0) {
+          this.done = true;
+          return this;
+        }
+        let str = fromCodePoint(next), start = this.bufferStart + this.bufferPos;
+        this.bufferPos += codePointSize2(next);
+        let norm = this.normalize(str);
+        if (norm.length)
+          for (let i2 = 0, pos = start, posPrecise = true; ; i2++) {
+            let code2 = norm.charCodeAt(i2);
+            let match = this.match(code2, pos, posPrecise, this.bufferPos + this.bufferStart, i2 == norm.length - 1);
+            if (match) {
+              this.value = match;
+              return this;
+            }
+            if (i2 == norm.length - 1)
+              break;
+            if (posPrecise && i2 < str.length && str.charCodeAt(i2) == code2)
+              pos++;
+            else
+              posPrecise = false;
+          }
+      }
+    }
+    match(code2, pos, posPrecise, end, endPrecise) {
+      let match = null;
+      for (let i2 = 0; i2 < this.matches.length; ) {
+        let partial = this.matches[i2], keep = false;
+        if (this.query.charCodeAt(partial.index) == code2) {
+          if (partial.index == this.query.length - 1) {
+            match = { from: partial.from, to: end, precise: endPrecise && partial.precise };
+          } else {
+            partial.index++;
+            keep = true;
+          }
+        }
+        if (keep)
+          i2++;
+        else
+          this.matches.splice(i2, 1);
+      }
+      if (this.query.charCodeAt(0) == code2) {
+        if (this.query.length == 1)
+          match = { from: pos, to: end, precise: posPrecise && endPrecise };
+        else
+          this.matches.push({ from: pos, index: 1, precise: posPrecise });
+      }
+      if (match && this.test && !this.test(match.from, match.to, this.buffer, this.bufferStart))
+        match = null;
+      return match;
+    }
+  };
+  if (typeof Symbol != "undefined")
+    SearchCursor.prototype[Symbol.iterator] = function() {
+      return this;
+    };
+  var empty = { from: -1, to: -1, match: /* @__PURE__ */ /.*/.exec(""), precise: true };
+  var baseFlags = "gm" + (/x/.unicode == null ? "" : "u");
+  var RegExpCursor = class {
+    /**
+    Create a cursor that will search the given range in the given
+    document. `query` should be the raw pattern (as you'd pass it to
+    `new RegExp`).
+    */
+    constructor(text, query, options, from2 = 0, to = text.length) {
+      this.text = text;
+      this.to = to;
+      this.curLine = "";
+      this.done = false;
+      this.value = empty;
+      if (/\\[sWDnr]|\n|\r|\[\^/.test(query))
+        return new MultilineRegExpCursor(text, query, options, from2, to);
+      this.re = new RegExp(query, baseFlags + ((options === null || options === void 0 ? void 0 : options.ignoreCase) ? "i" : ""));
+      this.test = options === null || options === void 0 ? void 0 : options.test;
+      this.iter = text.iter();
+      let startLine = text.lineAt(from2);
+      this.curLineStart = startLine.from;
+      this.matchPos = toCharEnd(text, from2);
+      this.getLine(this.curLineStart);
+    }
+    getLine(skip) {
+      this.iter.next(skip);
+      if (this.iter.lineBreak) {
+        this.curLine = "";
+      } else {
+        this.curLine = this.iter.value;
+        if (this.curLineStart + this.curLine.length > this.to)
+          this.curLine = this.curLine.slice(0, this.to - this.curLineStart);
+        this.iter.next();
+      }
+    }
+    nextLine() {
+      this.curLineStart = this.curLineStart + this.curLine.length + 1;
+      if (this.curLineStart > this.to)
+        this.curLine = "";
+      else
+        this.getLine(0);
+    }
+    /**
+    Move to the next match, if there is one.
+    */
+    next() {
+      for (let off = this.matchPos - this.curLineStart; ; ) {
+        this.re.lastIndex = off;
+        let match = this.matchPos <= this.to && this.re.exec(this.curLine);
+        if (match) {
+          let from2 = this.curLineStart + match.index, to = from2 + match[0].length;
+          this.matchPos = toCharEnd(this.text, to + (from2 == to ? 1 : 0));
+          if (from2 == this.curLineStart + this.curLine.length)
+            this.nextLine();
+          if ((from2 < to || from2 > this.value.to) && (!this.test || this.test(from2, to, match))) {
+            this.value = { from: from2, to, precise: true, match };
+            return this;
+          }
+          off = this.matchPos - this.curLineStart;
+        } else if (this.curLineStart + this.curLine.length < this.to) {
+          this.nextLine();
+          off = 0;
+        } else {
+          this.done = true;
+          return this;
+        }
+      }
+    }
+  };
+  var flattened = /* @__PURE__ */ new WeakMap();
+  var FlattenedDoc = class _FlattenedDoc {
+    constructor(from2, text) {
+      this.from = from2;
+      this.text = text;
+    }
+    get to() {
+      return this.from + this.text.length;
+    }
+    static get(doc2, from2, to) {
+      let cached = flattened.get(doc2);
+      if (!cached || cached.from >= to || cached.to <= from2) {
+        let flat = new _FlattenedDoc(from2, doc2.sliceString(from2, to));
+        flattened.set(doc2, flat);
+        return flat;
+      }
+      if (cached.from == from2 && cached.to == to)
+        return cached;
+      let { text, from: cachedFrom } = cached;
+      if (cachedFrom > from2) {
+        text = doc2.sliceString(from2, cachedFrom) + text;
+        cachedFrom = from2;
+      }
+      if (cached.to < to)
+        text += doc2.sliceString(cached.to, to);
+      flattened.set(doc2, new _FlattenedDoc(cachedFrom, text));
+      return new _FlattenedDoc(from2, text.slice(from2 - cachedFrom, to - cachedFrom));
+    }
+  };
+  var MultilineRegExpCursor = class {
+    constructor(text, query, options, from2, to) {
+      this.text = text;
+      this.to = to;
+      this.done = false;
+      this.value = empty;
+      this.matchPos = toCharEnd(text, from2);
+      this.re = new RegExp(query, baseFlags + ((options === null || options === void 0 ? void 0 : options.ignoreCase) ? "i" : ""));
+      this.test = options === null || options === void 0 ? void 0 : options.test;
+      this.flat = FlattenedDoc.get(text, from2, this.chunkEnd(
+        from2 + 5e3
+        /* Chunk.Base */
+      ));
+    }
+    chunkEnd(pos) {
+      return pos >= this.to ? this.to : this.text.lineAt(pos).to;
+    }
+    next() {
+      for (; ; ) {
+        let off = this.re.lastIndex = this.matchPos - this.flat.from;
+        let match = this.re.exec(this.flat.text);
+        if (match && !match[0] && match.index == off) {
+          this.re.lastIndex = off + 1;
+          match = this.re.exec(this.flat.text);
+        }
+        if (match) {
+          let from2 = this.flat.from + match.index, to = from2 + match[0].length;
+          if (this.flat.to >= this.to || match.index + match[0].length <= this.flat.text.length - 10) {
+            this.matchPos = toCharEnd(this.text, to + (from2 == to ? 1 : 0));
+            if (this.test && !this.test(from2, to, match))
+              continue;
+            this.value = { from: from2, to, precise: true, match };
+            return this;
+          }
+        }
+        if (this.flat.to == this.to) {
+          this.done = true;
+          return this;
+        }
+        this.flat = FlattenedDoc.get(this.text, this.flat.from, this.chunkEnd(this.flat.from + this.flat.text.length * 2));
+      }
+    }
+  };
+  if (typeof Symbol != "undefined") {
+    RegExpCursor.prototype[Symbol.iterator] = MultilineRegExpCursor.prototype[Symbol.iterator] = function() {
+      return this;
+    };
+  }
+  function validRegExp(source) {
+    try {
+      new RegExp(source, baseFlags);
+      return true;
+    } catch (_a2) {
+      return false;
+    }
+  }
+  function toCharEnd(text, pos) {
+    if (pos >= text.length)
+      return pos;
+    let line = text.lineAt(pos), next;
+    while (pos < line.to && (next = line.text.charCodeAt(pos - line.from)) >= 56320 && next < 57344)
+      pos++;
+    return pos;
+  }
+  var gotoLine = (view) => {
+    let open = getDialog(view, "cm-goto-line");
+    if (open) {
+      let field = open.dom.querySelector("input[type=text]");
+      if (field)
+        field.select();
+      return true;
+    }
+    let { state } = view;
+    let line = String(state.doc.lineAt(view.state.selection.main.head).number);
+    let { close, result } = showDialog(view, {
+      class: "cm-goto-line",
+      label: state.phrase("Go to line"),
+      input: { type: "text", name: "line", value: line },
+      focus: true,
+      submitLabel: state.phrase("go")
+    });
+    result.then((form) => {
+      let match = form && /^([+-])?(\d+)?(:\d+)?(%)?$/.exec(form.elements["line"].value);
+      if (!match) {
+        view.dispatch({ effects: close });
+        return;
+      }
+      let startLine = state.doc.lineAt(state.selection.main.head);
+      let [, sign, ln, cl, percent] = match;
+      let col = cl ? +cl.slice(1) : 0;
+      let line2 = ln ? +ln : startLine.number;
+      if (ln && percent) {
+        let pc = line2 / 100;
+        if (sign)
+          pc = pc * (sign == "-" ? -1 : 1) + startLine.number / state.doc.lines;
+        line2 = Math.round(state.doc.lines * pc);
+      } else if (ln && sign) {
+        line2 = line2 * (sign == "-" ? -1 : 1) + startLine.number;
+      }
+      let docLine = state.doc.line(Math.max(1, Math.min(state.doc.lines, line2)));
+      let selection = EditorSelection.cursor(docLine.from + Math.max(0, Math.min(col, docLine.length)));
+      view.dispatch({
+        effects: [close, EditorView.scrollIntoView(selection.from, { y: "center" })],
+        selection
+      });
+    });
+    return true;
+  };
+  var selectWord = ({ state, dispatch }) => {
+    let { selection } = state;
+    let newSel = EditorSelection.create(selection.ranges.map((range) => state.wordAt(range.head) || EditorSelection.cursor(range.head)), selection.mainIndex);
+    if (newSel.eq(selection))
+      return false;
+    dispatch(state.update({ selection: newSel }));
+    return true;
+  };
+  function findNextOccurrence(state, query) {
+    let { main, ranges } = state.selection;
+    let word = state.wordAt(main.head), fullWord = word && word.from == main.from && word.to == main.to;
+    for (let cycled = false, cursor = new SearchCursor(state.doc, query, ranges[ranges.length - 1].to); ; ) {
+      cursor.next();
+      if (cursor.done) {
+        if (cycled)
+          return null;
+        cursor = new SearchCursor(state.doc, query, 0, Math.max(0, ranges[ranges.length - 1].from - 1));
+        cycled = true;
+      } else {
+        if (cycled && ranges.some((r2) => r2.from == cursor.value.from))
+          continue;
+        if (fullWord) {
+          let word2 = state.wordAt(cursor.value.from);
+          if (!word2 || word2.from != cursor.value.from || word2.to != cursor.value.to)
+            continue;
+        }
+        return cursor.value;
+      }
+    }
+  }
+  var selectNextOccurrence = ({ state, dispatch }) => {
+    let { ranges } = state.selection;
+    if (ranges.some((sel) => sel.from === sel.to))
+      return selectWord({ state, dispatch });
+    let searchedText = state.sliceDoc(ranges[0].from, ranges[0].to);
+    if (state.selection.ranges.some((r2) => state.sliceDoc(r2.from, r2.to) != searchedText))
+      return false;
+    let range = findNextOccurrence(state, searchedText);
+    if (!range)
+      return false;
+    dispatch(state.update({
+      selection: state.selection.addRange(EditorSelection.range(range.from, range.to), false),
+      effects: EditorView.scrollIntoView(range.to)
+    }));
+    return true;
+  };
+  var searchConfigFacet = /* @__PURE__ */ Facet.define({
+    combine(configs) {
+      return combineConfig(configs, {
+        top: false,
+        caseSensitive: false,
+        literal: false,
+        regexp: false,
+        wholeWord: false,
+        createPanel: (view) => new SearchPanel(view),
+        scrollToMatch: (range) => EditorView.scrollIntoView(range)
+      });
+    }
+  });
+  function search(config) {
+    return config ? [searchConfigFacet.of(config), searchExtensions] : searchExtensions;
+  }
+  var SearchQuery = class {
+    /**
+    Create a query object.
+    */
+    constructor(config) {
+      this.search = config.search;
+      this.caseSensitive = !!config.caseSensitive;
+      this.literal = !!config.literal;
+      this.regexp = !!config.regexp;
+      this.replace = config.replace || "";
+      this.valid = !!this.search && (!this.regexp || validRegExp(this.search));
+      this.unquoted = this.unquote(this.search);
+      this.wholeWord = !!config.wholeWord;
+      this.test = config.test;
+    }
+    /**
+    @internal
+    */
+    unquote(text) {
+      return this.literal ? text : text.replace(/\\([nrt\\])/g, (_, ch) => ch == "n" ? "\n" : ch == "r" ? "\r" : ch == "t" ? "	" : "\\");
+    }
+    /**
+    Compare this query to another query.
+    */
+    eq(other) {
+      return this.search == other.search && this.replace == other.replace && this.caseSensitive == other.caseSensitive && this.regexp == other.regexp && this.wholeWord == other.wholeWord && this.test == other.test;
+    }
+    /**
+    @internal
+    */
+    create() {
+      return this.regexp ? new RegExpQuery(this) : new StringQuery(this);
+    }
+    /**
+    Get a search cursor for this query, searching through the given
+    range in the given state.
+    */
+    getCursor(state, from2 = 0, to) {
+      let st = state.doc ? state : EditorState.create({ doc: state });
+      if (to == null)
+        to = st.doc.length;
+      return this.regexp ? regexpCursor(this, st, from2, to) : stringCursor(this, st, from2, to);
+    }
+  };
+  var QueryType2 = class {
+    constructor(spec) {
+      this.spec = spec;
+    }
+  };
+  function wrapStringTest(test, state, inner) {
+    return (from2, to, buffer, bufferPos) => {
+      if (inner && !inner(from2, to, buffer, bufferPos))
+        return false;
+      let match = from2 >= bufferPos && to <= bufferPos + buffer.length ? buffer.slice(from2 - bufferPos, to - bufferPos) : state.doc.sliceString(from2, to);
+      return test(match, state, from2, to);
+    };
+  }
+  function stringCursor(spec, state, from2, to) {
+    let test;
+    if (spec.wholeWord)
+      test = stringWordTest(state.doc, state.charCategorizer(state.selection.main.head));
+    if (spec.test)
+      test = wrapStringTest(spec.test, state, test);
+    return new SearchCursor(state.doc, spec.unquoted, from2, to, spec.caseSensitive ? void 0 : (x) => x.toLowerCase(), test);
+  }
+  function stringWordTest(doc2, categorizer) {
+    return (from2, to, buf, bufPos) => {
+      if (bufPos >= from2 || bufPos + buf.length <= to) {
+        bufPos = Math.max(0, from2 - 2);
+        buf = doc2.sliceString(bufPos, Math.min(doc2.length, to + 2));
+      }
+      return (categorizer(charBefore(buf, from2 - bufPos)) != CharCategory.Word || categorizer(charAfter(buf, from2 - bufPos)) != CharCategory.Word) && (categorizer(charAfter(buf, to - bufPos)) != CharCategory.Word || categorizer(charBefore(buf, to - bufPos)) != CharCategory.Word);
+    };
+  }
+  var StringQuery = class extends QueryType2 {
+    constructor(spec) {
+      super(spec);
+    }
+    nextMatch(state, curFrom, curTo) {
+      let cursor = stringCursor(this.spec, state, curTo, state.doc.length).nextOverlapping();
+      if (cursor.done) {
+        let end = Math.min(state.doc.length, curFrom + this.spec.unquoted.length);
+        cursor = stringCursor(this.spec, state, 0, end).nextOverlapping();
+      }
+      return cursor.done || cursor.value.from == curFrom && cursor.value.to == curTo ? null : cursor.value;
+    }
+    // Searching in reverse is, rather than implementing an inverted search
+    // cursor, done by scanning chunk after chunk forward.
+    prevMatchInRange(state, from2, to) {
+      for (let pos = to; ; ) {
+        let start = Math.max(from2, pos - 1e4 - this.spec.unquoted.length);
+        let cursor = stringCursor(this.spec, state, start, pos), range = null;
+        while (!cursor.nextOverlapping().done)
+          range = cursor.value;
+        if (range)
+          return range;
+        if (start == from2)
+          return null;
+        pos -= 1e4;
+      }
+    }
+    prevMatch(state, curFrom, curTo) {
+      let found = this.prevMatchInRange(state, 0, curFrom);
+      if (!found)
+        found = this.prevMatchInRange(state, Math.max(0, curTo - this.spec.unquoted.length), state.doc.length);
+      return found && (found.from != curFrom || found.to != curTo) ? found : null;
+    }
+    getReplacement(_result) {
+      return this.spec.unquote(this.spec.replace);
+    }
+    matchAll(state, limit) {
+      let cursor = stringCursor(this.spec, state, 0, state.doc.length), ranges = [];
+      while (!cursor.next().done) {
+        if (ranges.length >= limit)
+          return null;
+        ranges.push(cursor.value);
+      }
+      return ranges;
+    }
+    highlight(state, from2, to, add2) {
+      let cursor = stringCursor(this.spec, state, Math.max(0, from2 - this.spec.unquoted.length), Math.min(to + this.spec.unquoted.length, state.doc.length));
+      while (!cursor.next().done)
+        add2(cursor.value.from, cursor.value.to);
+    }
+  };
+  function wrapRegexpTest(test, state, inner) {
+    return (from2, to, match) => {
+      return (!inner || inner(from2, to, match)) && test(match[0], state, from2, to);
+    };
+  }
+  function regexpCursor(spec, state, from2, to) {
+    let test;
+    if (spec.wholeWord)
+      test = regexpWordTest(state.charCategorizer(state.selection.main.head));
+    if (spec.test)
+      test = wrapRegexpTest(spec.test, state, test);
+    return new RegExpCursor(state.doc, spec.search, { ignoreCase: !spec.caseSensitive, test }, from2, to);
+  }
+  function charBefore(str, index) {
+    return str.slice(findClusterBreak2(str, index, false), index);
+  }
+  function charAfter(str, index) {
+    return str.slice(index, findClusterBreak2(str, index));
+  }
+  function regexpWordTest(categorizer) {
+    return (_from, _to, match) => !match[0].length || (categorizer(charBefore(match.input, match.index)) != CharCategory.Word || categorizer(charAfter(match.input, match.index)) != CharCategory.Word) && (categorizer(charAfter(match.input, match.index + match[0].length)) != CharCategory.Word || categorizer(charBefore(match.input, match.index + match[0].length)) != CharCategory.Word);
+  }
+  var RegExpQuery = class extends QueryType2 {
+    nextMatch(state, curFrom, curTo) {
+      let cursor = regexpCursor(this.spec, state, curTo, state.doc.length).next();
+      if (cursor.done)
+        cursor = regexpCursor(this.spec, state, 0, curFrom).next();
+      return cursor.done ? null : cursor.value;
+    }
+    prevMatchInRange(state, from2, to) {
+      for (let size = 1; ; size++) {
+        let start = Math.max(
+          from2,
+          to - size * 1e4
+          /* FindPrev.ChunkSize */
+        );
+        let cursor = regexpCursor(this.spec, state, start, to), range = null;
+        while (!cursor.next().done)
+          range = cursor.value;
+        if (range && (start == from2 || range.from > start + 10))
+          return range;
+        if (start == from2)
+          return null;
+      }
+    }
+    prevMatch(state, curFrom, curTo) {
+      return this.prevMatchInRange(state, 0, curFrom) || this.prevMatchInRange(state, curTo, state.doc.length);
+    }
+    getReplacement(result) {
+      return this.spec.unquote(this.spec.replace).replace(/\$([$&]|\d+)/g, (m, i2) => {
+        if (i2 == "&")
+          return result.match[0];
+        if (i2 == "$")
+          return "$";
+        for (let l = i2.length; l > 0; l--) {
+          let n = +i2.slice(0, l);
+          if (n > 0 && n < result.match.length)
+            return result.match[n] + i2.slice(l);
+        }
+        return m;
+      });
+    }
+    matchAll(state, limit) {
+      let cursor = regexpCursor(this.spec, state, 0, state.doc.length), ranges = [];
+      while (!cursor.next().done) {
+        if (ranges.length >= limit)
+          return null;
+        ranges.push(cursor.value);
+      }
+      return ranges;
+    }
+    highlight(state, from2, to, add2) {
+      let cursor = regexpCursor(this.spec, state, Math.max(
+        0,
+        from2 - 250
+        /* RegExp.HighlightMargin */
+      ), Math.min(to + 250, state.doc.length));
+      while (!cursor.next().done)
+        add2(cursor.value.from, cursor.value.to);
+    }
+  };
+  var setSearchQuery = /* @__PURE__ */ StateEffect.define();
+  var togglePanel = /* @__PURE__ */ StateEffect.define();
+  var searchState = /* @__PURE__ */ StateField.define({
+    create(state) {
+      return new SearchState(defaultQuery(state).create(), null);
+    },
+    update(value, tr) {
+      for (let effect of tr.effects) {
+        if (effect.is(setSearchQuery))
+          value = new SearchState(effect.value.create(), value.panel);
+        else if (effect.is(togglePanel))
+          value = new SearchState(value.query, effect.value ? createSearchPanel : null);
+      }
+      return value;
+    },
+    provide: (f) => showPanel.from(f, (val) => val.panel)
+  });
+  function getSearchQuery(state) {
+    let curState = state.field(searchState, false);
+    return curState ? curState.query.spec : defaultQuery(state);
+  }
+  var SearchState = class {
+    constructor(query, panel) {
+      this.query = query;
+      this.panel = panel;
+    }
+  };
+  var matchMark = /* @__PURE__ */ Decoration.mark({ class: "cm-searchMatch" });
+  var selectedMatchMark = /* @__PURE__ */ Decoration.mark({ class: "cm-searchMatch cm-searchMatch-selected" });
+  var searchHighlighter = /* @__PURE__ */ ViewPlugin.fromClass(class {
+    constructor(view) {
+      this.view = view;
+      this.decorations = this.highlight(view.state.field(searchState));
+    }
+    update(update) {
+      let state = update.state.field(searchState);
+      if (state != update.startState.field(searchState) || update.docChanged || update.selectionSet || update.viewportChanged)
+        this.decorations = this.highlight(state);
+    }
+    highlight({ query, panel }) {
+      if (!panel || !query.spec.valid)
+        return Decoration.none;
+      let { view } = this;
+      let builder = new RangeSetBuilder();
+      for (let i2 = 0, ranges = view.visibleRanges, l = ranges.length; i2 < l; i2++) {
+        let { from: from2, to } = ranges[i2];
+        while (i2 < l - 1 && to > ranges[i2 + 1].from - 2 * 250)
+          to = ranges[++i2].to;
+        query.highlight(view.state, from2, to, (from3, to2) => {
+          let selected = view.state.selection.ranges.some((r2) => r2.from == from3 && r2.to == to2);
+          builder.add(from3, to2, selected ? selectedMatchMark : matchMark);
+        });
+      }
+      return builder.finish();
+    }
+  }, {
+    decorations: (v) => v.decorations
+  });
+  function searchCommand(f) {
+    return (view) => {
+      let state = view.state.field(searchState, false);
+      return state && state.query.spec.valid ? f(view, state) : openSearchPanel(view);
+    };
+  }
+  var findNext = /* @__PURE__ */ searchCommand((view, { query }) => {
+    let { to } = view.state.selection.main;
+    let next = query.nextMatch(view.state, to, to);
+    if (!next)
+      return false;
+    let selection = EditorSelection.single(next.from, next.to);
+    let config = view.state.facet(searchConfigFacet);
+    view.dispatch({
+      selection,
+      effects: [announceMatch(view, next), config.scrollToMatch(selection.main, view)],
+      userEvent: "select.search"
+    });
+    selectSearchInput(view);
+    return true;
+  });
+  var findPrevious = /* @__PURE__ */ searchCommand((view, { query }) => {
+    let { state } = view, { from: from2 } = state.selection.main;
+    let prev = query.prevMatch(state, from2, from2);
+    if (!prev)
+      return false;
+    let selection = EditorSelection.single(prev.from, prev.to);
+    let config = view.state.facet(searchConfigFacet);
+    view.dispatch({
+      selection,
+      effects: [announceMatch(view, prev), config.scrollToMatch(selection.main, view)],
+      userEvent: "select.search"
+    });
+    selectSearchInput(view);
+    return true;
+  });
+  var selectMatches = /* @__PURE__ */ searchCommand((view, { query }) => {
+    let ranges = query.matchAll(view.state, 1e3);
+    if (!ranges || !ranges.length)
+      return false;
+    view.dispatch({
+      selection: EditorSelection.create(ranges.map((r2) => EditorSelection.range(r2.from, r2.to))),
+      userEvent: "select.search.matches"
+    });
+    return true;
+  });
+  var selectSelectionMatches = ({ state, dispatch }) => {
+    let sel = state.selection;
+    if (sel.ranges.length > 1 || sel.main.empty)
+      return false;
+    let { from: from2, to } = sel.main;
+    let ranges = [], main = 0;
+    for (let cur = new SearchCursor(state.doc, state.sliceDoc(from2, to)); !cur.next().done; ) {
+      if (ranges.length > 1e3)
+        return false;
+      if (cur.value.from == from2)
+        main = ranges.length;
+      ranges.push(EditorSelection.range(cur.value.from, cur.value.to));
+    }
+    dispatch(state.update({
+      selection: EditorSelection.create(ranges, main),
+      userEvent: "select.search.matches"
+    }));
+    return true;
+  };
+  var replaceNext = /* @__PURE__ */ searchCommand((view, { query }) => {
+    let { state } = view, { from: from2, to } = state.selection.main;
+    if (state.readOnly)
+      return false;
+    let match = query.nextMatch(state, from2, from2);
+    if (!match)
+      return false;
+    let next = match;
+    let changes = [], selection, replacement;
+    let effects = [];
+    if (!next.precise) {
+      next = query.nextMatch(state, next.from, next.to);
+    } else if (next.from == from2 && next.to == to) {
+      replacement = state.toText(query.getReplacement(next));
+      changes.push({ from: next.from, to: next.to, insert: replacement });
+      next = query.nextMatch(state, next.from, next.to);
+      effects.push(EditorView.announce.of(state.phrase("replaced match on line $", state.doc.lineAt(from2).number) + "."));
+    }
+    let changeSet = view.state.changes(changes);
+    if (next) {
+      selection = EditorSelection.single(next.from, next.to).map(changeSet);
+      effects.push(announceMatch(view, next));
+      effects.push(state.facet(searchConfigFacet).scrollToMatch(selection.main, view));
+    }
+    view.dispatch({
+      changes: changeSet,
+      selection,
+      effects,
+      userEvent: "input.replace"
+    });
+    return true;
+  });
+  var replaceAll = /* @__PURE__ */ searchCommand((view, { query }) => {
+    if (view.state.readOnly)
+      return false;
+    let changes = [];
+    for (let match of query.matchAll(view.state, 1e9)) {
+      let { from: from2, to, precise } = match;
+      if (precise)
+        changes.push({ from: from2, to, insert: query.getReplacement(match) });
+    }
+    if (!changes.length)
+      return false;
+    let announceText = view.state.phrase("replaced $ matches", changes.length) + ".";
+    view.dispatch({
+      changes,
+      effects: EditorView.announce.of(announceText),
+      userEvent: "input.replace.all"
+    });
+    return true;
+  });
+  function createSearchPanel(view) {
+    return view.state.facet(searchConfigFacet).createPanel(view);
+  }
+  function defaultQuery(state, fallback) {
+    var _a2, _b, _c, _d, _e;
+    let sel = state.selection.main;
+    let selText = sel.empty || sel.to > sel.from + 100 ? "" : state.sliceDoc(sel.from, sel.to);
+    if (fallback && !selText)
+      return fallback;
+    let config = state.facet(searchConfigFacet);
+    return new SearchQuery({
+      search: ((_a2 = fallback === null || fallback === void 0 ? void 0 : fallback.literal) !== null && _a2 !== void 0 ? _a2 : config.literal) ? selText : selText.replace(/\n/g, "\\n"),
+      caseSensitive: (_b = fallback === null || fallback === void 0 ? void 0 : fallback.caseSensitive) !== null && _b !== void 0 ? _b : config.caseSensitive,
+      literal: (_c = fallback === null || fallback === void 0 ? void 0 : fallback.literal) !== null && _c !== void 0 ? _c : config.literal,
+      regexp: (_d = fallback === null || fallback === void 0 ? void 0 : fallback.regexp) !== null && _d !== void 0 ? _d : config.regexp,
+      wholeWord: (_e = fallback === null || fallback === void 0 ? void 0 : fallback.wholeWord) !== null && _e !== void 0 ? _e : config.wholeWord
+    });
+  }
+  function getSearchInput(view) {
+    let panel = getPanel(view, createSearchPanel);
+    return panel && panel.dom.querySelector("[main-field]");
+  }
+  function selectSearchInput(view) {
+    let input = getSearchInput(view);
+    if (input && input == view.root.activeElement)
+      input.select();
+  }
+  var openSearchPanel = (view) => {
+    let state = view.state.field(searchState, false);
+    if (state && state.panel) {
+      let searchInput = getSearchInput(view);
+      if (searchInput && searchInput != view.root.activeElement) {
+        let query = defaultQuery(view.state, state.query.spec);
+        if (query.valid)
+          view.dispatch({ effects: setSearchQuery.of(query) });
+        searchInput.focus();
+        searchInput.select();
+      }
+    } else {
+      view.dispatch({ effects: [
+        togglePanel.of(true),
+        state ? setSearchQuery.of(defaultQuery(view.state, state.query.spec)) : StateEffect.appendConfig.of(searchExtensions)
+      ] });
+    }
+    return true;
+  };
+  var closeSearchPanel = (view) => {
+    let state = view.state.field(searchState, false);
+    if (!state || !state.panel)
+      return false;
+    let panel = getPanel(view, createSearchPanel);
+    if (panel && panel.dom.contains(view.root.activeElement))
+      view.focus();
+    view.dispatch({ effects: togglePanel.of(false) });
+    return true;
+  };
+  var searchKeymap = [
+    { key: "Mod-f", run: openSearchPanel, scope: "editor search-panel" },
+    { key: "F3", run: findNext, shift: findPrevious, scope: "editor search-panel", preventDefault: true },
+    { key: "Mod-g", run: findNext, shift: findPrevious, scope: "editor search-panel", preventDefault: true },
+    { key: "Escape", run: closeSearchPanel, scope: "editor search-panel" },
+    { key: "Mod-Shift-l", run: selectSelectionMatches },
+    { key: "Mod-Alt-g", run: gotoLine },
+    { key: "Mod-d", run: selectNextOccurrence, preventDefault: true }
+  ];
+  var SearchPanel = class {
+    constructor(view) {
+      this.view = view;
+      let query = this.query = view.state.field(searchState).query.spec;
+      this.commit = this.commit.bind(this);
+      this.searchField = crelt("input", {
+        value: query.search,
+        placeholder: phrase(view, "Find"),
+        "aria-label": phrase(view, "Find"),
+        class: "cm-textfield",
+        name: "search",
+        form: "",
+        "main-field": "true",
+        onchange: this.commit,
+        onkeyup: this.commit
+      });
+      this.replaceField = crelt("input", {
+        value: query.replace,
+        placeholder: phrase(view, "Replace"),
+        "aria-label": phrase(view, "Replace"),
+        class: "cm-textfield",
+        name: "replace",
+        form: "",
+        onchange: this.commit,
+        onkeyup: this.commit
+      });
+      this.caseField = crelt("input", {
+        type: "checkbox",
+        name: "case",
+        form: "",
+        checked: query.caseSensitive,
+        onchange: this.commit
+      });
+      this.reField = crelt("input", {
+        type: "checkbox",
+        name: "re",
+        form: "",
+        checked: query.regexp,
+        onchange: this.commit
+      });
+      this.wordField = crelt("input", {
+        type: "checkbox",
+        name: "word",
+        form: "",
+        checked: query.wholeWord,
+        onchange: this.commit
+      });
+      function button(name2, onclick, content2) {
+        return crelt("button", { class: "cm-button", name: name2, onclick, type: "button" }, content2);
+      }
+      this.dom = crelt("div", { onkeydown: (e) => this.keydown(e), class: "cm-search" }, [
+        this.searchField,
+        button("next", () => findNext(view), [phrase(view, "next")]),
+        button("prev", () => findPrevious(view), [phrase(view, "previous")]),
+        button("select", () => selectMatches(view), [phrase(view, "all")]),
+        crelt("label", null, [this.caseField, phrase(view, "match case")]),
+        crelt("label", null, [this.reField, phrase(view, "regexp")]),
+        crelt("label", null, [this.wordField, phrase(view, "by word")]),
+        ...view.state.readOnly ? [] : [
+          crelt("br"),
+          this.replaceField,
+          button("replace", () => replaceNext(view), [phrase(view, "replace")]),
+          button("replaceAll", () => replaceAll(view), [phrase(view, "replace all")])
+        ],
+        crelt("button", {
+          name: "close",
+          onclick: () => closeSearchPanel(view),
+          "aria-label": phrase(view, "close"),
+          type: "button"
+        }, ["\xD7"])
+      ]);
+    }
+    commit() {
+      let query = new SearchQuery({
+        search: this.searchField.value,
+        caseSensitive: this.caseField.checked,
+        regexp: this.reField.checked,
+        wholeWord: this.wordField.checked,
+        replace: this.replaceField.value
+      });
+      if (!query.eq(this.query)) {
+        this.query = query;
+        this.view.dispatch({ effects: setSearchQuery.of(query) });
+      }
+    }
+    keydown(e) {
+      if (runScopeHandlers(this.view, e, "search-panel")) {
+        e.preventDefault();
+      } else if (e.keyCode == 13 && e.target == this.searchField) {
+        e.preventDefault();
+        (e.shiftKey ? findPrevious : findNext)(this.view);
+      } else if (e.keyCode == 13 && e.target == this.replaceField) {
+        e.preventDefault();
+        replaceNext(this.view);
+      }
+    }
+    update(update) {
+      for (let tr of update.transactions)
+        for (let effect of tr.effects) {
+          if (effect.is(setSearchQuery) && !effect.value.eq(this.query))
+            this.setQuery(effect.value);
+        }
+    }
+    setQuery(query) {
+      this.query = query;
+      this.searchField.value = query.search;
+      this.replaceField.value = query.replace;
+      this.caseField.checked = query.caseSensitive;
+      this.reField.checked = query.regexp;
+      this.wordField.checked = query.wholeWord;
+    }
+    mount() {
+      this.searchField.select();
+    }
+    get pos() {
+      return 80;
+    }
+    get top() {
+      return this.view.state.facet(searchConfigFacet).top;
+    }
+  };
+  function phrase(view, phrase2) {
+    return view.state.phrase(phrase2);
+  }
+  var AnnounceMargin = 30;
+  var Break = /[\s\.,:;?!]/;
+  function announceMatch(view, { from: from2, to }) {
+    let line = view.state.doc.lineAt(from2), lineEnd = view.state.doc.lineAt(to).to;
+    let start = Math.max(line.from, from2 - AnnounceMargin), end = Math.min(lineEnd, to + AnnounceMargin);
+    let text = view.state.sliceDoc(start, end);
+    if (start != line.from) {
+      for (let i2 = 0; i2 < AnnounceMargin; i2++)
+        if (!Break.test(text[i2 + 1]) && Break.test(text[i2])) {
+          text = text.slice(i2);
+          break;
+        }
+    }
+    if (end != lineEnd) {
+      for (let i2 = text.length - 1; i2 > text.length - AnnounceMargin; i2--)
+        if (!Break.test(text[i2 - 1]) && Break.test(text[i2])) {
+          text = text.slice(0, i2);
+          break;
+        }
+    }
+    return EditorView.announce.of(`${view.state.phrase("current match")}. ${text} ${view.state.phrase("on line")} ${line.number}.`);
+  }
+  var baseTheme3 = /* @__PURE__ */ EditorView.baseTheme({
+    ".cm-panel.cm-search": {
+      padding: "2px 6px 4px",
+      position: "relative",
+      "& [name=close]": {
+        position: "absolute",
+        top: "0",
+        right: "4px",
+        backgroundColor: "inherit",
+        border: "none",
+        font: "inherit",
+        padding: 0,
+        margin: 0
+      },
+      "& input, & button, & label": {
+        margin: ".2em .6em .2em 0"
+      },
+      "& input[type=checkbox]": {
+        marginRight: ".2em"
+      },
+      "& label": {
+        fontSize: "80%",
+        whiteSpace: "pre"
+      }
+    },
+    "&light .cm-searchMatch": { backgroundColor: "#ffff0054" },
+    "&dark .cm-searchMatch": { backgroundColor: "#00ffff8a" },
+    "&light .cm-searchMatch-selected": { backgroundColor: "#ff6a0054" },
+    "&dark .cm-searchMatch-selected": { backgroundColor: "#ff00ff8a" }
+  });
+  var searchExtensions = [
+    searchState,
+    /* @__PURE__ */ Prec.low(searchHighlighter),
+    baseTheme3
+  ];
+
+  // node_modules/@codemirror/legacy-modes/mode/yaml.js
+  var cons = ["true", "false", "on", "off", "yes", "no"];
+  var keywordRegex = new RegExp("\\b((" + cons.join(")|(") + "))$", "i");
+  var yaml = {
+    name: "yaml",
+    token: function(stream, state) {
+      var ch = stream.peek();
+      var esc = state.escaped;
+      state.escaped = false;
+      if (ch == "#" && (stream.pos == 0 || /\s/.test(stream.string.charAt(stream.pos - 1)))) {
+        stream.skipToEnd();
+        return "comment";
+      }
+      if (stream.match(/^('([^']|\\.)*'?|"([^"]|\\.)*"?)/))
+        return "string";
+      if (state.literal && stream.indentation() > state.keyCol) {
+        stream.skipToEnd();
+        return "string";
+      } else if (state.literal) {
+        state.literal = false;
+      }
+      if (stream.sol()) {
+        state.keyCol = 0;
+        state.pair = false;
+        state.pairStart = false;
+        if (stream.match("---")) {
+          return "def";
+        }
+        if (stream.match("...")) {
+          return "def";
+        }
+        if (stream.match(/^\s*-\s+/)) {
+          return "meta";
+        }
+      }
+      if (stream.match(/^(\{|\}|\[|\])/)) {
+        if (ch == "{")
+          state.inlinePairs++;
+        else if (ch == "}")
+          state.inlinePairs--;
+        else if (ch == "[")
+          state.inlineList++;
+        else
+          state.inlineList--;
+        return "meta";
+      }
+      if (state.inlineList > 0 && !esc && ch == ",") {
+        stream.next();
+        return "meta";
+      }
+      if (state.inlinePairs > 0 && !esc && ch == ",") {
+        state.keyCol = 0;
+        state.pair = false;
+        state.pairStart = false;
+        stream.next();
+        return "meta";
+      }
+      if (state.pairStart) {
+        if (stream.match(/^\s*(\||\>)\s*/)) {
+          state.literal = true;
+          return "meta";
+        }
+        ;
+        if (stream.match(/^\s*(\&|\*)[a-z0-9\._-]+\b/i)) {
+          return "variable";
+        }
+        if (state.inlinePairs == 0 && stream.match(/^\s*-?[0-9\.\,]+\s?$/)) {
+          return "number";
+        }
+        if (state.inlinePairs > 0 && stream.match(/^\s*-?[0-9\.\,]+\s?(?=(,|}))/)) {
+          return "number";
+        }
+        if (stream.match(keywordRegex)) {
+          return "keyword";
+        }
+      }
+      if (!state.pair && stream.match(/^\s*(?:[,\[\]{}&*!|>'"%@`][^\s'":]|[^,\[\]{}#&*!|>'"%@`])[^#]*?(?=\s*:($|\s))/)) {
+        state.pair = true;
+        state.keyCol = stream.indentation();
+        return "atom";
+      }
+      if (state.pair && stream.match(/^:\s*/)) {
+        state.pairStart = true;
+        return "meta";
+      }
+      state.pairStart = false;
+      state.escaped = ch == "\\";
+      stream.next();
+      return null;
+    },
+    startState: function() {
+      return {
+        pair: false,
+        pairStart: false,
+        keyCol: 0,
+        inlinePairs: 0,
+        inlineList: 0,
+        literal: false,
+        escaped: false
+      };
+    },
+    languageData: {
+      commentTokens: { line: "#" }
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/toml.js
+  var toml = {
+    name: "toml",
+    startState: function() {
+      return {
+        inString: false,
+        stringType: "",
+        lhs: true,
+        inArray: 0
+      };
+    },
+    token: function(stream, state) {
+      let quote;
+      if (!state.inString && (quote = stream.match(/^('''|"""|'|")/))) {
+        state.stringType = quote[0];
+        state.inString = true;
+      }
+      if (stream.sol() && !state.inString && state.inArray === 0) {
+        state.lhs = true;
+      }
+      if (state.inString) {
+        while (state.inString) {
+          if (stream.match(state.stringType)) {
+            state.inString = false;
+          } else if (stream.peek() === "\\") {
+            stream.next();
+            stream.next();
+          } else if (stream.eol()) {
+            break;
+          } else {
+            stream.match(/^.[^\\\"\']*/);
+          }
+        }
+        return state.lhs ? "property" : "string";
+      } else if (state.inArray && stream.peek() === "]") {
+        stream.next();
+        state.inArray--;
+        return "bracket";
+      } else if (state.lhs && stream.peek() === "[" && stream.skipTo("]")) {
+        stream.next();
+        if (stream.peek() === "]") stream.next();
+        return "atom";
+      } else if (stream.peek() === "#") {
+        stream.skipToEnd();
+        return "comment";
+      } else if (stream.eatSpace()) {
+        return null;
+      } else if (state.lhs && stream.eatWhile(function(c2) {
+        return c2 != "=" && c2 != " ";
+      })) {
+        return "property";
+      } else if (state.lhs && stream.peek() === "=") {
+        stream.next();
+        state.lhs = false;
+        return null;
+      } else if (!state.lhs && stream.match(/^\d\d\d\d[\d\-\:\.T]*Z/)) {
+        return "atom";
+      } else if (!state.lhs && (stream.match("true") || stream.match("false"))) {
+        return "atom";
+      } else if (!state.lhs && stream.peek() === "[") {
+        state.inArray++;
+        stream.next();
+        return "bracket";
+      } else if (!state.lhs && stream.match(/^\-?\d+(?:\.\d+)?/)) {
+        return "number";
+      } else if (!stream.eatSpace()) {
+        stream.next();
+      }
+      return null;
+    },
+    languageData: {
+      commentTokens: { line: "#" }
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/properties.js
+  var properties = {
+    name: "properties",
+    token: function(stream, state) {
+      var sol = stream.sol() || state.afterSection;
+      var eol = stream.eol();
+      state.afterSection = false;
+      if (sol) {
+        if (state.nextMultiline) {
+          state.inMultiline = true;
+          state.nextMultiline = false;
+        } else {
+          state.position = "def";
+        }
+      }
+      if (eol && !state.nextMultiline) {
+        state.inMultiline = false;
+        state.position = "def";
+      }
+      if (sol) {
+        while (stream.eatSpace()) {
+        }
+      }
+      var ch = stream.next();
+      if (sol && (ch === "#" || ch === "!" || ch === ";")) {
+        state.position = "comment";
+        stream.skipToEnd();
+        return "comment";
+      } else if (sol && ch === "[") {
+        state.afterSection = true;
+        stream.skipTo("]");
+        stream.eat("]");
+        return "header";
+      } else if (ch === "=" || ch === ":") {
+        state.position = "quote";
+        return null;
+      } else if (ch === "\\" && state.position === "quote") {
+        if (stream.eol()) {
+          state.nextMultiline = true;
+        }
+      }
+      return state.position;
+    },
+    startState: function() {
+      return {
+        position: "def",
+        // Current position, "def", "quote" or "comment"
+        nextMultiline: false,
+        // Is the next line multiline value
+        inMultiline: false,
+        // Is the current line a multiline value
+        afterSection: false
+        // Did we just open a section
+      };
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/xml.js
+  var htmlConfig = {
+    autoSelfClosers: {
+      "area": true,
+      "base": true,
+      "br": true,
+      "col": true,
+      "command": true,
+      "embed": true,
+      "frame": true,
+      "hr": true,
+      "img": true,
+      "input": true,
+      "keygen": true,
+      "link": true,
+      "meta": true,
+      "param": true,
+      "source": true,
+      "track": true,
+      "wbr": true,
+      "menuitem": true
+    },
+    implicitlyClosed: {
+      "dd": true,
+      "li": true,
+      "optgroup": true,
+      "option": true,
+      "p": true,
+      "rp": true,
+      "rt": true,
+      "tbody": true,
+      "td": true,
+      "tfoot": true,
+      "th": true,
+      "tr": true
+    },
+    contextGrabbers: {
+      "dd": { "dd": true, "dt": true },
+      "dt": { "dd": true, "dt": true },
+      "li": { "li": true },
+      "option": { "option": true, "optgroup": true },
+      "optgroup": { "optgroup": true },
+      "p": {
+        "address": true,
+        "article": true,
+        "aside": true,
+        "blockquote": true,
+        "dir": true,
+        "div": true,
+        "dl": true,
+        "fieldset": true,
+        "footer": true,
+        "form": true,
+        "h1": true,
+        "h2": true,
+        "h3": true,
+        "h4": true,
+        "h5": true,
+        "h6": true,
+        "header": true,
+        "hgroup": true,
+        "hr": true,
+        "menu": true,
+        "nav": true,
+        "ol": true,
+        "p": true,
+        "pre": true,
+        "section": true,
+        "table": true,
+        "ul": true
+      },
+      "rp": { "rp": true, "rt": true },
+      "rt": { "rp": true, "rt": true },
+      "tbody": { "tbody": true, "tfoot": true },
+      "td": { "td": true, "th": true },
+      "tfoot": { "tbody": true },
+      "th": { "td": true, "th": true },
+      "thead": { "tbody": true, "tfoot": true },
+      "tr": { "tr": true }
+    },
+    doNotIndent: { "pre": true },
+    allowUnquoted: true,
+    allowMissing: true,
+    caseFold: true
+  };
+  var xmlConfig = {
+    autoSelfClosers: {},
+    implicitlyClosed: {},
+    contextGrabbers: {},
+    doNotIndent: {},
+    allowUnquoted: false,
+    allowMissing: false,
+    allowMissingTagName: false,
+    caseFold: false
+  };
+  function mkXML(parserConfig) {
+    var config = {};
+    var defaults3 = parserConfig.htmlMode ? htmlConfig : xmlConfig;
+    for (var prop in defaults3) config[prop] = defaults3[prop];
+    for (var prop in parserConfig) config[prop] = parserConfig[prop];
+    var type, setStyle;
+    function inText(stream, state) {
+      function chain2(parser) {
+        state.tokenize = parser;
+        return parser(stream, state);
+      }
+      var ch = stream.next();
+      if (ch == "<") {
+        if (stream.eat("!")) {
+          if (stream.eat("[")) {
+            if (stream.match("CDATA[")) return chain2(inBlock("atom", "]]>"));
+            else return null;
+          } else if (stream.match("--")) {
+            return chain2(inBlock("comment", "-->"));
+          } else if (stream.match("DOCTYPE", true, true)) {
+            stream.eatWhile(/[\w\._\-]/);
+            return chain2(doctype(1));
+          } else {
+            return null;
+          }
+        } else if (stream.eat("?")) {
+          stream.eatWhile(/[\w\._\-]/);
+          state.tokenize = inBlock("meta", "?>");
+          return "meta";
+        } else {
+          type = stream.eat("/") ? "closeTag" : "openTag";
+          state.tokenize = inTag;
+          return "angleBracket";
+        }
+      } else if (ch == "&") {
+        var ok;
+        if (stream.eat("#")) {
+          if (stream.eat("x")) {
+            ok = stream.eatWhile(/[a-fA-F\d]/) && stream.eat(";");
+          } else {
+            ok = stream.eatWhile(/[\d]/) && stream.eat(";");
+          }
+        } else {
+          ok = stream.eatWhile(/[\w\.\-:]/) && stream.eat(";");
+        }
+        return ok ? "atom" : "error";
+      } else {
+        stream.eatWhile(/[^&<]/);
+        return null;
+      }
+    }
+    inText.isInText = true;
+    function inTag(stream, state) {
+      var ch = stream.next();
+      if (ch == ">" || ch == "/" && stream.eat(">")) {
+        state.tokenize = inText;
+        type = ch == ">" ? "endTag" : "selfcloseTag";
+        return "angleBracket";
+      } else if (ch == "=") {
+        type = "equals";
+        return null;
+      } else if (ch == "<") {
+        state.tokenize = inText;
+        state.state = baseState;
+        state.tagName = state.tagStart = null;
+        state.tokenize(stream, state);
+        return "invalid";
+      } else if (/[\'\"]/.test(ch)) {
+        state.tokenize = inAttribute(ch);
+        state.stringStartCol = stream.column();
+        return state.tokenize(stream, state);
+      } else {
+        stream.match(/^[^\s\u00a0=<>\"\']*[^\s\u00a0=<>\"\'\/]/);
+        return "word";
+      }
+    }
+    function inAttribute(quote) {
+      var closure = function(stream, state) {
+        while (!stream.eol()) {
+          if (stream.next() == quote) {
+            state.tokenize = inTag;
+            break;
+          }
+        }
+        return "string";
+      };
+      closure.isInAttribute = true;
+      return closure;
+    }
+    function inBlock(style, terminator) {
+      return function(stream, state) {
+        while (!stream.eol()) {
+          if (stream.match(terminator)) {
+            state.tokenize = inText;
+            break;
+          }
+          stream.next();
+        }
+        return style;
+      };
+    }
+    function doctype(depth) {
+      return function(stream, state) {
+        var ch;
+        while ((ch = stream.next()) != null) {
+          if (ch == "<") {
+            state.tokenize = doctype(depth + 1);
+            return state.tokenize(stream, state);
+          } else if (ch == ">") {
+            if (depth == 1) {
+              state.tokenize = inText;
+              break;
+            } else {
+              state.tokenize = doctype(depth - 1);
+              return state.tokenize(stream, state);
+            }
+          }
+        }
+        return "meta";
+      };
+    }
+    function lower(tagName) {
+      return tagName && tagName.toLowerCase();
+    }
+    function Context4(state, tagName, startOfLine) {
+      this.prev = state.context;
+      this.tagName = tagName || "";
+      this.indent = state.indented;
+      this.startOfLine = startOfLine;
+      if (config.doNotIndent.hasOwnProperty(tagName) || state.context && state.context.noIndent)
+        this.noIndent = true;
+    }
+    function popContext4(state) {
+      if (state.context) state.context = state.context.prev;
+    }
+    function maybePopContext(state, nextTagName) {
+      var parentTagName;
+      while (true) {
+        if (!state.context) {
+          return;
+        }
+        parentTagName = state.context.tagName;
+        if (!config.contextGrabbers.hasOwnProperty(lower(parentTagName)) || !config.contextGrabbers[lower(parentTagName)].hasOwnProperty(lower(nextTagName))) {
+          return;
+        }
+        popContext4(state);
+      }
+    }
+    function baseState(type2, stream, state) {
+      if (type2 == "openTag") {
+        state.tagStart = stream.column();
+        return tagNameState;
+      } else if (type2 == "closeTag") {
+        return closeTagNameState;
+      } else {
+        return baseState;
+      }
+    }
+    function tagNameState(type2, stream, state) {
+      if (type2 == "word") {
+        state.tagName = stream.current();
+        setStyle = "tag";
+        return attrState;
+      } else if (config.allowMissingTagName && type2 == "endTag") {
+        setStyle = "angleBracket";
+        return attrState(type2, stream, state);
+      } else {
+        setStyle = "error";
+        return tagNameState;
+      }
+    }
+    function closeTagNameState(type2, stream, state) {
+      if (type2 == "word") {
+        var tagName = stream.current();
+        if (state.context && state.context.tagName != tagName && config.implicitlyClosed.hasOwnProperty(lower(state.context.tagName)))
+          popContext4(state);
+        if (state.context && state.context.tagName == tagName || config.matchClosing === false) {
+          setStyle = "tag";
+          return closeState;
+        } else {
+          setStyle = "error";
+          return closeStateErr;
+        }
+      } else if (config.allowMissingTagName && type2 == "endTag") {
+        setStyle = "angleBracket";
+        return closeState(type2, stream, state);
+      } else {
+        setStyle = "error";
+        return closeStateErr;
+      }
+    }
+    function closeState(type2, _stream, state) {
+      if (type2 != "endTag") {
+        setStyle = "error";
+        return closeState;
+      }
+      popContext4(state);
+      return baseState;
+    }
+    function closeStateErr(type2, stream, state) {
+      setStyle = "error";
+      return closeState(type2, stream, state);
+    }
+    function attrState(type2, _stream, state) {
+      if (type2 == "word") {
+        setStyle = "attribute";
+        return attrEqState;
+      } else if (type2 == "endTag" || type2 == "selfcloseTag") {
+        var tagName = state.tagName, tagStart = state.tagStart;
+        state.tagName = state.tagStart = null;
+        if (type2 == "selfcloseTag" || config.autoSelfClosers.hasOwnProperty(lower(tagName))) {
+          maybePopContext(state, tagName);
+        } else {
+          maybePopContext(state, tagName);
+          state.context = new Context4(state, tagName, tagStart == state.indented);
+        }
+        return baseState;
+      }
+      setStyle = "error";
+      return attrState;
+    }
+    function attrEqState(type2, stream, state) {
+      if (type2 == "equals") return attrValueState;
+      if (!config.allowMissing) setStyle = "error";
+      return attrState(type2, stream, state);
+    }
+    function attrValueState(type2, stream, state) {
+      if (type2 == "string") return attrContinuedState;
+      if (type2 == "word" && config.allowUnquoted) {
+        setStyle = "string";
+        return attrState;
+      }
+      setStyle = "error";
+      return attrState(type2, stream, state);
+    }
+    function attrContinuedState(type2, stream, state) {
+      if (type2 == "string") return attrContinuedState;
+      return attrState(type2, stream, state);
+    }
+    return {
+      name: "xml",
+      startState: function() {
+        var state = {
+          tokenize: inText,
+          state: baseState,
+          indented: 0,
+          tagName: null,
+          tagStart: null,
+          context: null
+        };
+        return state;
+      },
+      token: function(stream, state) {
+        if (!state.tagName && stream.sol())
+          state.indented = stream.indentation();
+        if (stream.eatSpace()) return null;
+        type = null;
+        var style = state.tokenize(stream, state);
+        if ((style || type) && style != "comment") {
+          setStyle = null;
+          state.state = state.state(type || style, stream, state);
+          if (setStyle) style = setStyle;
+        }
+        return style;
+      },
+      indent: function(state, textAfter, cx) {
+        var context = state.context;
+        if (state.tokenize.isInAttribute) {
+          if (state.tagStart == state.indented)
+            return state.stringStartCol + 1;
+          else
+            return state.indented + cx.unit;
+        }
+        if (context && context.noIndent) return null;
+        if (state.tokenize != inTag && state.tokenize != inText) return null;
+        if (state.tagName) {
+          if (config.multilineTagIndentPastTag !== false)
+            return state.tagStart + state.tagName.length + 2;
+          else
+            return state.tagStart + cx.unit * (config.multilineTagIndentFactor || 1);
+        }
+        if (config.alignCDATA && /<!\[CDATA\[/.test(textAfter)) return 0;
+        var tagAfter = textAfter && /^<(\/)?([\w_:\.-]*)/.exec(textAfter);
+        if (tagAfter && tagAfter[1]) {
+          while (context) {
+            if (context.tagName == tagAfter[2]) {
+              context = context.prev;
+              break;
+            } else if (config.implicitlyClosed.hasOwnProperty(lower(context.tagName))) {
+              context = context.prev;
+            } else {
+              break;
+            }
+          }
+        } else if (tagAfter) {
+          while (context) {
+            var grabbers = config.contextGrabbers[lower(context.tagName)];
+            if (grabbers && grabbers.hasOwnProperty(lower(tagAfter[2])))
+              context = context.prev;
+            else
+              break;
+          }
+        }
+        while (context && context.prev && !context.startOfLine)
+          context = context.prev;
+        if (context) return context.indent + cx.unit;
+        else return state.baseIndent || 0;
+      },
+      languageData: {
+        indentOnInput: /<\/[\s\w:]+>$/,
+        commentTokens: { block: { open: "<!--", close: "-->" } }
+      },
+      configuration: config.htmlMode ? "html" : "xml",
+      skipAttribute: function(state) {
+        if (state.state == attrValueState)
+          state.state = attrState;
+      },
+      xmlCurrentTag: function(state) {
+        return state.tagName ? { name: state.tagName, close: state.type == "closeTag" } : null;
+      },
+      xmlCurrentContext: function(state) {
+        var context = [];
+        for (var cx = state.context; cx; cx = cx.prev)
+          context.push(cx.tagName);
+        return context.reverse();
+      }
+    };
+  }
+  var xml = mkXML({});
+  var html = mkXML({ htmlMode: true });
+
+  // node_modules/@codemirror/legacy-modes/mode/css.js
+  function mkCSS(parserConfig) {
+    parserConfig = { ...defaults2, ...parserConfig };
+    var inline = parserConfig.inline;
+    var tokenHooks = parserConfig.tokenHooks, documentTypes2 = parserConfig.documentTypes || {}, mediaTypes2 = parserConfig.mediaTypes || {}, mediaFeatures2 = parserConfig.mediaFeatures || {}, mediaValueKeywords2 = parserConfig.mediaValueKeywords || {}, propertyKeywords2 = parserConfig.propertyKeywords || {}, nonStandardPropertyKeywords2 = parserConfig.nonStandardPropertyKeywords || {}, fontProperties2 = parserConfig.fontProperties || {}, counterDescriptors2 = parserConfig.counterDescriptors || {}, colorKeywords2 = parserConfig.colorKeywords || {}, valueKeywords2 = parserConfig.valueKeywords || {}, allowNested = parserConfig.allowNested, lineComment = parserConfig.lineComment, supportsAtComponent = parserConfig.supportsAtComponent === true, highlightNonStandardPropertyKeywords = parserConfig.highlightNonStandardPropertyKeywords !== false;
+    var type, override;
+    function ret(style, tp) {
+      type = tp;
+      return style;
+    }
+    function tokenBase7(stream, state) {
+      var ch = stream.next();
+      if (tokenHooks[ch]) {
+        var result = tokenHooks[ch](stream, state);
+        if (result !== false) return result;
+      }
+      if (ch == "@") {
+        stream.eatWhile(/[\w\\\-]/);
+        return ret("def", stream.current());
+      } else if (ch == "=" || (ch == "~" || ch == "|") && stream.eat("=")) {
+        return ret(null, "compare");
+      } else if (ch == '"' || ch == "'") {
+        state.tokenize = tokenString6(ch);
+        return state.tokenize(stream, state);
+      } else if (ch == "#") {
+        stream.eatWhile(/[\w\\\-]/);
+        return ret("atom", "hash");
+      } else if (ch == "!") {
+        stream.match(/^\s*\w*/);
+        return ret("keyword", "important");
+      } else if (/\d/.test(ch) || ch == "." && stream.eat(/\d/)) {
+        stream.eatWhile(/[\w.%]/);
+        return ret("number", "unit");
+      } else if (ch === "-") {
+        if (/[\d.]/.test(stream.peek())) {
+          stream.eatWhile(/[\w.%]/);
+          return ret("number", "unit");
+        } else if (stream.match(/^-[\w\\\-]*/)) {
+          stream.eatWhile(/[\w\\\-]/);
+          if (stream.match(/^\s*:/, false))
+            return ret("def", "variable-definition");
+          return ret("variableName", "variable");
+        } else if (stream.match(/^\w+-/)) {
+          return ret("meta", "meta");
+        }
+      } else if (/[,+>*\/]/.test(ch)) {
+        return ret(null, "select-op");
+      } else if (ch == "." && stream.match(/^-?[_a-z][_a-z0-9-]*/i)) {
+        return ret("qualifier", "qualifier");
+      } else if (/[:;{}\[\]\(\)]/.test(ch)) {
+        return ret(null, ch);
+      } else if (stream.match(/^[\w-.]+(?=\()/)) {
+        if (/^(url(-prefix)?|domain|regexp)$/i.test(stream.current())) {
+          state.tokenize = tokenParenthesized;
+        }
+        return ret("variableName.function", "variable");
+      } else if (/[\w\\\-]/.test(ch)) {
+        stream.eatWhile(/[\w\\\-]/);
+        return ret("property", "word");
+      } else {
+        return ret(null, null);
+      }
+    }
+    function tokenString6(quote) {
+      return function(stream, state) {
+        var escaped = false, ch;
+        while ((ch = stream.next()) != null) {
+          if (ch == quote && !escaped) {
+            if (quote == ")") stream.backUp(1);
+            break;
+          }
+          escaped = !escaped && ch == "\\";
+        }
+        if (ch == quote || !escaped && quote != ")") state.tokenize = null;
+        return ret("string", "string");
+      };
+    }
+    function tokenParenthesized(stream, state) {
+      stream.next();
+      if (!stream.match(/^\s*[\"\')]/, false))
+        state.tokenize = tokenString6(")");
+      else
+        state.tokenize = null;
+      return ret(null, "(");
+    }
+    function Context4(type2, indent, prev) {
+      this.type = type2;
+      this.indent = indent;
+      this.prev = prev;
+    }
+    function pushContext4(state, stream, type2, indent) {
+      state.context = new Context4(type2, stream.indentation() + (indent === false ? 0 : stream.indentUnit), state.context);
+      return type2;
+    }
+    function popContext4(state) {
+      if (state.context.prev)
+        state.context = state.context.prev;
+      return state.context.type;
+    }
+    function pass(type2, stream, state) {
+      return states[state.context.type](type2, stream, state);
+    }
+    function popAndPass(type2, stream, state, n) {
+      for (var i2 = n || 1; i2 > 0; i2--)
+        state.context = state.context.prev;
+      return pass(type2, stream, state);
+    }
+    function wordAsValue(stream) {
+      var word = stream.current().toLowerCase();
+      if (valueKeywords2.hasOwnProperty(word))
+        override = "atom";
+      else if (colorKeywords2.hasOwnProperty(word))
+        override = "keyword";
+      else
+        override = "variable";
+    }
+    var states = {};
+    states.top = function(type2, stream, state) {
+      if (type2 == "{") {
+        return pushContext4(state, stream, "block");
+      } else if (type2 == "}" && state.context.prev) {
+        return popContext4(state);
+      } else if (supportsAtComponent && /@component/i.test(type2)) {
+        return pushContext4(state, stream, "atComponentBlock");
+      } else if (/^@(-moz-)?document$/i.test(type2)) {
+        return pushContext4(state, stream, "documentTypes");
+      } else if (/^@(media|supports|(-moz-)?document|import)$/i.test(type2)) {
+        return pushContext4(state, stream, "atBlock");
+      } else if (/^@(font-face|counter-style)/i.test(type2)) {
+        state.stateArg = type2;
+        return "restricted_atBlock_before";
+      } else if (/^@(-(moz|ms|o|webkit)-)?keyframes$/i.test(type2)) {
+        return "keyframes";
+      } else if (type2 && type2.charAt(0) == "@") {
+        return pushContext4(state, stream, "at");
+      } else if (type2 == "hash") {
+        override = "builtin";
+      } else if (type2 == "word") {
+        override = "tag";
+      } else if (type2 == "variable-definition") {
+        return "maybeprop";
+      } else if (type2 == "interpolation") {
+        return pushContext4(state, stream, "interpolation");
+      } else if (type2 == ":") {
+        return "pseudo";
+      } else if (allowNested && type2 == "(") {
+        return pushContext4(state, stream, "parens");
+      }
+      return state.context.type;
+    };
+    states.block = function(type2, stream, state) {
+      if (type2 == "word") {
+        var word = stream.current().toLowerCase();
+        if (propertyKeywords2.hasOwnProperty(word)) {
+          override = "property";
+          return "maybeprop";
+        } else if (nonStandardPropertyKeywords2.hasOwnProperty(word)) {
+          override = highlightNonStandardPropertyKeywords ? "string.special" : "property";
+          return "maybeprop";
+        } else if (allowNested) {
+          override = stream.match(/^\s*:(?:\s|$)/, false) ? "property" : "tag";
+          return "block";
+        } else {
+          override = "error";
+          return "maybeprop";
+        }
+      } else if (type2 == "meta") {
+        return "block";
+      } else if (!allowNested && (type2 == "hash" || type2 == "qualifier")) {
+        override = "error";
+        return "block";
+      } else {
+        return states.top(type2, stream, state);
+      }
+    };
+    states.maybeprop = function(type2, stream, state) {
+      if (type2 == ":") return pushContext4(state, stream, "prop");
+      return pass(type2, stream, state);
+    };
+    states.prop = function(type2, stream, state) {
+      if (type2 == ";") return popContext4(state);
+      if (type2 == "{" && allowNested) return pushContext4(state, stream, "propBlock");
+      if (type2 == "}" || type2 == "{") return popAndPass(type2, stream, state);
+      if (type2 == "(") return pushContext4(state, stream, "parens");
+      if (type2 == "hash" && !/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(stream.current())) {
+        override = "error";
+      } else if (type2 == "word") {
+        wordAsValue(stream);
+      } else if (type2 == "interpolation") {
+        return pushContext4(state, stream, "interpolation");
+      }
+      return "prop";
+    };
+    states.propBlock = function(type2, _stream, state) {
+      if (type2 == "}") return popContext4(state);
+      if (type2 == "word") {
+        override = "property";
+        return "maybeprop";
+      }
+      return state.context.type;
+    };
+    states.parens = function(type2, stream, state) {
+      if (type2 == "{" || type2 == "}") return popAndPass(type2, stream, state);
+      if (type2 == ")") return popContext4(state);
+      if (type2 == "(") return pushContext4(state, stream, "parens");
+      if (type2 == "interpolation") return pushContext4(state, stream, "interpolation");
+      if (type2 == "word") wordAsValue(stream);
+      return "parens";
+    };
+    states.pseudo = function(type2, stream, state) {
+      if (type2 == "meta") return "pseudo";
+      if (type2 == "word") {
+        override = "variableName.constant";
+        return state.context.type;
+      }
+      return pass(type2, stream, state);
+    };
+    states.documentTypes = function(type2, stream, state) {
+      if (type2 == "word" && documentTypes2.hasOwnProperty(stream.current())) {
+        override = "tag";
+        return state.context.type;
+      } else {
+        return states.atBlock(type2, stream, state);
+      }
+    };
+    states.atBlock = function(type2, stream, state) {
+      if (type2 == "(") return pushContext4(state, stream, "atBlock_parens");
+      if (type2 == "}" || type2 == ";") return popAndPass(type2, stream, state);
+      if (type2 == "{") return popContext4(state) && pushContext4(state, stream, allowNested ? "block" : "top");
+      if (type2 == "interpolation") return pushContext4(state, stream, "interpolation");
+      if (type2 == "word") {
+        var word = stream.current().toLowerCase();
+        if (word == "only" || word == "not" || word == "and" || word == "or")
+          override = "keyword";
+        else if (mediaTypes2.hasOwnProperty(word))
+          override = "attribute";
+        else if (mediaFeatures2.hasOwnProperty(word))
+          override = "property";
+        else if (mediaValueKeywords2.hasOwnProperty(word))
+          override = "keyword";
+        else if (propertyKeywords2.hasOwnProperty(word))
+          override = "property";
+        else if (nonStandardPropertyKeywords2.hasOwnProperty(word))
+          override = highlightNonStandardPropertyKeywords ? "string.special" : "property";
+        else if (valueKeywords2.hasOwnProperty(word))
+          override = "atom";
+        else if (colorKeywords2.hasOwnProperty(word))
+          override = "keyword";
+        else
+          override = "error";
+      }
+      return state.context.type;
+    };
+    states.atComponentBlock = function(type2, stream, state) {
+      if (type2 == "}")
+        return popAndPass(type2, stream, state);
+      if (type2 == "{")
+        return popContext4(state) && pushContext4(state, stream, allowNested ? "block" : "top", false);
+      if (type2 == "word")
+        override = "error";
+      return state.context.type;
+    };
+    states.atBlock_parens = function(type2, stream, state) {
+      if (type2 == ")") return popContext4(state);
+      if (type2 == "{" || type2 == "}") return popAndPass(type2, stream, state, 2);
+      return states.atBlock(type2, stream, state);
+    };
+    states.restricted_atBlock_before = function(type2, stream, state) {
+      if (type2 == "{")
+        return pushContext4(state, stream, "restricted_atBlock");
+      if (type2 == "word" && state.stateArg == "@counter-style") {
+        override = "variable";
+        return "restricted_atBlock_before";
+      }
+      return pass(type2, stream, state);
+    };
+    states.restricted_atBlock = function(type2, stream, state) {
+      if (type2 == "}") {
+        state.stateArg = null;
+        return popContext4(state);
+      }
+      if (type2 == "word") {
+        if (state.stateArg == "@font-face" && !fontProperties2.hasOwnProperty(stream.current().toLowerCase()) || state.stateArg == "@counter-style" && !counterDescriptors2.hasOwnProperty(stream.current().toLowerCase()))
+          override = "error";
+        else
+          override = "property";
+        return "maybeprop";
+      }
+      return "restricted_atBlock";
+    };
+    states.keyframes = function(type2, stream, state) {
+      if (type2 == "word") {
+        override = "variable";
+        return "keyframes";
+      }
+      if (type2 == "{") return pushContext4(state, stream, "top");
+      return pass(type2, stream, state);
+    };
+    states.at = function(type2, stream, state) {
+      if (type2 == ";") return popContext4(state);
+      if (type2 == "{" || type2 == "}") return popAndPass(type2, stream, state);
+      if (type2 == "word") override = "tag";
+      else if (type2 == "hash") override = "builtin";
+      return "at";
+    };
+    states.interpolation = function(type2, stream, state) {
+      if (type2 == "}") return popContext4(state);
+      if (type2 == "{" || type2 == ";") return popAndPass(type2, stream, state);
+      if (type2 == "word") override = "variable";
+      else if (type2 != "variable" && type2 != "(" && type2 != ")") override = "error";
+      return "interpolation";
+    };
+    return {
+      name: parserConfig.name,
+      startState: function() {
+        return {
+          tokenize: null,
+          state: inline ? "block" : "top",
+          stateArg: null,
+          context: new Context4(inline ? "block" : "top", 0, null)
+        };
+      },
+      token: function(stream, state) {
+        if (!state.tokenize && stream.eatSpace()) return null;
+        var style = (state.tokenize || tokenBase7)(stream, state);
+        if (style && typeof style == "object") {
+          type = style[1];
+          style = style[0];
+        }
+        override = style;
+        if (type != "comment")
+          state.state = states[state.state](type, stream, state);
+        return override;
+      },
+      indent: function(state, textAfter, iCx) {
+        var cx = state.context, ch = textAfter && textAfter.charAt(0);
+        var indent = cx.indent;
+        if (cx.type == "prop" && (ch == "}" || ch == ")")) cx = cx.prev;
+        if (cx.prev) {
+          if (ch == "}" && (cx.type == "block" || cx.type == "top" || cx.type == "interpolation" || cx.type == "restricted_atBlock")) {
+            cx = cx.prev;
+            indent = cx.indent;
+          } else if (ch == ")" && (cx.type == "parens" || cx.type == "atBlock_parens") || ch == "{" && (cx.type == "at" || cx.type == "atBlock")) {
+            indent = Math.max(0, cx.indent - iCx.unit);
+          }
+        }
+        return indent;
+      },
+      languageData: {
+        indentOnInput: /^\s*\}$/,
+        commentTokens: { line: lineComment, block: { open: "/*", close: "*/" } },
+        autocomplete: allWords
+      }
+    };
+  }
+  function keySet(array) {
+    var keys = {};
+    for (var i2 = 0; i2 < array.length; ++i2) {
+      keys[array[i2].toLowerCase()] = true;
+    }
+    return keys;
+  }
+  var documentTypes_ = [
+    "domain",
+    "regexp",
+    "url",
+    "url-prefix"
+  ];
+  var documentTypes = keySet(documentTypes_);
+  var mediaTypes_ = [
+    "all",
+    "aural",
+    "braille",
+    "handheld",
+    "print",
+    "projection",
+    "screen",
+    "tty",
+    "tv",
+    "embossed"
+  ];
+  var mediaTypes = keySet(mediaTypes_);
+  var mediaFeatures_ = [
+    "width",
+    "min-width",
+    "max-width",
+    "height",
+    "min-height",
+    "max-height",
+    "device-width",
+    "min-device-width",
+    "max-device-width",
+    "device-height",
+    "min-device-height",
+    "max-device-height",
+    "aspect-ratio",
+    "min-aspect-ratio",
+    "max-aspect-ratio",
+    "device-aspect-ratio",
+    "min-device-aspect-ratio",
+    "max-device-aspect-ratio",
+    "color",
+    "min-color",
+    "max-color",
+    "color-index",
+    "min-color-index",
+    "max-color-index",
+    "monochrome",
+    "min-monochrome",
+    "max-monochrome",
+    "resolution",
+    "min-resolution",
+    "max-resolution",
+    "scan",
+    "grid",
+    "orientation",
+    "device-pixel-ratio",
+    "min-device-pixel-ratio",
+    "max-device-pixel-ratio",
+    "pointer",
+    "any-pointer",
+    "hover",
+    "any-hover",
+    "prefers-color-scheme",
+    "dynamic-range",
+    "video-dynamic-range"
+  ];
+  var mediaFeatures = keySet(mediaFeatures_);
+  var mediaValueKeywords_ = [
+    "landscape",
+    "portrait",
+    "none",
+    "coarse",
+    "fine",
+    "on-demand",
+    "hover",
+    "interlace",
+    "progressive",
+    "dark",
+    "light",
+    "standard",
+    "high"
+  ];
+  var mediaValueKeywords = keySet(mediaValueKeywords_);
+  var propertyKeywords_ = [
+    "align-content",
+    "align-items",
+    "align-self",
+    "alignment-adjust",
+    "alignment-baseline",
+    "all",
+    "anchor-point",
+    "animation",
+    "animation-delay",
+    "animation-direction",
+    "animation-duration",
+    "animation-fill-mode",
+    "animation-iteration-count",
+    "animation-name",
+    "animation-play-state",
+    "animation-timing-function",
+    "appearance",
+    "azimuth",
+    "backdrop-filter",
+    "backface-visibility",
+    "background",
+    "background-attachment",
+    "background-blend-mode",
+    "background-clip",
+    "background-color",
+    "background-image",
+    "background-origin",
+    "background-position",
+    "background-position-x",
+    "background-position-y",
+    "background-repeat",
+    "background-size",
+    "baseline-shift",
+    "binding",
+    "bleed",
+    "block-size",
+    "bookmark-label",
+    "bookmark-level",
+    "bookmark-state",
+    "bookmark-target",
+    "border",
+    "border-bottom",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-color",
+    "border-image",
+    "border-image-outset",
+    "border-image-repeat",
+    "border-image-slice",
+    "border-image-source",
+    "border-image-width",
+    "border-left",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-radius",
+    "border-right",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-spacing",
+    "border-style",
+    "border-top",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "border-width",
+    "bottom",
+    "box-decoration-break",
+    "box-shadow",
+    "box-sizing",
+    "break-after",
+    "break-before",
+    "break-inside",
+    "caption-side",
+    "caret-color",
+    "clear",
+    "clip",
+    "color",
+    "color-profile",
+    "column-count",
+    "column-fill",
+    "column-gap",
+    "column-rule",
+    "column-rule-color",
+    "column-rule-style",
+    "column-rule-width",
+    "column-span",
+    "column-width",
+    "columns",
+    "contain",
+    "content",
+    "counter-increment",
+    "counter-reset",
+    "crop",
+    "cue",
+    "cue-after",
+    "cue-before",
+    "cursor",
+    "direction",
+    "display",
+    "dominant-baseline",
+    "drop-initial-after-adjust",
+    "drop-initial-after-align",
+    "drop-initial-before-adjust",
+    "drop-initial-before-align",
+    "drop-initial-size",
+    "drop-initial-value",
+    "elevation",
+    "empty-cells",
+    "fit",
+    "fit-content",
+    "fit-position",
+    "flex",
+    "flex-basis",
+    "flex-direction",
+    "flex-flow",
+    "flex-grow",
+    "flex-shrink",
+    "flex-wrap",
+    "float",
+    "float-offset",
+    "flow-from",
+    "flow-into",
+    "font",
+    "font-family",
+    "font-feature-settings",
+    "font-kerning",
+    "font-language-override",
+    "font-optical-sizing",
+    "font-size",
+    "font-size-adjust",
+    "font-stretch",
+    "font-style",
+    "font-synthesis",
+    "font-variant",
+    "font-variant-alternates",
+    "font-variant-caps",
+    "font-variant-east-asian",
+    "font-variant-ligatures",
+    "font-variant-numeric",
+    "font-variant-position",
+    "font-variation-settings",
+    "font-weight",
+    "gap",
+    "grid",
+    "grid-area",
+    "grid-auto-columns",
+    "grid-auto-flow",
+    "grid-auto-rows",
+    "grid-column",
+    "grid-column-end",
+    "grid-column-gap",
+    "grid-column-start",
+    "grid-gap",
+    "grid-row",
+    "grid-row-end",
+    "grid-row-gap",
+    "grid-row-start",
+    "grid-template",
+    "grid-template-areas",
+    "grid-template-columns",
+    "grid-template-rows",
+    "hanging-punctuation",
+    "height",
+    "hyphens",
+    "icon",
+    "image-orientation",
+    "image-rendering",
+    "image-resolution",
+    "inline-box-align",
+    "inset",
+    "inset-block",
+    "inset-block-end",
+    "inset-block-start",
+    "inset-inline",
+    "inset-inline-end",
+    "inset-inline-start",
+    "isolation",
+    "justify-content",
+    "justify-items",
+    "justify-self",
+    "left",
+    "letter-spacing",
+    "line-break",
+    "line-height",
+    "line-height-step",
+    "line-stacking",
+    "line-stacking-ruby",
+    "line-stacking-shift",
+    "line-stacking-strategy",
+    "list-style",
+    "list-style-image",
+    "list-style-position",
+    "list-style-type",
+    "margin",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "marks",
+    "marquee-direction",
+    "marquee-loop",
+    "marquee-play-count",
+    "marquee-speed",
+    "marquee-style",
+    "mask-clip",
+    "mask-composite",
+    "mask-image",
+    "mask-mode",
+    "mask-origin",
+    "mask-position",
+    "mask-repeat",
+    "mask-size",
+    "mask-type",
+    "max-block-size",
+    "max-height",
+    "max-inline-size",
+    "max-width",
+    "min-block-size",
+    "min-height",
+    "min-inline-size",
+    "min-width",
+    "mix-blend-mode",
+    "move-to",
+    "nav-down",
+    "nav-index",
+    "nav-left",
+    "nav-right",
+    "nav-up",
+    "object-fit",
+    "object-position",
+    "offset",
+    "offset-anchor",
+    "offset-distance",
+    "offset-path",
+    "offset-position",
+    "offset-rotate",
+    "opacity",
+    "order",
+    "orphans",
+    "outline",
+    "outline-color",
+    "outline-offset",
+    "outline-style",
+    "outline-width",
+    "overflow",
+    "overflow-style",
+    "overflow-wrap",
+    "overflow-x",
+    "overflow-y",
+    "padding",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "page",
+    "page-break-after",
+    "page-break-before",
+    "page-break-inside",
+    "page-policy",
+    "pause",
+    "pause-after",
+    "pause-before",
+    "perspective",
+    "perspective-origin",
+    "pitch",
+    "pitch-range",
+    "place-content",
+    "place-items",
+    "place-self",
+    "play-during",
+    "position",
+    "presentation-level",
+    "punctuation-trim",
+    "quotes",
+    "region-break-after",
+    "region-break-before",
+    "region-break-inside",
+    "region-fragment",
+    "rendering-intent",
+    "resize",
+    "rest",
+    "rest-after",
+    "rest-before",
+    "richness",
+    "right",
+    "rotate",
+    "rotation",
+    "rotation-point",
+    "row-gap",
+    "ruby-align",
+    "ruby-overhang",
+    "ruby-position",
+    "ruby-span",
+    "scale",
+    "scroll-behavior",
+    "scroll-margin",
+    "scroll-margin-block",
+    "scroll-margin-block-end",
+    "scroll-margin-block-start",
+    "scroll-margin-bottom",
+    "scroll-margin-inline",
+    "scroll-margin-inline-end",
+    "scroll-margin-inline-start",
+    "scroll-margin-left",
+    "scroll-margin-right",
+    "scroll-margin-top",
+    "scroll-padding",
+    "scroll-padding-block",
+    "scroll-padding-block-end",
+    "scroll-padding-block-start",
+    "scroll-padding-bottom",
+    "scroll-padding-inline",
+    "scroll-padding-inline-end",
+    "scroll-padding-inline-start",
+    "scroll-padding-left",
+    "scroll-padding-right",
+    "scroll-padding-top",
+    "scroll-snap-align",
+    "scroll-snap-type",
+    "shape-image-threshold",
+    "shape-inside",
+    "shape-margin",
+    "shape-outside",
+    "size",
+    "speak",
+    "speak-as",
+    "speak-header",
+    "speak-numeral",
+    "speak-punctuation",
+    "speech-rate",
+    "stress",
+    "string-set",
+    "tab-size",
+    "table-layout",
+    "target",
+    "target-name",
+    "target-new",
+    "target-position",
+    "text-align",
+    "text-align-last",
+    "text-combine-upright",
+    "text-decoration",
+    "text-decoration-color",
+    "text-decoration-line",
+    "text-decoration-skip",
+    "text-decoration-skip-ink",
+    "text-decoration-style",
+    "text-emphasis",
+    "text-emphasis-color",
+    "text-emphasis-position",
+    "text-emphasis-style",
+    "text-height",
+    "text-indent",
+    "text-justify",
+    "text-orientation",
+    "text-outline",
+    "text-overflow",
+    "text-rendering",
+    "text-shadow",
+    "text-size-adjust",
+    "text-space-collapse",
+    "text-transform",
+    "text-underline-position",
+    "text-wrap",
+    "top",
+    "touch-action",
+    "transform",
+    "transform-origin",
+    "transform-style",
+    "transition",
+    "transition-delay",
+    "transition-duration",
+    "transition-property",
+    "transition-timing-function",
+    "translate",
+    "unicode-bidi",
+    "user-select",
+    "vertical-align",
+    "visibility",
+    "voice-balance",
+    "voice-duration",
+    "voice-family",
+    "voice-pitch",
+    "voice-range",
+    "voice-rate",
+    "voice-stress",
+    "voice-volume",
+    "volume",
+    "white-space",
+    "widows",
+    "width",
+    "will-change",
+    "word-break",
+    "word-spacing",
+    "word-wrap",
+    "writing-mode",
+    "z-index",
+    // SVG-specific
+    "clip-path",
+    "clip-rule",
+    "mask",
+    "enable-background",
+    "filter",
+    "flood-color",
+    "flood-opacity",
+    "lighting-color",
+    "stop-color",
+    "stop-opacity",
+    "pointer-events",
+    "color-interpolation",
+    "color-interpolation-filters",
+    "color-rendering",
+    "fill",
+    "fill-opacity",
+    "fill-rule",
+    "image-rendering",
+    "marker",
+    "marker-end",
+    "marker-mid",
+    "marker-start",
+    "paint-order",
+    "shape-rendering",
+    "stroke",
+    "stroke-dasharray",
+    "stroke-dashoffset",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "stroke-miterlimit",
+    "stroke-opacity",
+    "stroke-width",
+    "text-rendering",
+    "baseline-shift",
+    "dominant-baseline",
+    "glyph-orientation-horizontal",
+    "glyph-orientation-vertical",
+    "text-anchor",
+    "writing-mode"
+  ];
+  var propertyKeywords = keySet(propertyKeywords_);
+  var nonStandardPropertyKeywords_ = [
+    "accent-color",
+    "aspect-ratio",
+    "border-block",
+    "border-block-color",
+    "border-block-end",
+    "border-block-end-color",
+    "border-block-end-style",
+    "border-block-end-width",
+    "border-block-start",
+    "border-block-start-color",
+    "border-block-start-style",
+    "border-block-start-width",
+    "border-block-style",
+    "border-block-width",
+    "border-inline",
+    "border-inline-color",
+    "border-inline-end",
+    "border-inline-end-color",
+    "border-inline-end-style",
+    "border-inline-end-width",
+    "border-inline-start",
+    "border-inline-start-color",
+    "border-inline-start-style",
+    "border-inline-start-width",
+    "border-inline-style",
+    "border-inline-width",
+    "content-visibility",
+    "margin-block",
+    "margin-block-end",
+    "margin-block-start",
+    "margin-inline",
+    "margin-inline-end",
+    "margin-inline-start",
+    "overflow-anchor",
+    "overscroll-behavior",
+    "padding-block",
+    "padding-block-end",
+    "padding-block-start",
+    "padding-inline",
+    "padding-inline-end",
+    "padding-inline-start",
+    "scroll-snap-stop",
+    "scrollbar-3d-light-color",
+    "scrollbar-arrow-color",
+    "scrollbar-base-color",
+    "scrollbar-dark-shadow-color",
+    "scrollbar-face-color",
+    "scrollbar-highlight-color",
+    "scrollbar-shadow-color",
+    "scrollbar-track-color",
+    "searchfield-cancel-button",
+    "searchfield-decoration",
+    "searchfield-results-button",
+    "searchfield-results-decoration",
+    "shape-inside",
+    "zoom"
+  ];
+  var nonStandardPropertyKeywords = keySet(nonStandardPropertyKeywords_);
+  var fontProperties_ = [
+    "font-display",
+    "font-family",
+    "src",
+    "unicode-range",
+    "font-variant",
+    "font-feature-settings",
+    "font-stretch",
+    "font-weight",
+    "font-style"
+  ];
+  var fontProperties = keySet(fontProperties_);
+  var counterDescriptors_ = [
+    "additive-symbols",
+    "fallback",
+    "negative",
+    "pad",
+    "prefix",
+    "range",
+    "speak-as",
+    "suffix",
+    "symbols",
+    "system"
+  ];
+  var counterDescriptors = keySet(counterDescriptors_);
+  var colorKeywords_ = [
+    "aliceblue",
+    "antiquewhite",
+    "aqua",
+    "aquamarine",
+    "azure",
+    "beige",
+    "bisque",
+    "black",
+    "blanchedalmond",
+    "blue",
+    "blueviolet",
+    "brown",
+    "burlywood",
+    "cadetblue",
+    "chartreuse",
+    "chocolate",
+    "coral",
+    "cornflowerblue",
+    "cornsilk",
+    "crimson",
+    "cyan",
+    "darkblue",
+    "darkcyan",
+    "darkgoldenrod",
+    "darkgray",
+    "darkgreen",
+    "darkgrey",
+    "darkkhaki",
+    "darkmagenta",
+    "darkolivegreen",
+    "darkorange",
+    "darkorchid",
+    "darkred",
+    "darksalmon",
+    "darkseagreen",
+    "darkslateblue",
+    "darkslategray",
+    "darkslategrey",
+    "darkturquoise",
+    "darkviolet",
+    "deeppink",
+    "deepskyblue",
+    "dimgray",
+    "dimgrey",
+    "dodgerblue",
+    "firebrick",
+    "floralwhite",
+    "forestgreen",
+    "fuchsia",
+    "gainsboro",
+    "ghostwhite",
+    "gold",
+    "goldenrod",
+    "gray",
+    "grey",
+    "green",
+    "greenyellow",
+    "honeydew",
+    "hotpink",
+    "indianred",
+    "indigo",
+    "ivory",
+    "khaki",
+    "lavender",
+    "lavenderblush",
+    "lawngreen",
+    "lemonchiffon",
+    "lightblue",
+    "lightcoral",
+    "lightcyan",
+    "lightgoldenrodyellow",
+    "lightgray",
+    "lightgreen",
+    "lightgrey",
+    "lightpink",
+    "lightsalmon",
+    "lightseagreen",
+    "lightskyblue",
+    "lightslategray",
+    "lightslategrey",
+    "lightsteelblue",
+    "lightyellow",
+    "lime",
+    "limegreen",
+    "linen",
+    "magenta",
+    "maroon",
+    "mediumaquamarine",
+    "mediumblue",
+    "mediumorchid",
+    "mediumpurple",
+    "mediumseagreen",
+    "mediumslateblue",
+    "mediumspringgreen",
+    "mediumturquoise",
+    "mediumvioletred",
+    "midnightblue",
+    "mintcream",
+    "mistyrose",
+    "moccasin",
+    "navajowhite",
+    "navy",
+    "oldlace",
+    "olive",
+    "olivedrab",
+    "orange",
+    "orangered",
+    "orchid",
+    "palegoldenrod",
+    "palegreen",
+    "paleturquoise",
+    "palevioletred",
+    "papayawhip",
+    "peachpuff",
+    "peru",
+    "pink",
+    "plum",
+    "powderblue",
+    "purple",
+    "rebeccapurple",
+    "red",
+    "rosybrown",
+    "royalblue",
+    "saddlebrown",
+    "salmon",
+    "sandybrown",
+    "seagreen",
+    "seashell",
+    "sienna",
+    "silver",
+    "skyblue",
+    "slateblue",
+    "slategray",
+    "slategrey",
+    "snow",
+    "springgreen",
+    "steelblue",
+    "tan",
+    "teal",
+    "thistle",
+    "tomato",
+    "turquoise",
+    "violet",
+    "wheat",
+    "white",
+    "whitesmoke",
+    "yellow",
+    "yellowgreen"
+  ];
+  var colorKeywords = keySet(colorKeywords_);
+  var valueKeywords_ = [
+    "above",
+    "absolute",
+    "activeborder",
+    "additive",
+    "activecaption",
+    "afar",
+    "after-white-space",
+    "ahead",
+    "alias",
+    "all",
+    "all-scroll",
+    "alphabetic",
+    "alternate",
+    "always",
+    "amharic",
+    "amharic-abegede",
+    "antialiased",
+    "appworkspace",
+    "arabic-indic",
+    "armenian",
+    "asterisks",
+    "attr",
+    "auto",
+    "auto-flow",
+    "avoid",
+    "avoid-column",
+    "avoid-page",
+    "avoid-region",
+    "axis-pan",
+    "background",
+    "backwards",
+    "baseline",
+    "below",
+    "bidi-override",
+    "binary",
+    "bengali",
+    "blink",
+    "block",
+    "block-axis",
+    "blur",
+    "bold",
+    "bolder",
+    "border",
+    "border-box",
+    "both",
+    "bottom",
+    "break",
+    "break-all",
+    "break-word",
+    "brightness",
+    "bullets",
+    "button",
+    "buttonface",
+    "buttonhighlight",
+    "buttonshadow",
+    "buttontext",
+    "calc",
+    "cambodian",
+    "capitalize",
+    "caps-lock-indicator",
+    "caption",
+    "captiontext",
+    "caret",
+    "cell",
+    "center",
+    "checkbox",
+    "circle",
+    "cjk-decimal",
+    "cjk-earthly-branch",
+    "cjk-heavenly-stem",
+    "cjk-ideographic",
+    "clear",
+    "clip",
+    "close-quote",
+    "col-resize",
+    "collapse",
+    "color",
+    "color-burn",
+    "color-dodge",
+    "column",
+    "column-reverse",
+    "compact",
+    "condensed",
+    "conic-gradient",
+    "contain",
+    "content",
+    "contents",
+    "content-box",
+    "context-menu",
+    "continuous",
+    "contrast",
+    "copy",
+    "counter",
+    "counters",
+    "cover",
+    "crop",
+    "cross",
+    "crosshair",
+    "cubic-bezier",
+    "currentcolor",
+    "cursive",
+    "cyclic",
+    "darken",
+    "dashed",
+    "decimal",
+    "decimal-leading-zero",
+    "default",
+    "default-button",
+    "dense",
+    "destination-atop",
+    "destination-in",
+    "destination-out",
+    "destination-over",
+    "devanagari",
+    "difference",
+    "disc",
+    "discard",
+    "disclosure-closed",
+    "disclosure-open",
+    "document",
+    "dot-dash",
+    "dot-dot-dash",
+    "dotted",
+    "double",
+    "down",
+    "drop-shadow",
+    "e-resize",
+    "ease",
+    "ease-in",
+    "ease-in-out",
+    "ease-out",
+    "element",
+    "ellipse",
+    "ellipsis",
+    "embed",
+    "end",
+    "ethiopic",
+    "ethiopic-abegede",
+    "ethiopic-abegede-am-et",
+    "ethiopic-abegede-gez",
+    "ethiopic-abegede-ti-er",
+    "ethiopic-abegede-ti-et",
+    "ethiopic-halehame-aa-er",
+    "ethiopic-halehame-aa-et",
+    "ethiopic-halehame-am-et",
+    "ethiopic-halehame-gez",
+    "ethiopic-halehame-om-et",
+    "ethiopic-halehame-sid-et",
+    "ethiopic-halehame-so-et",
+    "ethiopic-halehame-ti-er",
+    "ethiopic-halehame-ti-et",
+    "ethiopic-halehame-tig",
+    "ethiopic-numeric",
+    "ew-resize",
+    "exclusion",
+    "expanded",
+    "extends",
+    "extra-condensed",
+    "extra-expanded",
+    "fantasy",
+    "fast",
+    "fill",
+    "fill-box",
+    "fixed",
+    "flat",
+    "flex",
+    "flex-end",
+    "flex-start",
+    "footnotes",
+    "forwards",
+    "from",
+    "geometricPrecision",
+    "georgian",
+    "grayscale",
+    "graytext",
+    "grid",
+    "groove",
+    "gujarati",
+    "gurmukhi",
+    "hand",
+    "hangul",
+    "hangul-consonant",
+    "hard-light",
+    "hebrew",
+    "help",
+    "hidden",
+    "hide",
+    "higher",
+    "highlight",
+    "highlighttext",
+    "hiragana",
+    "hiragana-iroha",
+    "horizontal",
+    "hsl",
+    "hsla",
+    "hue",
+    "hue-rotate",
+    "icon",
+    "ignore",
+    "inactiveborder",
+    "inactivecaption",
+    "inactivecaptiontext",
+    "infinite",
+    "infobackground",
+    "infotext",
+    "inherit",
+    "initial",
+    "inline",
+    "inline-axis",
+    "inline-block",
+    "inline-flex",
+    "inline-grid",
+    "inline-table",
+    "inset",
+    "inside",
+    "intrinsic",
+    "invert",
+    "italic",
+    "japanese-formal",
+    "japanese-informal",
+    "justify",
+    "kannada",
+    "katakana",
+    "katakana-iroha",
+    "keep-all",
+    "khmer",
+    "korean-hangul-formal",
+    "korean-hanja-formal",
+    "korean-hanja-informal",
+    "landscape",
+    "lao",
+    "large",
+    "larger",
+    "left",
+    "level",
+    "lighter",
+    "lighten",
+    "line-through",
+    "linear",
+    "linear-gradient",
+    "lines",
+    "list-item",
+    "listbox",
+    "listitem",
+    "local",
+    "logical",
+    "loud",
+    "lower",
+    "lower-alpha",
+    "lower-armenian",
+    "lower-greek",
+    "lower-hexadecimal",
+    "lower-latin",
+    "lower-norwegian",
+    "lower-roman",
+    "lowercase",
+    "ltr",
+    "luminosity",
+    "malayalam",
+    "manipulation",
+    "match",
+    "matrix",
+    "matrix3d",
+    "media-play-button",
+    "media-slider",
+    "media-sliderthumb",
+    "media-volume-slider",
+    "media-volume-sliderthumb",
+    "medium",
+    "menu",
+    "menulist",
+    "menulist-button",
+    "menutext",
+    "message-box",
+    "middle",
+    "min-intrinsic",
+    "mix",
+    "mongolian",
+    "monospace",
+    "move",
+    "multiple",
+    "multiple_mask_images",
+    "multiply",
+    "myanmar",
+    "n-resize",
+    "narrower",
+    "ne-resize",
+    "nesw-resize",
+    "no-close-quote",
+    "no-drop",
+    "no-open-quote",
+    "no-repeat",
+    "none",
+    "normal",
+    "not-allowed",
+    "nowrap",
+    "ns-resize",
+    "numbers",
+    "numeric",
+    "nw-resize",
+    "nwse-resize",
+    "oblique",
+    "octal",
+    "opacity",
+    "open-quote",
+    "optimizeLegibility",
+    "optimizeSpeed",
+    "oriya",
+    "oromo",
+    "outset",
+    "outside",
+    "outside-shape",
+    "overlay",
+    "overline",
+    "padding",
+    "padding-box",
+    "painted",
+    "page",
+    "paused",
+    "persian",
+    "perspective",
+    "pinch-zoom",
+    "plus-darker",
+    "plus-lighter",
+    "pointer",
+    "polygon",
+    "portrait",
+    "pre",
+    "pre-line",
+    "pre-wrap",
+    "preserve-3d",
+    "progress",
+    "push-button",
+    "radial-gradient",
+    "radio",
+    "read-only",
+    "read-write",
+    "read-write-plaintext-only",
+    "rectangle",
+    "region",
+    "relative",
+    "repeat",
+    "repeating-linear-gradient",
+    "repeating-radial-gradient",
+    "repeating-conic-gradient",
+    "repeat-x",
+    "repeat-y",
+    "reset",
+    "reverse",
+    "rgb",
+    "rgba",
+    "ridge",
+    "right",
+    "rotate",
+    "rotate3d",
+    "rotateX",
+    "rotateY",
+    "rotateZ",
+    "round",
+    "row",
+    "row-resize",
+    "row-reverse",
+    "rtl",
+    "run-in",
+    "running",
+    "s-resize",
+    "sans-serif",
+    "saturate",
+    "saturation",
+    "scale",
+    "scale3d",
+    "scaleX",
+    "scaleY",
+    "scaleZ",
+    "screen",
+    "scroll",
+    "scrollbar",
+    "scroll-position",
+    "se-resize",
+    "searchfield",
+    "searchfield-cancel-button",
+    "searchfield-decoration",
+    "searchfield-results-button",
+    "searchfield-results-decoration",
+    "self-start",
+    "self-end",
+    "semi-condensed",
+    "semi-expanded",
+    "separate",
+    "sepia",
+    "serif",
+    "show",
+    "sidama",
+    "simp-chinese-formal",
+    "simp-chinese-informal",
+    "single",
+    "skew",
+    "skewX",
+    "skewY",
+    "skip-white-space",
+    "slide",
+    "slider-horizontal",
+    "slider-vertical",
+    "sliderthumb-horizontal",
+    "sliderthumb-vertical",
+    "slow",
+    "small",
+    "small-caps",
+    "small-caption",
+    "smaller",
+    "soft-light",
+    "solid",
+    "somali",
+    "source-atop",
+    "source-in",
+    "source-out",
+    "source-over",
+    "space",
+    "space-around",
+    "space-between",
+    "space-evenly",
+    "spell-out",
+    "square",
+    "square-button",
+    "start",
+    "static",
+    "status-bar",
+    "stretch",
+    "stroke",
+    "stroke-box",
+    "sub",
+    "subpixel-antialiased",
+    "svg_masks",
+    "super",
+    "sw-resize",
+    "symbolic",
+    "symbols",
+    "system-ui",
+    "table",
+    "table-caption",
+    "table-cell",
+    "table-column",
+    "table-column-group",
+    "table-footer-group",
+    "table-header-group",
+    "table-row",
+    "table-row-group",
+    "tamil",
+    "telugu",
+    "text",
+    "text-bottom",
+    "text-top",
+    "textarea",
+    "textfield",
+    "thai",
+    "thick",
+    "thin",
+    "threeddarkshadow",
+    "threedface",
+    "threedhighlight",
+    "threedlightshadow",
+    "threedshadow",
+    "tibetan",
+    "tigre",
+    "tigrinya-er",
+    "tigrinya-er-abegede",
+    "tigrinya-et",
+    "tigrinya-et-abegede",
+    "to",
+    "top",
+    "trad-chinese-formal",
+    "trad-chinese-informal",
+    "transform",
+    "translate",
+    "translate3d",
+    "translateX",
+    "translateY",
+    "translateZ",
+    "transparent",
+    "ultra-condensed",
+    "ultra-expanded",
+    "underline",
+    "unidirectional-pan",
+    "unset",
+    "up",
+    "upper-alpha",
+    "upper-armenian",
+    "upper-greek",
+    "upper-hexadecimal",
+    "upper-latin",
+    "upper-norwegian",
+    "upper-roman",
+    "uppercase",
+    "urdu",
+    "url",
+    "var",
+    "vertical",
+    "vertical-text",
+    "view-box",
+    "visible",
+    "visibleFill",
+    "visiblePainted",
+    "visibleStroke",
+    "visual",
+    "w-resize",
+    "wait",
+    "wave",
+    "wider",
+    "window",
+    "windowframe",
+    "windowtext",
+    "words",
+    "wrap",
+    "wrap-reverse",
+    "x-large",
+    "x-small",
+    "xor",
+    "xx-large",
+    "xx-small"
+  ];
+  var valueKeywords = keySet(valueKeywords_);
+  var allWords = documentTypes_.concat(mediaTypes_).concat(mediaFeatures_).concat(mediaValueKeywords_).concat(propertyKeywords_).concat(nonStandardPropertyKeywords_).concat(colorKeywords_).concat(valueKeywords_);
+  var defaults2 = {
+    documentTypes,
+    mediaTypes,
+    mediaFeatures,
+    mediaValueKeywords,
+    propertyKeywords,
+    nonStandardPropertyKeywords,
+    fontProperties,
+    counterDescriptors,
+    colorKeywords,
+    valueKeywords,
+    tokenHooks: {
+      "/": function(stream, state) {
+        if (!stream.eat("*")) return false;
+        state.tokenize = tokenCComment;
+        return tokenCComment(stream, state);
+      }
+    }
+  };
+  var css = mkCSS({ name: "css" });
+  function tokenCComment(stream, state) {
+    var maybeEnd = false, ch;
+    while ((ch = stream.next()) != null) {
+      if (maybeEnd && ch == "/") {
+        state.tokenize = null;
+        break;
+      }
+      maybeEnd = ch == "*";
+    }
+    return ["comment", "comment"];
+  }
+  var sCSS = mkCSS({
+    name: "scss",
+    mediaTypes,
+    mediaFeatures,
+    mediaValueKeywords,
+    propertyKeywords,
+    nonStandardPropertyKeywords,
+    colorKeywords,
+    valueKeywords,
+    fontProperties,
+    allowNested: true,
+    lineComment: "//",
+    tokenHooks: {
+      "/": function(stream, state) {
+        if (stream.eat("/")) {
+          stream.skipToEnd();
+          return ["comment", "comment"];
+        } else if (stream.eat("*")) {
+          state.tokenize = tokenCComment;
+          return tokenCComment(stream, state);
+        } else {
+          return ["operator", "operator"];
+        }
+      },
+      ":": function(stream) {
+        if (stream.match(/^\s*\{/, false))
+          return [null, null];
+        return false;
+      },
+      "$": function(stream) {
+        stream.match(/^[\w-]+/);
+        if (stream.match(/^\s*:/, false))
+          return ["def", "variable-definition"];
+        return ["variableName.special", "variable"];
+      },
+      "#": function(stream) {
+        if (!stream.eat("{")) return false;
+        return [null, "interpolation"];
+      }
+    }
+  });
+  var less = mkCSS({
+    name: "less",
+    mediaTypes,
+    mediaFeatures,
+    mediaValueKeywords,
+    propertyKeywords,
+    nonStandardPropertyKeywords,
+    colorKeywords,
+    valueKeywords,
+    fontProperties,
+    allowNested: true,
+    lineComment: "//",
+    tokenHooks: {
+      "/": function(stream, state) {
+        if (stream.eat("/")) {
+          stream.skipToEnd();
+          return ["comment", "comment"];
+        } else if (stream.eat("*")) {
+          state.tokenize = tokenCComment;
+          return tokenCComment(stream, state);
+        } else {
+          return ["operator", "operator"];
+        }
+      },
+      "@": function(stream) {
+        if (stream.eat("{")) return [null, "interpolation"];
+        if (stream.match(/^(charset|document|font-face|import|(-(moz|ms|o|webkit)-)?keyframes|media|namespace|page|supports)\b/i, false)) return false;
+        stream.eatWhile(/[\w\\\-]/);
+        if (stream.match(/^\s*:/, false))
+          return ["def", "variable-definition"];
+        return ["variableName", "variable"];
+      },
+      "&": function() {
+        return ["atom", "atom"];
+      }
+    }
+  });
+  var gss = mkCSS({
+    name: "gss",
+    documentTypes,
+    mediaTypes,
+    mediaFeatures,
+    propertyKeywords,
+    nonStandardPropertyKeywords,
+    fontProperties,
+    counterDescriptors,
+    colorKeywords,
+    valueKeywords,
+    supportsAtComponent: true,
+    tokenHooks: {
+      "/": function(stream, state) {
+        if (!stream.eat("*")) return false;
+        state.tokenize = tokenCComment;
+        return tokenCComment(stream, state);
+      }
+    }
+  });
+
+  // node_modules/@codemirror/legacy-modes/mode/clike.js
+  function Context(indented, column, type, info, align, prev) {
+    this.indented = indented;
+    this.column = column;
+    this.type = type;
+    this.info = info;
+    this.align = align;
+    this.prev = prev;
+  }
+  function pushContext(state, col, type, info) {
+    var indent = state.indented;
+    if (state.context && state.context.type == "statement" && type != "statement")
+      indent = state.context.indented;
+    return state.context = new Context(indent, col, type, info, null, state.context);
+  }
+  function popContext(state) {
+    var t2 = state.context.type;
+    if (t2 == ")" || t2 == "]" || t2 == "}")
+      state.indented = state.context.indented;
+    return state.context = state.context.prev;
+  }
+  function typeBefore(stream, state, pos) {
+    if (state.prevToken == "variable" || state.prevToken == "type") return true;
+    if (/\S(?:[^- ]>|[*\]])\s*$|\*$/.test(stream.string.slice(0, pos))) return true;
+    if (state.typeAtEndOfLine && stream.column() == stream.indentation()) return true;
+  }
+  function isTopScope(context) {
+    for (; ; ) {
+      if (!context || context.type == "top") return true;
+      if (context.type == "}" && context.prev.info != "namespace") return false;
+      context = context.prev;
+    }
+  }
+  function clike(parserConfig) {
+    var statementIndentUnit = parserConfig.statementIndentUnit, dontAlignCalls = parserConfig.dontAlignCalls, keywords7 = parserConfig.keywords || {}, types3 = parserConfig.types || {}, builtin = parserConfig.builtin || {}, blockKeywords = parserConfig.blockKeywords || {}, defKeywords = parserConfig.defKeywords || {}, atoms4 = parserConfig.atoms || {}, hooks = parserConfig.hooks || {}, multiLineStrings = parserConfig.multiLineStrings, indentStatements = parserConfig.indentStatements !== false, indentSwitch = parserConfig.indentSwitch !== false, namespaceSeparator = parserConfig.namespaceSeparator, isPunctuationChar = parserConfig.isPunctuationChar || /[\[\]{}\(\),;\:\.]/, numberStart = parserConfig.numberStart || /[\d\.]/, number2 = parserConfig.number || /^(?:0x[a-f\d]+|0b[01]+|(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)(u|ll?|l|f)?/i, isOperatorChar2 = parserConfig.isOperatorChar || /[+\-*&%=<>!?|\/]/, isIdentifierChar = parserConfig.isIdentifierChar || /[\w\$_\xa1-\uffff]/, isReservedIdentifier = parserConfig.isReservedIdentifier || false;
+    var curPunc4, isDefKeyword;
+    function tokenBase7(stream, state) {
+      var ch = stream.next();
+      if (hooks[ch]) {
+        var result = hooks[ch](stream, state);
+        if (result !== false) return result;
+      }
+      if (ch == '"' || ch == "'") {
+        state.tokenize = tokenString6(ch);
+        return state.tokenize(stream, state);
+      }
+      if (numberStart.test(ch)) {
+        stream.backUp(1);
+        if (stream.match(number2)) return "number";
+        stream.next();
+      }
+      if (isPunctuationChar.test(ch)) {
+        curPunc4 = ch;
+        return null;
+      }
+      if (ch == "/") {
+        if (stream.eat("*")) {
+          state.tokenize = tokenComment4;
+          return tokenComment4(stream, state);
+        }
+        if (stream.eat("/")) {
+          stream.skipToEnd();
+          return "comment";
+        }
+      }
+      if (isOperatorChar2.test(ch)) {
+        while (!stream.match(/^\/[\/*]/, false) && stream.eat(isOperatorChar2)) {
+        }
+        return "operator";
+      }
+      stream.eatWhile(isIdentifierChar);
+      if (namespaceSeparator) while (stream.match(namespaceSeparator))
+        stream.eatWhile(isIdentifierChar);
+      var cur = stream.current();
+      if (contains2(keywords7, cur)) {
+        if (contains2(blockKeywords, cur)) curPunc4 = "newstatement";
+        if (contains2(defKeywords, cur)) isDefKeyword = true;
+        return "keyword";
+      }
+      if (contains2(types3, cur)) return "type";
+      if (contains2(builtin, cur) || isReservedIdentifier && isReservedIdentifier(cur)) {
+        if (contains2(blockKeywords, cur)) curPunc4 = "newstatement";
+        return "builtin";
+      }
+      if (contains2(atoms4, cur)) return "atom";
+      return "variable";
+    }
+    function tokenString6(quote) {
+      return function(stream, state) {
+        var escaped = false, next, end = false;
+        while ((next = stream.next()) != null) {
+          if (next == quote && !escaped) {
+            end = true;
+            break;
+          }
+          escaped = !escaped && next == "\\";
+        }
+        if (end || !(escaped || multiLineStrings))
+          state.tokenize = null;
+        return "string";
+      };
+    }
+    function tokenComment4(stream, state) {
+      var maybeEnd = false, ch;
+      while (ch = stream.next()) {
+        if (ch == "/" && maybeEnd) {
+          state.tokenize = null;
+          break;
+        }
+        maybeEnd = ch == "*";
+      }
+      return "comment";
+    }
+    function maybeEOL(stream, state) {
+      if (parserConfig.typeFirstDefinitions && stream.eol() && isTopScope(state.context))
+        state.typeAtEndOfLine = typeBefore(stream, state, stream.pos);
+    }
+    return {
+      name: parserConfig.name,
+      startState: function(indentUnit2) {
+        return {
+          tokenize: null,
+          context: new Context(-indentUnit2, 0, "top", null, false),
+          indented: 0,
+          startOfLine: true,
+          prevToken: null
+        };
+      },
+      token: function(stream, state) {
+        var ctx = state.context;
+        if (stream.sol()) {
+          if (ctx.align == null) ctx.align = false;
+          state.indented = stream.indentation();
+          state.startOfLine = true;
+        }
+        if (stream.eatSpace()) {
+          maybeEOL(stream, state);
+          return null;
+        }
+        curPunc4 = isDefKeyword = null;
+        var style = (state.tokenize || tokenBase7)(stream, state);
+        if (style == "comment" || style == "meta") return style;
+        if (ctx.align == null) ctx.align = true;
+        if (curPunc4 == ";" || curPunc4 == ":" || curPunc4 == "," && stream.match(/^\s*(?:\/\/.*)?$/, false))
+          while (state.context.type == "statement") popContext(state);
+        else if (curPunc4 == "{") pushContext(state, stream.column(), "}");
+        else if (curPunc4 == "[") pushContext(state, stream.column(), "]");
+        else if (curPunc4 == "(") pushContext(state, stream.column(), ")");
+        else if (curPunc4 == "}") {
+          while (ctx.type == "statement") ctx = popContext(state);
+          if (ctx.type == "}") ctx = popContext(state);
+          while (ctx.type == "statement") ctx = popContext(state);
+        } else if (curPunc4 == ctx.type) popContext(state);
+        else if (indentStatements && ((ctx.type == "}" || ctx.type == "top") && curPunc4 != ";" || ctx.type == "statement" && curPunc4 == "newstatement")) {
+          pushContext(state, stream.column(), "statement", stream.current());
+        }
+        if (style == "variable" && (state.prevToken == "def" || parserConfig.typeFirstDefinitions && typeBefore(stream, state, stream.start) && isTopScope(state.context) && stream.match(/^\s*\(/, false)))
+          style = "def";
+        if (hooks.token) {
+          var result = hooks.token(stream, state, style);
+          if (result !== void 0) style = result;
+        }
+        if (style == "def" && parserConfig.styleDefs === false) style = "variable";
+        state.startOfLine = false;
+        state.prevToken = isDefKeyword ? "def" : style || curPunc4;
+        maybeEOL(stream, state);
+        return style;
+      },
+      indent: function(state, textAfter, context) {
+        if (state.tokenize != tokenBase7 && state.tokenize != null || state.typeAtEndOfLine && isTopScope(state.context))
+          return null;
+        var ctx = state.context, firstChar = textAfter && textAfter.charAt(0);
+        var closing2 = firstChar == ctx.type;
+        if (ctx.type == "statement" && firstChar == "}") ctx = ctx.prev;
+        if (parserConfig.dontIndentStatements)
+          while (ctx.type == "statement" && parserConfig.dontIndentStatements.test(ctx.info))
+            ctx = ctx.prev;
+        if (hooks.indent) {
+          var hook = hooks.indent(state, ctx, textAfter, context.unit);
+          if (typeof hook == "number") return hook;
+        }
+        var switchBlock = ctx.prev && ctx.prev.info == "switch";
+        if (parserConfig.allmanIndentation && /[{(]/.test(firstChar)) {
+          while (ctx.type != "top" && ctx.type != "}") ctx = ctx.prev;
+          return ctx.indented;
+        }
+        if (ctx.type == "statement")
+          return ctx.indented + (firstChar == "{" ? 0 : statementIndentUnit || context.unit);
+        if (ctx.align && (!dontAlignCalls || ctx.type != ")"))
+          return ctx.column + (closing2 ? 0 : 1);
+        if (ctx.type == ")" && !closing2)
+          return ctx.indented + (statementIndentUnit || context.unit);
+        return ctx.indented + (closing2 ? 0 : context.unit) + (!closing2 && switchBlock && !/^(?:case|default)\b/.test(textAfter) ? context.unit : 0);
+      },
+      languageData: {
+        indentOnInput: indentSwitch ? /^\s*(?:case .*?:|default:|\{\}?|\})$/ : /^\s*[{}]$/,
+        commentTokens: { line: "//", block: { open: "/*", close: "*/" } },
+        autocomplete: Object.keys(keywords7).concat(Object.keys(types3)).concat(Object.keys(builtin)).concat(Object.keys(atoms4)),
+        ...parserConfig.languageData
+      }
+    };
+  }
+  function words3(str) {
+    var obj = {}, words4 = str.split(" ");
+    for (var i2 = 0; i2 < words4.length; ++i2) obj[words4[i2]] = true;
+    return obj;
+  }
+  function contains2(words4, word) {
+    if (typeof words4 === "function") {
+      return words4(word);
+    } else {
+      return words4.propertyIsEnumerable(word);
+    }
+  }
+  var cKeywords = "auto if break case register continue return default do sizeof static else struct switch extern typedef union for goto while enum const volatile inline restrict asm fortran";
+  var cppKeywords = "alignas alignof and and_eq audit axiom bitand bitor catch class compl concept constexpr const_cast decltype delete dynamic_cast explicit export final friend import module mutable namespace new noexcept not not_eq operator or or_eq override private protected public reinterpret_cast requires static_assert static_cast template this thread_local throw try typeid typename using virtual xor xor_eq";
+  var objCKeywords = "bycopy byref in inout oneway out self super atomic nonatomic retain copy readwrite readonly strong weak assign typeof nullable nonnull null_resettable _cmd @interface @implementation @end @protocol @encode @property @synthesize @dynamic @class @public @package @private @protected @required @optional @try @catch @finally @import @selector @encode @defs @synchronized @autoreleasepool @compatibility_alias @available";
+  var objCBuiltins = "FOUNDATION_EXPORT FOUNDATION_EXTERN NS_INLINE NS_FORMAT_FUNCTION  NS_RETURNS_RETAINEDNS_ERROR_ENUM NS_RETURNS_NOT_RETAINED NS_RETURNS_INNER_POINTER NS_DESIGNATED_INITIALIZER NS_ENUM NS_OPTIONS NS_REQUIRES_NIL_TERMINATION NS_ASSUME_NONNULL_BEGIN NS_ASSUME_NONNULL_END NS_SWIFT_NAME NS_REFINED_FOR_SWIFT";
+  var basicCTypes = words3("int long char short double float unsigned signed void bool");
+  var basicObjCTypes = words3("SEL instancetype id Class Protocol BOOL");
+  function cTypes(identifier2) {
+    return contains2(basicCTypes, identifier2) || /.+_t$/.test(identifier2);
+  }
+  function objCTypes(identifier2) {
+    return cTypes(identifier2) || contains2(basicObjCTypes, identifier2);
+  }
+  var cBlockKeywords = "case do else for if switch while struct enum union";
+  var cDefKeywords = "struct enum union";
+  function cppHook(stream, state) {
+    if (!state.startOfLine) return false;
+    for (var ch, next = null; ch = stream.peek(); ) {
+      if (ch == "\\" && stream.match(/^.$/)) {
+        next = cppHook;
+        break;
+      } else if (ch == "/" && stream.match(/^\/[\/\*]/, false)) {
+        break;
+      }
+      stream.next();
+    }
+    state.tokenize = next;
+    return "meta";
+  }
+  function pointerHook(_stream, state) {
+    if (state.prevToken == "type") return "type";
+    return false;
+  }
+  function cIsReservedIdentifier(token) {
+    if (!token || token.length < 2) return false;
+    if (token[0] != "_") return false;
+    return token[1] == "_" || token[1] !== token[1].toLowerCase();
+  }
+  function cpp14Literal(stream) {
+    stream.eatWhile(/[\w\.']/);
+    return "number";
+  }
+  function cpp11StringHook(stream, state) {
+    stream.backUp(1);
+    if (stream.match(/^(?:R|u8R|uR|UR|LR)/)) {
+      var match = stream.match(/^"([^\s\\()]{0,16})\(/);
+      if (!match) {
+        return false;
+      }
+      state.cpp11RawStringDelim = match[1];
+      state.tokenize = tokenRawString;
+      return tokenRawString(stream, state);
+    }
+    if (stream.match(/^(?:u8|u|U|L)/)) {
+      if (stream.match(
+        /^["']/,
+        /* eat */
+        false
+      )) {
+        return "string";
+      }
+      return false;
+    }
+    stream.next();
+    return false;
+  }
+  function cppLooksLikeConstructor(word) {
+    var lastTwo = /(\w+)::~?(\w+)$/.exec(word);
+    return lastTwo && lastTwo[1] == lastTwo[2];
+  }
+  function tokenAtString(stream, state) {
+    var next;
+    while ((next = stream.next()) != null) {
+      if (next == '"' && !stream.eat('"')) {
+        state.tokenize = null;
+        break;
+      }
+    }
+    return "string";
+  }
+  function tokenRawString(stream, state) {
+    var delim = state.cpp11RawStringDelim.replace(/[^\w\s]/g, "\\$&");
+    var match = stream.match(new RegExp(".*?\\)" + delim + '"'));
+    if (match)
+      state.tokenize = null;
+    else
+      stream.skipToEnd();
+    return "string";
+  }
+  var c = clike({
+    name: "c",
+    keywords: words3(cKeywords),
+    types: cTypes,
+    blockKeywords: words3(cBlockKeywords),
+    defKeywords: words3(cDefKeywords),
+    typeFirstDefinitions: true,
+    atoms: words3("NULL true false"),
+    isReservedIdentifier: cIsReservedIdentifier,
+    hooks: {
+      "#": cppHook,
+      "*": pointerHook
+    }
+  });
+  var cpp = clike({
+    name: "cpp",
+    keywords: words3(cKeywords + " " + cppKeywords),
+    types: cTypes,
+    blockKeywords: words3(cBlockKeywords + " class try catch"),
+    defKeywords: words3(cDefKeywords + " class namespace"),
+    typeFirstDefinitions: true,
+    atoms: words3("true false NULL nullptr"),
+    dontIndentStatements: /^template$/,
+    isIdentifierChar: /[\w\$_~\xa1-\uffff]/,
+    isReservedIdentifier: cIsReservedIdentifier,
+    hooks: {
+      "#": cppHook,
+      "*": pointerHook,
+      "u": cpp11StringHook,
+      "U": cpp11StringHook,
+      "L": cpp11StringHook,
+      "R": cpp11StringHook,
+      "0": cpp14Literal,
+      "1": cpp14Literal,
+      "2": cpp14Literal,
+      "3": cpp14Literal,
+      "4": cpp14Literal,
+      "5": cpp14Literal,
+      "6": cpp14Literal,
+      "7": cpp14Literal,
+      "8": cpp14Literal,
+      "9": cpp14Literal,
+      token: function(stream, state, style) {
+        if (style == "variable" && stream.peek() == "(" && (state.prevToken == ";" || state.prevToken == null || state.prevToken == "}") && cppLooksLikeConstructor(stream.current()))
+          return "def";
+      }
+    },
+    namespaceSeparator: "::"
+  });
+  var java = clike({
+    name: "java",
+    keywords: words3("abstract assert break case catch class const continue default do else enum extends final finally for goto if implements import instanceof interface native new package private protected public return static strictfp super switch synchronized this throw throws transient try volatile while @interface"),
+    types: words3("var byte short int long float double boolean char void Boolean Byte Character Double Float Integer Long Number Object Short String StringBuffer StringBuilder Void"),
+    blockKeywords: words3("catch class do else finally for if switch try while"),
+    defKeywords: words3("class interface enum @interface"),
+    typeFirstDefinitions: true,
+    atoms: words3("true false null"),
+    number: /^(?:0x[a-f\d_]+|0b[01_]+|(?:[\d_]+\.?\d*|\.\d+)(?:e[-+]?[\d_]+)?)(u|ll?|l|f)?/i,
+    hooks: {
+      "@": function(stream) {
+        if (stream.match("interface", false)) return false;
+        stream.eatWhile(/[\w\$_]/);
+        return "meta";
+      },
+      '"': function(stream, state) {
+        if (!stream.match(/""$/)) return false;
+        state.tokenize = tokenTripleString;
+        return state.tokenize(stream, state);
+      }
+    }
+  });
+  var csharp = clike({
+    name: "csharp",
+    keywords: words3("abstract as async await base break case catch checked class const continue default delegate do else enum event explicit extern finally fixed for foreach goto if implicit in init interface internal is lock namespace new operator out override params private protected public readonly record ref required return sealed sizeof stackalloc static struct switch this throw try typeof unchecked unsafe using virtual void volatile while add alias ascending descending dynamic from get global group into join let orderby partial remove select set value var yield"),
+    types: words3("Action Boolean Byte Char DateTime DateTimeOffset Decimal Double Func Guid Int16 Int32 Int64 Object SByte Single String Task TimeSpan UInt16 UInt32 UInt64 bool byte char decimal double short int long object sbyte float string ushort uint ulong"),
+    blockKeywords: words3("catch class do else finally for foreach if struct switch try while"),
+    defKeywords: words3("class interface namespace record struct var"),
+    typeFirstDefinitions: true,
+    atoms: words3("true false null"),
+    hooks: {
+      "@": function(stream, state) {
+        if (stream.eat('"')) {
+          state.tokenize = tokenAtString;
+          return tokenAtString(stream, state);
+        }
+        stream.eatWhile(/[\w\$_]/);
+        return "meta";
+      }
+    }
+  });
+  function tokenTripleString(stream, state) {
+    var escaped = false;
+    while (!stream.eol()) {
+      if (!escaped && stream.match('"""')) {
+        state.tokenize = null;
+        break;
+      }
+      escaped = stream.next() == "\\" && !escaped;
+    }
+    return "string";
+  }
+  function tokenNestedComment(depth) {
+    return function(stream, state) {
+      var ch;
+      while (ch = stream.next()) {
+        if (ch == "*" && stream.eat("/")) {
+          if (depth == 1) {
+            state.tokenize = null;
+            break;
+          } else {
+            state.tokenize = tokenNestedComment(depth - 1);
+            return state.tokenize(stream, state);
+          }
+        } else if (ch == "/" && stream.eat("*")) {
+          state.tokenize = tokenNestedComment(depth + 1);
+          return state.tokenize(stream, state);
+        }
+      }
+      return "comment";
+    };
+  }
+  var scala = clike({
+    name: "scala",
+    keywords: words3(
+      /* scala */
+      "abstract case catch class def do else extends final finally for forSome if implicit import lazy match new null object override package private protected return sealed super this throw trait try type val var while with yield _ assert assume require print println printf readLine readBoolean readByte readShort readChar readInt readLong readFloat readDouble"
+    ),
+    types: words3(
+      "AnyVal App Application Array BufferedIterator BigDecimal BigInt Char Console Either Enumeration Equiv Error Exception Fractional Function IndexedSeq Int Integral Iterable Iterator List Map Numeric Nil NotNull Option Ordered Ordering PartialFunction PartialOrdering Product Proxy Range Responder Seq Serializable Set Specializable Stream StringBuilder StringContext Symbol Throwable Traversable TraversableOnce Tuple Unit Vector Boolean Byte Character CharSequence Class ClassLoader Cloneable Comparable Compiler Double Exception Float Integer Long Math Number Object Package Pair Process Runtime Runnable SecurityManager Short StackTraceElement StrictMath String StringBuffer System Thread ThreadGroup ThreadLocal Throwable Triple Void"
+    ),
+    multiLineStrings: true,
+    blockKeywords: words3("catch class enum do else finally for forSome if match switch try while"),
+    defKeywords: words3("class enum def object package trait type val var"),
+    atoms: words3("true false null"),
+    indentStatements: false,
+    indentSwitch: false,
+    isOperatorChar: /[+\-*&%=<>!?|\/#:@]/,
+    hooks: {
+      "@": function(stream) {
+        stream.eatWhile(/[\w\$_]/);
+        return "meta";
+      },
+      '"': function(stream, state) {
+        if (!stream.match('""')) return false;
+        state.tokenize = tokenTripleString;
+        return state.tokenize(stream, state);
+      },
+      "'": function(stream) {
+        if (stream.match(/^(\\[^'\s]+|[^\\'])'/)) return "character";
+        stream.eatWhile(/[\w\$_\xa1-\uffff]/);
+        return "atom";
+      },
+      "=": function(stream, state) {
+        var cx = state.context;
+        if (cx.type == "}" && cx.align && stream.eat(">")) {
+          state.context = new Context(cx.indented, cx.column, cx.type, cx.info, null, cx.prev);
+          return "operator";
+        } else {
+          return false;
+        }
+      },
+      "/": function(stream, state) {
+        if (!stream.eat("*")) return false;
+        state.tokenize = tokenNestedComment(1);
+        return state.tokenize(stream, state);
+      }
+    },
+    languageData: {
+      closeBrackets: { brackets: ["(", "[", "{", "'", '"', '"""'] }
+    }
+  });
+  function tokenKotlinString(tripleString) {
+    return function(stream, state) {
+      var escaped = false, next, end = false;
+      while (!stream.eol()) {
+        if (!tripleString && !escaped && stream.match('"')) {
+          end = true;
+          break;
+        }
+        if (tripleString && stream.match('"""')) {
+          end = true;
+          break;
+        }
+        next = stream.next();
+        if (!escaped && next == "$" && stream.match("{"))
+          stream.skipTo("}");
+        escaped = !escaped && next == "\\" && !tripleString;
+      }
+      if (end || !tripleString)
+        state.tokenize = null;
+      return "string";
+    };
+  }
+  var kotlin = clike({
+    name: "kotlin",
+    keywords: words3(
+      /*keywords*/
+      "package as typealias class interface this super val operator var fun for is in This throw return annotation break continue object if else while do try when !in !is as? file import where by get set abstract enum open inner override private public internal protected catch finally out final vararg reified dynamic companion constructor init sealed field property receiver param sparam lateinit data inline noinline tailrec external annotation crossinline const operator infix suspend actual expect setparam"
+    ),
+    types: words3(
+      /* package java.lang */
+      "Boolean Byte Character CharSequence Class ClassLoader Cloneable Comparable Compiler Double Exception Float Integer Long Math Number Object Package Pair Process Runtime Runnable SecurityManager Short StackTraceElement StrictMath String StringBuffer System Thread ThreadGroup ThreadLocal Throwable Triple Void Annotation Any BooleanArray ByteArray Char CharArray DeprecationLevel DoubleArray Enum FloatArray Function Int IntArray Lazy LazyThreadSafetyMode LongArray Nothing ShortArray Unit"
+    ),
+    intendSwitch: false,
+    indentStatements: false,
+    multiLineStrings: true,
+    number: /^(?:0x[a-f\d_]+|0b[01_]+|(?:[\d_]+(\.\d+)?|\.\d+)(?:e[-+]?[\d_]+)?)(ul?|l|f)?/i,
+    blockKeywords: words3("catch class do else finally for if where try while enum"),
+    defKeywords: words3("class val var object interface fun"),
+    atoms: words3("true false null this"),
+    hooks: {
+      "@": function(stream) {
+        stream.eatWhile(/[\w\$_]/);
+        return "meta";
+      },
+      "*": function(_stream, state) {
+        return state.prevToken == "." ? "variable" : "operator";
+      },
+      '"': function(stream, state) {
+        state.tokenize = tokenKotlinString(stream.match('""'));
+        return state.tokenize(stream, state);
+      },
+      "/": function(stream, state) {
+        if (!stream.eat("*")) return false;
+        state.tokenize = tokenNestedComment(1);
+        return state.tokenize(stream, state);
+      },
+      indent: function(state, ctx, textAfter, indentUnit2) {
+        var firstChar = textAfter && textAfter.charAt(0);
+        if ((state.prevToken == "}" || state.prevToken == ")") && textAfter == "")
+          return state.indented;
+        if (state.prevToken == "operator" && textAfter != "}" && state.context.type != "}" || state.prevToken == "variable" && firstChar == "." || (state.prevToken == "}" || state.prevToken == ")") && firstChar == ".")
+          return indentUnit2 * 2 + ctx.indented;
+        if (ctx.align && ctx.type == "}")
+          return ctx.indented + (state.context.type == (textAfter || "").charAt(0) ? 0 : indentUnit2);
+      }
+    },
+    languageData: {
+      closeBrackets: { brackets: ["(", "[", "{", "'", '"', '"""'] }
+    }
+  });
+  var shader = clike({
+    name: "shader",
+    keywords: words3("sampler1D sampler2D sampler3D samplerCube sampler1DShadow sampler2DShadow const attribute uniform varying break continue discard return for while do if else struct in out inout"),
+    types: words3("float int bool void vec2 vec3 vec4 ivec2 ivec3 ivec4 bvec2 bvec3 bvec4 mat2 mat3 mat4"),
+    blockKeywords: words3("for while do if else struct"),
+    builtin: words3("radians degrees sin cos tan asin acos atan pow exp log exp2 sqrt inversesqrt abs sign floor ceil fract mod min max clamp mix step smoothstep length distance dot cross normalize ftransform faceforward reflect refract matrixCompMult lessThan lessThanEqual greaterThan greaterThanEqual equal notEqual any all not texture1D texture1DProj texture1DLod texture1DProjLod texture2D texture2DProj texture2DLod texture2DProjLod texture3D texture3DProj texture3DLod texture3DProjLod textureCube textureCubeLod shadow1D shadow2D shadow1DProj shadow2DProj shadow1DLod shadow2DLod shadow1DProjLod shadow2DProjLod dFdx dFdy fwidth noise1 noise2 noise3 noise4"),
+    atoms: words3("true false gl_FragColor gl_SecondaryColor gl_Normal gl_Vertex gl_MultiTexCoord0 gl_MultiTexCoord1 gl_MultiTexCoord2 gl_MultiTexCoord3 gl_MultiTexCoord4 gl_MultiTexCoord5 gl_MultiTexCoord6 gl_MultiTexCoord7 gl_FogCoord gl_PointCoord gl_Position gl_PointSize gl_ClipVertex gl_FrontColor gl_BackColor gl_FrontSecondaryColor gl_BackSecondaryColor gl_TexCoord gl_FogFragCoord gl_FragCoord gl_FrontFacing gl_FragData gl_FragDepth gl_ModelViewMatrix gl_ProjectionMatrix gl_ModelViewProjectionMatrix gl_TextureMatrix gl_NormalMatrix gl_ModelViewMatrixInverse gl_ProjectionMatrixInverse gl_ModelViewProjectionMatrixInverse gl_TextureMatrixTranspose gl_ModelViewMatrixInverseTranspose gl_ProjectionMatrixInverseTranspose gl_ModelViewProjectionMatrixInverseTranspose gl_TextureMatrixInverseTranspose gl_NormalScale gl_DepthRange gl_ClipPlane gl_Point gl_FrontMaterial gl_BackMaterial gl_LightSource gl_LightModel gl_FrontLightModelProduct gl_BackLightModelProduct gl_TextureColor gl_EyePlaneS gl_EyePlaneT gl_EyePlaneR gl_EyePlaneQ gl_FogParameters gl_MaxLights gl_MaxClipPlanes gl_MaxTextureUnits gl_MaxTextureCoords gl_MaxVertexAttribs gl_MaxVertexUniformComponents gl_MaxVaryingFloats gl_MaxVertexTextureImageUnits gl_MaxTextureImageUnits gl_MaxFragmentUniformComponents gl_MaxCombineTextureImageUnits gl_MaxDrawBuffers"),
+    indentSwitch: false,
+    hooks: { "#": cppHook }
+  });
+  var nesC = clike({
+    name: "nesc",
+    keywords: words3(cKeywords + " as atomic async call command component components configuration event generic implementation includes interface module new norace nx_struct nx_union post provides signal task uses abstract extends"),
+    types: cTypes,
+    blockKeywords: words3(cBlockKeywords),
+    atoms: words3("null true false"),
+    hooks: { "#": cppHook }
+  });
+  var objectiveC = clike({
+    name: "objectivec",
+    keywords: words3(cKeywords + " " + objCKeywords),
+    types: objCTypes,
+    builtin: words3(objCBuiltins),
+    blockKeywords: words3(cBlockKeywords + " @synthesize @try @catch @finally @autoreleasepool @synchronized"),
+    defKeywords: words3(cDefKeywords + " @interface @implementation @protocol @class"),
+    dontIndentStatements: /^@.*$/,
+    typeFirstDefinitions: true,
+    atoms: words3("YES NO NULL Nil nil true false nullptr"),
+    isReservedIdentifier: cIsReservedIdentifier,
+    hooks: {
+      "#": cppHook,
+      "*": pointerHook
+    }
+  });
+  var objectiveCpp = clike({
+    name: "objectivecpp",
+    keywords: words3(cKeywords + " " + objCKeywords + " " + cppKeywords),
+    types: objCTypes,
+    builtin: words3(objCBuiltins),
+    blockKeywords: words3(cBlockKeywords + " @synthesize @try @catch @finally @autoreleasepool @synchronized class try catch"),
+    defKeywords: words3(cDefKeywords + " @interface @implementation @protocol @class class namespace"),
+    dontIndentStatements: /^@.*$|^template$/,
+    typeFirstDefinitions: true,
+    atoms: words3("YES NO NULL Nil nil true false nullptr"),
+    isReservedIdentifier: cIsReservedIdentifier,
+    hooks: {
+      "#": cppHook,
+      "*": pointerHook,
+      "u": cpp11StringHook,
+      "U": cpp11StringHook,
+      "L": cpp11StringHook,
+      "R": cpp11StringHook,
+      "0": cpp14Literal,
+      "1": cpp14Literal,
+      "2": cpp14Literal,
+      "3": cpp14Literal,
+      "4": cpp14Literal,
+      "5": cpp14Literal,
+      "6": cpp14Literal,
+      "7": cpp14Literal,
+      "8": cpp14Literal,
+      "9": cpp14Literal,
+      token: function(stream, state, style) {
+        if (style == "variable" && stream.peek() == "(" && (state.prevToken == ";" || state.prevToken == null || state.prevToken == "}") && cppLooksLikeConstructor(stream.current()))
+          return "def";
+      }
+    },
+    namespaceSeparator: "::"
+  });
+  var squirrel = clike({
+    name: "squirrel",
+    keywords: words3("base break clone continue const default delete enum extends function in class foreach local resume return this throw typeof yield constructor instanceof static"),
+    types: cTypes,
+    blockKeywords: words3("case catch class else for foreach if switch try while"),
+    defKeywords: words3("function local class"),
+    typeFirstDefinitions: true,
+    atoms: words3("true false null"),
+    hooks: { "#": cppHook }
+  });
+  var stringTokenizer = null;
+  function tokenCeylonString(type) {
+    return function(stream, state) {
+      var escaped = false, next, end = false;
+      while (!stream.eol()) {
+        if (!escaped && stream.match('"') && (type == "single" || stream.match('""'))) {
+          end = true;
+          break;
+        }
+        if (!escaped && stream.match("``")) {
+          stringTokenizer = tokenCeylonString(type);
+          end = true;
+          break;
+        }
+        next = stream.next();
+        escaped = type == "single" && !escaped && next == "\\";
+      }
+      if (end)
+        state.tokenize = null;
+      return "string";
+    };
+  }
+  var ceylon = clike({
+    name: "ceylon",
+    keywords: words3("abstracts alias assembly assert assign break case catch class continue dynamic else exists extends finally for function given if import in interface is let module new nonempty object of out outer package return satisfies super switch then this throw try value void while"),
+    types: function(word) {
+      var first = word.charAt(0);
+      return first === first.toUpperCase() && first !== first.toLowerCase();
+    },
+    blockKeywords: words3("case catch class dynamic else finally for function if interface module new object switch try while"),
+    defKeywords: words3("class dynamic function interface module object package value"),
+    builtin: words3("abstract actual aliased annotation by default deprecated doc final formal late license native optional sealed see serializable shared suppressWarnings tagged throws variable"),
+    isPunctuationChar: /[\[\]{}\(\),;\:\.`]/,
+    isOperatorChar: /[+\-*&%=<>!?|^~:\/]/,
+    numberStart: /[\d#$]/,
+    number: /^(?:#[\da-fA-F_]+|\$[01_]+|[\d_]+[kMGTPmunpf]?|[\d_]+\.[\d_]+(?:[eE][-+]?\d+|[kMGTPmunpf]|)|)/i,
+    multiLineStrings: true,
+    typeFirstDefinitions: true,
+    atoms: words3("true false null larger smaller equal empty finished"),
+    indentSwitch: false,
+    styleDefs: false,
+    hooks: {
+      "@": function(stream) {
+        stream.eatWhile(/[\w\$_]/);
+        return "meta";
+      },
+      '"': function(stream, state) {
+        state.tokenize = tokenCeylonString(stream.match('""') ? "triple" : "single");
+        return state.tokenize(stream, state);
+      },
+      "`": function(stream, state) {
+        if (!stringTokenizer || !stream.match("`")) return false;
+        state.tokenize = stringTokenizer;
+        stringTokenizer = null;
+        return state.tokenize(stream, state);
+      },
+      "'": function(stream) {
+        if (stream.match(/^(\\[^'\s]+|[^\\'])'/)) return "string.special";
+        stream.eatWhile(/[\w\$_\xa1-\uffff]/);
+        return "atom";
+      },
+      token: function(_stream, state, style) {
+        if ((style == "variable" || style == "type") && state.prevToken == ".") {
+          return "variableName.special";
+        }
+      }
+    },
+    languageData: {
+      closeBrackets: { brackets: ["(", "[", "{", "'", '"', '"""'] }
+    }
+  });
+  function pushInterpolationStack(state) {
+    (state.interpolationStack || (state.interpolationStack = [])).push(state.tokenize);
+  }
+  function popInterpolationStack(state) {
+    return (state.interpolationStack || (state.interpolationStack = [])).pop();
+  }
+  function sizeInterpolationStack(state) {
+    return state.interpolationStack ? state.interpolationStack.length : 0;
+  }
+  function tokenDartString(quote, stream, state, raw) {
+    var tripleQuoted = false;
+    if (stream.eat(quote)) {
+      if (stream.eat(quote)) tripleQuoted = true;
+      else return "string";
+    }
+    function tokenStringHelper(stream2, state2) {
+      var escaped = false;
+      while (!stream2.eol()) {
+        if (!raw && !escaped && stream2.peek() == "$") {
+          pushInterpolationStack(state2);
+          state2.tokenize = tokenInterpolation;
+          return "string";
+        }
+        var next = stream2.next();
+        if (next == quote && !escaped && (!tripleQuoted || stream2.match(quote + quote))) {
+          state2.tokenize = null;
+          break;
+        }
+        escaped = !raw && !escaped && next == "\\";
+      }
+      return "string";
+    }
+    state.tokenize = tokenStringHelper;
+    return tokenStringHelper(stream, state);
+  }
+  function tokenInterpolation(stream, state) {
+    stream.eat("$");
+    if (stream.eat("{")) {
+      state.tokenize = null;
+    } else {
+      state.tokenize = tokenInterpolationIdentifier;
+    }
+    return null;
+  }
+  function tokenInterpolationIdentifier(stream, state) {
+    stream.eatWhile(/[\w_]/);
+    state.tokenize = popInterpolationStack(state);
+    return "variable";
+  }
+  var dart = clike({
+    name: "dart",
+    keywords: words3("this super static final const abstract class extends external factory implements mixin get native set typedef with enum throw rethrow assert break case continue default in return new deferred async await covariant try catch finally do else for if switch while import library export part of show hide is as extension on yield late required sealed base interface when inline"),
+    blockKeywords: words3("try catch finally do else for if switch while"),
+    builtin: words3("void bool num int double dynamic var String Null Never"),
+    atoms: words3("true false null"),
+    // clike numbers without the suffixes, and with '_' separators.
+    number: /^(?:0x[a-f\d_]+|(?:[\d_]+\.?[\d_]*|\.[\d_]+)(?:e[-+]?[\d_]+)?)/i,
+    hooks: {
+      "@": function(stream) {
+        stream.eatWhile(/[\w\$_\.]/);
+        return "meta";
+      },
+      // custom string handling to deal with triple-quoted strings and string interpolation
+      "'": function(stream, state) {
+        return tokenDartString("'", stream, state, false);
+      },
+      '"': function(stream, state) {
+        return tokenDartString('"', stream, state, false);
+      },
+      "r": function(stream, state) {
+        var peek = stream.peek();
+        if (peek == "'" || peek == '"') {
+          return tokenDartString(stream.next(), stream, state, true);
+        }
+        return false;
+      },
+      "}": function(_stream, state) {
+        if (sizeInterpolationStack(state) > 0) {
+          state.tokenize = popInterpolationStack(state);
+          return null;
+        }
+        return false;
+      },
+      "/": function(stream, state) {
+        if (!stream.eat("*")) return false;
+        state.tokenize = tokenNestedComment(1);
+        return state.tokenize(stream, state);
+      },
+      token: function(stream, _, style) {
+        if (style == "variable") {
+          var isUpper = RegExp("^[_$]*[A-Z][a-zA-Z0-9_$]*$", "g");
+          if (isUpper.test(stream.current())) {
+            return "type";
+          }
+        }
+      }
+    }
+  });
+
+  // node_modules/@codemirror/legacy-modes/mode/go.js
+  var keywords = {
+    "break": true,
+    "case": true,
+    "chan": true,
+    "const": true,
+    "continue": true,
+    "default": true,
+    "defer": true,
+    "else": true,
+    "fallthrough": true,
+    "for": true,
+    "func": true,
+    "go": true,
+    "goto": true,
+    "if": true,
+    "import": true,
+    "interface": true,
+    "map": true,
+    "package": true,
+    "range": true,
+    "return": true,
+    "select": true,
+    "struct": true,
+    "switch": true,
+    "type": true,
+    "var": true,
+    "bool": true,
+    "byte": true,
+    "complex64": true,
+    "complex128": true,
+    "float32": true,
+    "float64": true,
+    "int8": true,
+    "int16": true,
+    "int32": true,
+    "int64": true,
+    "string": true,
+    "uint8": true,
+    "uint16": true,
+    "uint32": true,
+    "uint64": true,
+    "int": true,
+    "uint": true,
+    "uintptr": true,
+    "error": true,
+    "rune": true,
+    "any": true,
+    "comparable": true
+  };
+  var atoms = {
+    "true": true,
+    "false": true,
+    "iota": true,
+    "nil": true,
+    "append": true,
+    "cap": true,
+    "close": true,
+    "complex": true,
+    "copy": true,
+    "delete": true,
+    "imag": true,
+    "len": true,
+    "make": true,
+    "new": true,
+    "panic": true,
+    "print": true,
+    "println": true,
+    "real": true,
+    "recover": true
+  };
+  var isOperatorChar = /[+\-*&^%:=<>!|\/]/;
+  var curPunc;
+  function tokenBase2(stream, state) {
+    var ch = stream.next();
+    if (ch == '"' || ch == "'" || ch == "`") {
+      state.tokenize = tokenString2(ch);
+      return state.tokenize(stream, state);
+    }
+    if (/[\d\.]/.test(ch)) {
+      if (ch == ".") {
+        stream.match(/^[0-9]+([eE][\-+]?[0-9]+)?/);
+      } else if (ch == "0") {
+        stream.match(/^[xX][0-9a-fA-F]+/) || stream.match(/^0[0-7]+/);
+      } else {
+        stream.match(/^[0-9]*\.?[0-9]*([eE][\-+]?[0-9]+)?/);
+      }
+      return "number";
+    }
+    if (/[\[\]{}\(\),;\:\.]/.test(ch)) {
+      curPunc = ch;
+      return null;
+    }
+    if (ch == "/") {
+      if (stream.eat("*")) {
+        state.tokenize = tokenComment;
+        return tokenComment(stream, state);
+      }
+      if (stream.eat("/")) {
+        stream.skipToEnd();
+        return "comment";
+      }
+    }
+    if (isOperatorChar.test(ch)) {
+      stream.eatWhile(isOperatorChar);
+      return "operator";
+    }
+    stream.eatWhile(/[\w\$_\xa1-\uffff]/);
+    var cur = stream.current();
+    if (keywords.propertyIsEnumerable(cur)) {
+      if (cur == "case" || cur == "default") curPunc = "case";
+      return "keyword";
+    }
+    if (atoms.propertyIsEnumerable(cur)) return "atom";
+    return "variable";
+  }
+  function tokenString2(quote) {
+    return function(stream, state) {
+      var escaped = false, next, end = false;
+      while ((next = stream.next()) != null) {
+        if (next == quote && !escaped) {
+          end = true;
+          break;
+        }
+        escaped = !escaped && quote != "`" && next == "\\";
+      }
+      if (end || !(escaped || quote == "`"))
+        state.tokenize = tokenBase2;
+      return "string";
+    };
+  }
+  function tokenComment(stream, state) {
+    var maybeEnd = false, ch;
+    while (ch = stream.next()) {
+      if (ch == "/" && maybeEnd) {
+        state.tokenize = tokenBase2;
+        break;
+      }
+      maybeEnd = ch == "*";
+    }
+    return "comment";
+  }
+  function Context2(indented, column, type, align, prev) {
+    this.indented = indented;
+    this.column = column;
+    this.type = type;
+    this.align = align;
+    this.prev = prev;
+  }
+  function pushContext2(state, col, type) {
+    return state.context = new Context2(state.indented, col, type, null, state.context);
+  }
+  function popContext2(state) {
+    if (!state.context.prev) return;
+    var t2 = state.context.type;
+    if (t2 == ")" || t2 == "]" || t2 == "}")
+      state.indented = state.context.indented;
+    return state.context = state.context.prev;
+  }
+  var go = {
+    name: "go",
+    startState: function(indentUnit2) {
+      return {
+        tokenize: null,
+        context: new Context2(-indentUnit2, 0, "top", false),
+        indented: 0,
+        startOfLine: true
+      };
+    },
+    token: function(stream, state) {
+      var ctx = state.context;
+      if (stream.sol()) {
+        if (ctx.align == null) ctx.align = false;
+        state.indented = stream.indentation();
+        state.startOfLine = true;
+        if (ctx.type == "case") ctx.type = "}";
+      }
+      if (stream.eatSpace()) return null;
+      curPunc = null;
+      var style = (state.tokenize || tokenBase2)(stream, state);
+      if (style == "comment") return style;
+      if (ctx.align == null) ctx.align = true;
+      if (curPunc == "{") pushContext2(state, stream.column(), "}");
+      else if (curPunc == "[") pushContext2(state, stream.column(), "]");
+      else if (curPunc == "(") pushContext2(state, stream.column(), ")");
+      else if (curPunc == "case") ctx.type = "case";
+      else if (curPunc == "}" && ctx.type == "}") popContext2(state);
+      else if (curPunc == ctx.type) popContext2(state);
+      state.startOfLine = false;
+      return style;
+    },
+    indent: function(state, textAfter, cx) {
+      if (state.tokenize != tokenBase2 && state.tokenize != null) return null;
+      var ctx = state.context, firstChar = textAfter && textAfter.charAt(0);
+      if (ctx.type == "case" && /^(?:case|default)\b/.test(textAfter)) return ctx.indented;
+      var closing2 = firstChar == ctx.type;
+      if (ctx.align) return ctx.column + (closing2 ? 0 : 1);
+      else return ctx.indented + (closing2 ? 0 : cx.unit);
+    },
+    languageData: {
+      indentOnInput: /^\s([{}]|case |default\s*:)$/,
+      commentTokens: { line: "//", block: { open: "/*", close: "*/" } }
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/simple-mode.js
+  function simpleMode(states) {
+    ensureState(states, "start");
+    var states_ = {}, meta2 = states.languageData || {}, hasIndentation = false;
+    for (var state in states) if (state != meta2 && states.hasOwnProperty(state)) {
+      var list = states_[state] = [], orig = states[state];
+      for (var i2 = 0; i2 < orig.length; i2++) {
+        var data = orig[i2];
+        list.push(new Rule2(data, states));
+        if (data.indent || data.dedent) hasIndentation = true;
+      }
+    }
+    return {
+      name: meta2.name,
+      startState: function() {
+        return { state: "start", pending: null, indent: hasIndentation ? [] : null };
+      },
+      copyState: function(state2) {
+        var s = { state: state2.state, pending: state2.pending, indent: state2.indent && state2.indent.slice(0) };
+        if (state2.stack)
+          s.stack = state2.stack.slice(0);
+        return s;
+      },
+      token: tokenFunction(states_),
+      indent: indentFunction(states_, meta2),
+      mergeTokens: meta2.mergeTokens,
+      languageData: meta2
+    };
+  }
+  function ensureState(states, name2) {
+    if (!states.hasOwnProperty(name2))
+      throw new Error("Undefined state " + name2 + " in simple mode");
+  }
+  function toRegex(val, caret) {
+    if (!val) return /(?:)/;
+    var flags = "";
+    if (val instanceof RegExp) {
+      if (val.ignoreCase) flags = "i";
+      if (val.unicode) flags += "u";
+      val = val.source;
+    } else {
+      val = String(val);
+    }
+    return new RegExp((caret === false ? "" : "^") + "(?:" + val + ")", flags);
+  }
+  function asToken(val) {
+    if (!val) return null;
+    if (val.apply) return val;
+    if (typeof val == "string") return val.replace(/\./g, " ");
+    var result = [];
+    for (var i2 = 0; i2 < val.length; i2++)
+      result.push(val[i2] && val[i2].replace(/\./g, " "));
+    return result;
+  }
+  function Rule2(data, states) {
+    if (data.next || data.push) ensureState(states, data.next || data.push);
+    this.regex = toRegex(data.regex);
+    this.token = asToken(data.token);
+    this.data = data;
+  }
+  function tokenFunction(states) {
+    return function(stream, state) {
+      if (state.pending) {
+        var pend = state.pending.shift();
+        if (state.pending.length == 0) state.pending = null;
+        stream.pos += pend.text.length;
+        return pend.token;
+      }
+      var curState = states[state.state];
+      for (var i2 = 0; i2 < curState.length; i2++) {
+        var rule = curState[i2];
+        var matches = (!rule.data.sol || stream.sol()) && stream.match(rule.regex);
+        if (matches) {
+          if (rule.data.next) {
+            state.state = rule.data.next;
+          } else if (rule.data.push) {
+            (state.stack || (state.stack = [])).push(state.state);
+            state.state = rule.data.push;
+          } else if (rule.data.pop && state.stack && state.stack.length) {
+            state.state = state.stack.pop();
+          }
+          if (rule.data.indent)
+            state.indent.push(stream.indentation() + stream.indentUnit);
+          if (rule.data.dedent)
+            state.indent.pop();
+          var token = rule.token;
+          if (token && token.apply) token = token(matches);
+          if (matches.length > 2 && rule.token && typeof rule.token != "string") {
+            state.pending = [];
+            for (var j = 2; j < matches.length; j++)
+              if (matches[j])
+                state.pending.push({ text: matches[j], token: rule.token[j - 1] });
+            stream.backUp(matches[0].length - (matches[1] ? matches[1].length : 0));
+            return token[0];
+          } else if (token && token.join) {
+            return token[0];
+          } else {
+            return token;
+          }
+        }
+      }
+      stream.next();
+      return null;
+    };
+  }
+  function indentFunction(states, meta2) {
+    return function(state, textAfter) {
+      if (state.indent == null || meta2.dontIndentStates && meta2.dontIndentStates.indexOf(state.state) > -1)
+        return null;
+      var pos = state.indent.length - 1, rules = states[state.state];
+      scan: for (; ; ) {
+        for (var i2 = 0; i2 < rules.length; i2++) {
+          var rule = rules[i2];
+          if (rule.data.dedent && rule.data.dedentIfLineStart !== false) {
+            var m = rule.regex.exec(textAfter);
+            if (m && m[0]) {
+              pos--;
+              if (rule.next || rule.push) rules = states[rule.next || rule.push];
+              textAfter = textAfter.slice(m[0].length);
+              continue scan;
+            }
+          }
+        }
+        break;
+      }
+      return pos < 0 ? 0 : state.indent[pos];
+    };
+  }
+
+  // node_modules/@codemirror/legacy-modes/mode/rust.js
+  var rust = simpleMode({
+    start: [
+      // string and byte string
+      { regex: /b?"/, token: "string", next: "string" },
+      // raw string and raw byte string
+      { regex: /b?r"/, token: "string", next: "string_raw" },
+      { regex: /b?r#+"/, token: "string", next: "string_raw_hash" },
+      // character
+      { regex: /'(?:[^'\\]|\\(?:[nrt0'"]|x[\da-fA-F]{2}|u\{[\da-fA-F]{6}\}))'/, token: "string.special" },
+      // byte
+      { regex: /b'(?:[^']|\\(?:['\\nrt0]|x[\da-fA-F]{2}))'/, token: "string.special" },
+      {
+        regex: /(?:(?:[0-9][0-9_]*)(?:(?:[Ee][+-]?[0-9_]+)|\.[0-9_]+(?:[Ee][+-]?[0-9_]+)?)(?:f32|f64)?)|(?:0(?:b[01_]+|(?:o[0-7_]+)|(?:x[0-9a-fA-F_]+))|(?:[0-9][0-9_]*))(?:u8|u16|u32|u64|i8|i16|i32|i64|isize|usize)?/,
+        token: "number"
+      },
+      { regex: /(let(?:\s+mut)?|fn|enum|mod|struct|type|union)(\s+)([a-zA-Z_][a-zA-Z0-9_]*)/, token: ["keyword", null, "def"] },
+      { regex: /(?:abstract|alignof|as|async|await|box|break|continue|const|crate|do|dyn|else|enum|extern|fn|for|final|if|impl|in|loop|macro|match|mod|move|offsetof|override|priv|proc|pub|pure|ref|return|self|sizeof|static|struct|super|trait|type|typeof|union|unsafe|unsized|use|virtual|where|while|yield)\b/, token: "keyword" },
+      { regex: /\b(?:Self|isize|usize|char|bool|u8|u16|u32|u64|f16|f32|f64|i8|i16|i32|i64|str|Option)\b/, token: "atom" },
+      { regex: /\b(?:true|false|Some|None|Ok|Err)\b/, token: "builtin" },
+      {
+        regex: /\b(fn)(\s+)([a-zA-Z_][a-zA-Z0-9_]*)/,
+        token: ["keyword", null, "def"]
+      },
+      { regex: /#!?\[.*\]/, token: "meta" },
+      { regex: /\/\/.*/, token: "comment" },
+      { regex: /\/\*/, token: "comment", next: "comment" },
+      { regex: /[-+\/*=<>!]+/, token: "operator" },
+      { regex: /[a-zA-Z_]\w*!/, token: "macroName" },
+      { regex: /[a-zA-Z_]\w*/, token: "variable" },
+      { regex: /[\{\[\(]/, indent: true },
+      { regex: /[\}\]\)]/, dedent: true }
+    ],
+    string: [
+      { regex: /"/, token: "string", next: "start" },
+      { regex: /(?:[^\\"]|\\(?:.|$))*/, token: "string" }
+    ],
+    string_raw: [
+      { regex: /"/, token: "string", next: "start" },
+      { regex: /[^"]*/, token: "string" }
+    ],
+    string_raw_hash: [
+      { regex: /"#+/, token: "string", next: "start" },
+      { regex: /(?:[^"]|"(?!#))*/, token: "string" }
+    ],
+    comment: [
+      { regex: /.*?\*\//, token: "comment", next: "start" },
+      { regex: /.*/, token: "comment" }
+    ],
+    languageData: {
+      name: "rust",
+      dontIndentStates: ["comment"],
+      indentOnInput: /^\s*\}$/,
+      commentTokens: { line: "//", block: { open: "/*", close: "*/" } }
+    }
+  });
+
+  // node_modules/@codemirror/legacy-modes/mode/ruby.js
+  function wordObj(words4) {
+    var o = {};
+    for (var i2 = 0, e = words4.length; i2 < e; ++i2) o[words4[i2]] = true;
+    return o;
+  }
+  var keywordList = [
+    "alias",
+    "and",
+    "BEGIN",
+    "begin",
+    "break",
+    "case",
+    "class",
+    "def",
+    "defined?",
+    "do",
+    "else",
+    "elsif",
+    "END",
+    "end",
+    "ensure",
+    "false",
+    "for",
+    "if",
+    "in",
+    "module",
+    "next",
+    "not",
+    "or",
+    "redo",
+    "rescue",
+    "retry",
+    "return",
+    "self",
+    "super",
+    "then",
+    "true",
+    "undef",
+    "unless",
+    "until",
+    "when",
+    "while",
+    "yield",
+    "nil",
+    "raise",
+    "throw",
+    "catch",
+    "fail",
+    "loop",
+    "callcc",
+    "caller",
+    "lambda",
+    "proc",
+    "public",
+    "protected",
+    "private",
+    "require",
+    "load",
+    "require_relative",
+    "extend",
+    "autoload",
+    "__END__",
+    "__FILE__",
+    "__LINE__",
+    "__dir__"
+  ];
+  var keywords2 = wordObj(keywordList);
+  var indentWords = wordObj([
+    "def",
+    "class",
+    "case",
+    "for",
+    "while",
+    "until",
+    "module",
+    "catch",
+    "loop",
+    "proc",
+    "begin"
+  ]);
+  var dedentWords = wordObj(["end", "until"]);
+  var opening = { "[": "]", "{": "}", "(": ")" };
+  var closing = { "]": "[", "}": "{", ")": "(" };
+  var curPunc2;
+  function chain(newtok, stream, state) {
+    state.tokenize.push(newtok);
+    return newtok(stream, state);
+  }
+  function tokenBase3(stream, state) {
+    if (stream.sol() && stream.match("=begin") && stream.eol()) {
+      state.tokenize.push(readBlockComment);
+      return "comment";
+    }
+    if (stream.eatSpace()) return null;
+    var ch = stream.next(), m;
+    if (ch == "`" || ch == "'" || ch == '"') {
+      return chain(readQuoted(ch, "string", ch == '"' || ch == "`"), stream, state);
+    } else if (ch == "/") {
+      if (regexpAhead(stream))
+        return chain(readQuoted(ch, "string.special", true), stream, state);
+      else
+        return "operator";
+    } else if (ch == "%") {
+      var style = "string", embed = true;
+      if (stream.eat("s")) style = "atom";
+      else if (stream.eat(/[WQ]/)) style = "string";
+      else if (stream.eat(/[r]/)) style = "string.special";
+      else if (stream.eat(/[wxq]/)) {
+        style = "string";
+        embed = false;
+      }
+      var delim = stream.eat(/[^\w\s=]/);
+      if (!delim) return "operator";
+      if (opening.propertyIsEnumerable(delim)) delim = opening[delim];
+      return chain(readQuoted(delim, style, embed, true), stream, state);
+    } else if (ch == "#") {
+      stream.skipToEnd();
+      return "comment";
+    } else if (ch == "<" && (m = stream.match(/^<([-~])[\`\"\']?([a-zA-Z_?]\w*)[\`\"\']?(?:;|$)/))) {
+      return chain(readHereDoc(m[2], m[1]), stream, state);
+    } else if (ch == "0") {
+      if (stream.eat("x")) stream.eatWhile(/[\da-fA-F]/);
+      else if (stream.eat("b")) stream.eatWhile(/[01]/);
+      else if (stream.eat(".")) stream.eat(/[\d_]*(?:[eE][+\-]?[\d_]+)?/);
+      else stream.eatWhile(/[0-7]/);
+      return "number";
+    } else if (/\d/.test(ch)) {
+      stream.match(/^[\d_]*(?:\.[\d_]+)?(?:[eE][+\-]?[\d_]+)?/);
+      return "number";
+    } else if (ch == "?") {
+      while (stream.match(/^\\[CM]-/)) {
+      }
+      if (stream.eat("\\")) stream.eatWhile(/\w/);
+      else stream.next();
+      return "string";
+    } else if (ch == ":") {
+      if (stream.eat("'")) return chain(readQuoted("'", "atom", false), stream, state);
+      if (stream.eat('"')) return chain(readQuoted('"', "atom", true), stream, state);
+      if (stream.eat(/[\<\>]/)) {
+        stream.eat(/[\<\>]/);
+        return "atom";
+      }
+      if (stream.eat(/[\+\-\*\/\&\|\:\!]/)) {
+        return "atom";
+      }
+      if (stream.eat(/[a-zA-Z$@_\xa1-\uffff]/)) {
+        stream.eatWhile(/[\w$\xa1-\uffff]/);
+        stream.eat(/[\?\!\=]/);
+        return "atom";
+      }
+      return "operator";
+    } else if (ch == "@" && stream.match(/^@?[a-zA-Z_\xa1-\uffff]/)) {
+      stream.eat("@");
+      stream.eatWhile(/[\w\xa1-\uffff]/);
+      return "propertyName";
+    } else if (ch == "$") {
+      if (stream.eat(/[a-zA-Z_]/)) {
+        stream.eatWhile(/[\w]/);
+      } else if (stream.eat(/\d/)) {
+        stream.eat(/\d/);
+      } else {
+        stream.next();
+      }
+      return "variableName.special";
+    } else if (/[a-zA-Z_\xa1-\uffff]/.test(ch)) {
+      stream.eatWhile(/[\w\xa1-\uffff]/);
+      stream.eat(/[\?\!]/);
+      if (stream.eat(":")) return "atom";
+      return "variable";
+    } else if (ch == "|" && (state.varList || state.lastTok == "{" || state.lastTok == "do")) {
+      curPunc2 = "|";
+      return null;
+    } else if (/[\(\)\[\]{}\\;]/.test(ch)) {
+      curPunc2 = ch;
+      return null;
+    } else if (ch == "-" && stream.eat(">")) {
+      return "operator";
+    } else if (/[=+\-\/*:\.^%<>~|]/.test(ch)) {
+      var more = stream.eatWhile(/[=+\-\/*:\.^%<>~|]/);
+      if (ch == "." && !more) curPunc2 = ".";
+      return "operator";
+    } else {
+      return null;
+    }
+  }
+  function regexpAhead(stream) {
+    var start = stream.pos, depth = 0, next, found = false, escaped = false;
+    while ((next = stream.next()) != null) {
+      if (!escaped) {
+        if ("[{(".indexOf(next) > -1) {
+          depth++;
+        } else if ("]})".indexOf(next) > -1) {
+          depth--;
+          if (depth < 0) break;
+        } else if (next == "/" && depth == 0) {
+          found = true;
+          break;
+        }
+        escaped = next == "\\";
+      } else {
+        escaped = false;
+      }
+    }
+    stream.backUp(stream.pos - start);
+    return found;
+  }
+  function tokenBaseUntilBrace(depth) {
+    if (!depth) depth = 1;
+    return function(stream, state) {
+      if (stream.peek() == "}") {
+        if (depth == 1) {
+          state.tokenize.pop();
+          return state.tokenize[state.tokenize.length - 1](stream, state);
+        } else {
+          state.tokenize[state.tokenize.length - 1] = tokenBaseUntilBrace(depth - 1);
+        }
+      } else if (stream.peek() == "{") {
+        state.tokenize[state.tokenize.length - 1] = tokenBaseUntilBrace(depth + 1);
+      }
+      return tokenBase3(stream, state);
+    };
+  }
+  function tokenBaseOnce() {
+    var alreadyCalled = false;
+    return function(stream, state) {
+      if (alreadyCalled) {
+        state.tokenize.pop();
+        return state.tokenize[state.tokenize.length - 1](stream, state);
+      }
+      alreadyCalled = true;
+      return tokenBase3(stream, state);
+    };
+  }
+  function readQuoted(quote, style, embed, unescaped) {
+    return function(stream, state) {
+      var escaped = false, ch;
+      if (state.context.type === "read-quoted-paused") {
+        state.context = state.context.prev;
+        stream.eat("}");
+      }
+      while ((ch = stream.next()) != null) {
+        if (ch == quote && (unescaped || !escaped)) {
+          state.tokenize.pop();
+          break;
+        }
+        if (embed && ch == "#" && !escaped) {
+          if (stream.eat("{")) {
+            if (quote == "}") {
+              state.context = { prev: state.context, type: "read-quoted-paused" };
+            }
+            state.tokenize.push(tokenBaseUntilBrace());
+            break;
+          } else if (/[@\$]/.test(stream.peek())) {
+            state.tokenize.push(tokenBaseOnce());
+            break;
+          }
+        }
+        escaped = !escaped && ch == "\\";
+      }
+      return style;
+    };
+  }
+  function readHereDoc(phrase2, mayIndent) {
+    return function(stream, state) {
+      if (mayIndent) stream.eatSpace();
+      if (stream.match(phrase2)) state.tokenize.pop();
+      else stream.skipToEnd();
+      return "string";
+    };
+  }
+  function readBlockComment(stream, state) {
+    if (stream.sol() && stream.match("=end") && stream.eol())
+      state.tokenize.pop();
+    stream.skipToEnd();
+    return "comment";
+  }
+  var ruby = {
+    name: "ruby",
+    startState: function(indentUnit2) {
+      return {
+        tokenize: [tokenBase3],
+        indented: 0,
+        context: { type: "top", indented: -indentUnit2 },
+        continuedLine: false,
+        lastTok: null,
+        varList: false
+      };
+    },
+    token: function(stream, state) {
+      curPunc2 = null;
+      if (stream.sol()) state.indented = stream.indentation();
+      var style = state.tokenize[state.tokenize.length - 1](stream, state), kwtype;
+      var thisTok = curPunc2;
+      if (style == "variable") {
+        var word = stream.current();
+        style = state.lastTok == "." ? "property" : keywords2.propertyIsEnumerable(stream.current()) ? "keyword" : /^[A-Z]/.test(word) ? "tag" : state.lastTok == "def" || state.lastTok == "class" || state.varList ? "def" : "variable";
+        if (style == "keyword") {
+          thisTok = word;
+          if (indentWords.propertyIsEnumerable(word)) kwtype = "indent";
+          else if (dedentWords.propertyIsEnumerable(word)) kwtype = "dedent";
+          else if ((word == "if" || word == "unless") && stream.column() == stream.indentation())
+            kwtype = "indent";
+          else if (word == "do" && state.context.indented < state.indented)
+            kwtype = "indent";
+        }
+      }
+      if (curPunc2 || style && style != "comment") state.lastTok = thisTok;
+      if (curPunc2 == "|") state.varList = !state.varList;
+      if (kwtype == "indent" || /[\(\[\{]/.test(curPunc2))
+        state.context = { prev: state.context, type: curPunc2 || style, indented: state.indented };
+      else if ((kwtype == "dedent" || /[\)\]\}]/.test(curPunc2)) && state.context.prev)
+        state.context = state.context.prev;
+      if (stream.eol())
+        state.continuedLine = curPunc2 == "\\" || style == "operator";
+      return style;
+    },
+    indent: function(state, textAfter, cx) {
+      if (state.tokenize[state.tokenize.length - 1] != tokenBase3) return null;
+      var firstChar = textAfter && textAfter.charAt(0);
+      var ct = state.context;
+      var closed = ct.type == closing[firstChar] || ct.type == "keyword" && /^(?:end|until|else|elsif|when|rescue)\b/.test(textAfter);
+      return ct.indented + (closed ? 0 : cx.unit) + (state.continuedLine ? cx.unit : 0);
+    },
+    languageData: {
+      indentOnInput: /^\s*(?:end|rescue|elsif|else|\})$/,
+      commentTokens: { line: "#" },
+      autocomplete: keywordList
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/perl.js
+  function look(stream, c2) {
+    return stream.string.charAt(stream.pos + (c2 || 0));
+  }
+  function prefix(stream, c2) {
+    if (c2) {
+      var x = stream.pos - c2;
+      return stream.string.substr(x >= 0 ? x : 0, c2);
+    } else {
+      return stream.string.substr(0, stream.pos - 1);
+    }
+  }
+  function suffix(stream, c2) {
+    var y = stream.string.length;
+    var x = y - stream.pos + 1;
+    return stream.string.substr(stream.pos, c2 && c2 < y ? c2 : x);
+  }
+  function eatSuffix(stream, c2) {
+    var x = stream.pos + c2;
+    var y;
+    if (x <= 0)
+      stream.pos = 0;
+    else if (x >= (y = stream.string.length - 1))
+      stream.pos = y;
+    else
+      stream.pos = x;
+  }
+  var PERL = {
+    //   null - magic touch
+    //   1 - keyword
+    //   2 - def
+    //   3 - atom
+    //   4 - operator
+    //   5 - builtin (predefined)
+    //   [x,y] - x=1,2,3; y=must be defined if x{...}
+    //      PERL operators
+    "->": 4,
+    "++": 4,
+    "--": 4,
+    "**": 4,
+    //   ! ~ \ and unary + and -
+    "=~": 4,
+    "!~": 4,
+    "*": 4,
+    "/": 4,
+    "%": 4,
+    "x": 4,
+    "+": 4,
+    "-": 4,
+    ".": 4,
+    "<<": 4,
+    ">>": 4,
+    //   named unary operators
+    "<": 4,
+    ">": 4,
+    "<=": 4,
+    ">=": 4,
+    "lt": 4,
+    "gt": 4,
+    "le": 4,
+    "ge": 4,
+    "==": 4,
+    "!=": 4,
+    "<=>": 4,
+    "eq": 4,
+    "ne": 4,
+    "cmp": 4,
+    "~~": 4,
+    "&": 4,
+    "|": 4,
+    "^": 4,
+    "&&": 4,
+    "||": 4,
+    "//": 4,
+    "..": 4,
+    "...": 4,
+    "?": 4,
+    ":": 4,
+    "=": 4,
+    "+=": 4,
+    "-=": 4,
+    "*=": 4,
+    //   etc. ???
+    ",": 4,
+    "=>": 4,
+    "::": 4,
+    //   list operators (rightward)
+    "not": 4,
+    "and": 4,
+    "or": 4,
+    "xor": 4,
+    //      PERL predefined variables (I know, what this is a paranoid idea, but may be needed for people, who learn PERL, and for me as well, ...and may be for you?;)
+    "BEGIN": [5, 1],
+    "END": [5, 1],
+    "PRINT": [5, 1],
+    "PRINTF": [5, 1],
+    "GETC": [5, 1],
+    "READ": [5, 1],
+    "READLINE": [5, 1],
+    "DESTROY": [5, 1],
+    "TIE": [5, 1],
+    "TIEHANDLE": [5, 1],
+    "UNTIE": [5, 1],
+    "STDIN": 5,
+    "STDIN_TOP": 5,
+    "STDOUT": 5,
+    "STDOUT_TOP": 5,
+    "STDERR": 5,
+    "STDERR_TOP": 5,
+    "$ARG": 5,
+    "$_": 5,
+    "@ARG": 5,
+    "@_": 5,
+    "$LIST_SEPARATOR": 5,
+    '$"': 5,
+    "$PROCESS_ID": 5,
+    "$PID": 5,
+    "$$": 5,
+    "$REAL_GROUP_ID": 5,
+    "$GID": 5,
+    "$(": 5,
+    "$EFFECTIVE_GROUP_ID": 5,
+    "$EGID": 5,
+    "$)": 5,
+    "$PROGRAM_NAME": 5,
+    "$0": 5,
+    "$SUBSCRIPT_SEPARATOR": 5,
+    "$SUBSEP": 5,
+    "$;": 5,
+    "$REAL_USER_ID": 5,
+    "$UID": 5,
+    "$<": 5,
+    "$EFFECTIVE_USER_ID": 5,
+    "$EUID": 5,
+    "$>": 5,
+    "$a": 5,
+    "$b": 5,
+    "$COMPILING": 5,
+    "$^C": 5,
+    "$DEBUGGING": 5,
+    "$^D": 5,
+    "${^ENCODING}": 5,
+    "$ENV": 5,
+    "%ENV": 5,
+    "$SYSTEM_FD_MAX": 5,
+    "$^F": 5,
+    "@F": 5,
+    "${^GLOBAL_PHASE}": 5,
+    "$^H": 5,
+    "%^H": 5,
+    "@INC": 5,
+    "%INC": 5,
+    "$INPLACE_EDIT": 5,
+    "$^I": 5,
+    "$^M": 5,
+    "$OSNAME": 5,
+    "$^O": 5,
+    "${^OPEN}": 5,
+    "$PERLDB": 5,
+    "$^P": 5,
+    "$SIG": 5,
+    "%SIG": 5,
+    "$BASETIME": 5,
+    "$^T": 5,
+    "${^TAINT}": 5,
+    "${^UNICODE}": 5,
+    "${^UTF8CACHE}": 5,
+    "${^UTF8LOCALE}": 5,
+    "$PERL_VERSION": 5,
+    "$^V": 5,
+    "${^WIN32_SLOPPY_STAT}": 5,
+    "$EXECUTABLE_NAME": 5,
+    "$^X": 5,
+    "$1": 5,
+    // - regexp $1, $2...
+    "$MATCH": 5,
+    "$&": 5,
+    "${^MATCH}": 5,
+    "$PREMATCH": 5,
+    "$`": 5,
+    "${^PREMATCH}": 5,
+    "$POSTMATCH": 5,
+    "$'": 5,
+    "${^POSTMATCH}": 5,
+    "$LAST_PAREN_MATCH": 5,
+    "$+": 5,
+    "$LAST_SUBMATCH_RESULT": 5,
+    "$^N": 5,
+    "@LAST_MATCH_END": 5,
+    "@+": 5,
+    "%LAST_PAREN_MATCH": 5,
+    "%+": 5,
+    "@LAST_MATCH_START": 5,
+    "@-": 5,
+    "%LAST_MATCH_START": 5,
+    "%-": 5,
+    "$LAST_REGEXP_CODE_RESULT": 5,
+    "$^R": 5,
+    "${^RE_DEBUG_FLAGS}": 5,
+    "${^RE_TRIE_MAXBUF}": 5,
+    "$ARGV": 5,
+    "@ARGV": 5,
+    "ARGV": 5,
+    "ARGVOUT": 5,
+    "$OUTPUT_FIELD_SEPARATOR": 5,
+    "$OFS": 5,
+    "$,": 5,
+    "$INPUT_LINE_NUMBER": 5,
+    "$NR": 5,
+    "$.": 5,
+    "$INPUT_RECORD_SEPARATOR": 5,
+    "$RS": 5,
+    "$/": 5,
+    "$OUTPUT_RECORD_SEPARATOR": 5,
+    "$ORS": 5,
+    "$\\": 5,
+    "$OUTPUT_AUTOFLUSH": 5,
+    "$|": 5,
+    "$ACCUMULATOR": 5,
+    "$^A": 5,
+    "$FORMAT_FORMFEED": 5,
+    "$^L": 5,
+    "$FORMAT_PAGE_NUMBER": 5,
+    "$%": 5,
+    "$FORMAT_LINES_LEFT": 5,
+    "$-": 5,
+    "$FORMAT_LINE_BREAK_CHARACTERS": 5,
+    "$:": 5,
+    "$FORMAT_LINES_PER_PAGE": 5,
+    "$=": 5,
+    "$FORMAT_TOP_NAME": 5,
+    "$^": 5,
+    "$FORMAT_NAME": 5,
+    "$~": 5,
+    "${^CHILD_ERROR_NATIVE}": 5,
+    "$EXTENDED_OS_ERROR": 5,
+    "$^E": 5,
+    "$EXCEPTIONS_BEING_CAUGHT": 5,
+    "$^S": 5,
+    "$WARNING": 5,
+    "$^W": 5,
+    "${^WARNING_BITS}": 5,
+    "$OS_ERROR": 5,
+    "$ERRNO": 5,
+    "$!": 5,
+    "%OS_ERROR": 5,
+    "%ERRNO": 5,
+    "%!": 5,
+    "$CHILD_ERROR": 5,
+    "$?": 5,
+    "$EVAL_ERROR": 5,
+    "$@": 5,
+    "$OFMT": 5,
+    "$#": 5,
+    "$*": 5,
+    "$ARRAY_BASE": 5,
+    "$[": 5,
+    "$OLD_PERL_VERSION": 5,
+    "$]": 5,
+    //      PERL blocks
+    "if": [1, 1],
+    elsif: [1, 1],
+    "else": [1, 1],
+    "while": [1, 1],
+    unless: [1, 1],
+    "for": [1, 1],
+    foreach: [1, 1],
+    //      PERL functions
+    "abs": 1,
+    // - absolute value function
+    accept: 1,
+    // - accept an incoming socket connect
+    alarm: 1,
+    // - schedule a SIGALRM
+    "atan2": 1,
+    // - arctangent of Y/X in the range -PI to PI
+    bind: 1,
+    // - binds an address to a socket
+    binmode: 1,
+    // - prepare binary files for I/O
+    bless: 1,
+    // - create an object
+    bootstrap: 1,
+    //
+    "break": 1,
+    // - break out of a "given" block
+    caller: 1,
+    // - get context of the current subroutine call
+    chdir: 1,
+    // - change your current working directory
+    chmod: 1,
+    // - changes the permissions on a list of files
+    chomp: 1,
+    // - remove a trailing record separator from a string
+    chop: 1,
+    // - remove the last character from a string
+    chown: 1,
+    // - change the ownership on a list of files
+    chr: 1,
+    // - get character this number represents
+    chroot: 1,
+    // - make directory new root for path lookups
+    close: 1,
+    // - close file (or pipe or socket) handle
+    closedir: 1,
+    // - close directory handle
+    connect: 1,
+    // - connect to a remote socket
+    "continue": [1, 1],
+    // - optional trailing block in a while or foreach
+    "cos": 1,
+    // - cosine function
+    crypt: 1,
+    // - one-way passwd-style encryption
+    dbmclose: 1,
+    // - breaks binding on a tied dbm file
+    dbmopen: 1,
+    // - create binding on a tied dbm file
+    "default": 1,
+    //
+    defined: 1,
+    // - test whether a value, variable, or function is defined
+    "delete": 1,
+    // - deletes a value from a hash
+    die: 1,
+    // - raise an exception or bail out
+    "do": 1,
+    // - turn a BLOCK into a TERM
+    dump: 1,
+    // - create an immediate core dump
+    each: 1,
+    // - retrieve the next key/value pair from a hash
+    endgrent: 1,
+    // - be done using group file
+    endhostent: 1,
+    // - be done using hosts file
+    endnetent: 1,
+    // - be done using networks file
+    endprotoent: 1,
+    // - be done using protocols file
+    endpwent: 1,
+    // - be done using passwd file
+    endservent: 1,
+    // - be done using services file
+    eof: 1,
+    // - test a filehandle for its end
+    "eval": 1,
+    // - catch exceptions or compile and run code
+    "exec": 1,
+    // - abandon this program to run another
+    exists: 1,
+    // - test whether a hash key is present
+    exit: 1,
+    // - terminate this program
+    "exp": 1,
+    // - raise I to a power
+    fcntl: 1,
+    // - file control system call
+    fileno: 1,
+    // - return file descriptor from filehandle
+    flock: 1,
+    // - lock an entire file with an advisory lock
+    fork: 1,
+    // - create a new process just like this one
+    format: 1,
+    // - declare a picture format with use by the write() function
+    formline: 1,
+    // - internal function used for formats
+    getc: 1,
+    // - get the next character from the filehandle
+    getgrent: 1,
+    // - get next group record
+    getgrgid: 1,
+    // - get group record given group user ID
+    getgrnam: 1,
+    // - get group record given group name
+    gethostbyaddr: 1,
+    // - get host record given its address
+    gethostbyname: 1,
+    // - get host record given name
+    gethostent: 1,
+    // - get next hosts record
+    getlogin: 1,
+    // - return who logged in at this tty
+    getnetbyaddr: 1,
+    // - get network record given its address
+    getnetbyname: 1,
+    // - get networks record given name
+    getnetent: 1,
+    // - get next networks record
+    getpeername: 1,
+    // - find the other end of a socket connection
+    getpgrp: 1,
+    // - get process group
+    getppid: 1,
+    // - get parent process ID
+    getpriority: 1,
+    // - get current nice value
+    getprotobyname: 1,
+    // - get protocol record given name
+    getprotobynumber: 1,
+    // - get protocol record numeric protocol
+    getprotoent: 1,
+    // - get next protocols record
+    getpwent: 1,
+    // - get next passwd record
+    getpwnam: 1,
+    // - get passwd record given user login name
+    getpwuid: 1,
+    // - get passwd record given user ID
+    getservbyname: 1,
+    // - get services record given its name
+    getservbyport: 1,
+    // - get services record given numeric port
+    getservent: 1,
+    // - get next services record
+    getsockname: 1,
+    // - retrieve the sockaddr for a given socket
+    getsockopt: 1,
+    // - get socket options on a given socket
+    given: 1,
+    //
+    glob: 1,
+    // - expand filenames using wildcards
+    gmtime: 1,
+    // - convert UNIX time into record or string using Greenwich time
+    "goto": 1,
+    // - create spaghetti code
+    grep: 1,
+    // - locate elements in a list test true against a given criterion
+    hex: 1,
+    // - convert a string to a hexadecimal number
+    "import": 1,
+    // - patch a module's namespace into your own
+    index: 1,
+    // - find a substring within a string
+    "int": 1,
+    // - get the integer portion of a number
+    ioctl: 1,
+    // - system-dependent device control system call
+    "join": 1,
+    // - join a list into a string using a separator
+    keys: 1,
+    // - retrieve list of indices from a hash
+    kill: 1,
+    // - send a signal to a process or process group
+    last: 1,
+    // - exit a block prematurely
+    lc: 1,
+    // - return lower-case version of a string
+    lcfirst: 1,
+    // - return a string with just the next letter in lower case
+    length: 1,
+    // - return the number of bytes in a string
+    "link": 1,
+    // - create a hard link in the filesystem
+    listen: 1,
+    // - register your socket as a server
+    local: 2,
+    // - create a temporary value for a global variable (dynamic scoping)
+    localtime: 1,
+    // - convert UNIX time into record or string using local time
+    lock: 1,
+    // - get a thread lock on a variable, subroutine, or method
+    "log": 1,
+    // - retrieve the natural logarithm for a number
+    lstat: 1,
+    // - stat a symbolic link
+    m: null,
+    // - match a string with a regular expression pattern
+    map: 1,
+    // - apply a change to a list to get back a new list with the changes
+    mkdir: 1,
+    // - create a directory
+    msgctl: 1,
+    // - SysV IPC message control operations
+    msgget: 1,
+    // - get SysV IPC message queue
+    msgrcv: 1,
+    // - receive a SysV IPC message from a message queue
+    msgsnd: 1,
+    // - send a SysV IPC message to a message queue
+    my: 2,
+    // - declare and assign a local variable (lexical scoping)
+    "new": 1,
+    //
+    next: 1,
+    // - iterate a block prematurely
+    no: 1,
+    // - unimport some module symbols or semantics at compile time
+    oct: 1,
+    // - convert a string to an octal number
+    open: 1,
+    // - open a file, pipe, or descriptor
+    opendir: 1,
+    // - open a directory
+    ord: 1,
+    // - find a character's numeric representation
+    our: 2,
+    // - declare and assign a package variable (lexical scoping)
+    pack: 1,
+    // - convert a list into a binary representation
+    "package": 1,
+    // - declare a separate global namespace
+    pipe: 1,
+    // - open a pair of connected filehandles
+    pop: 1,
+    // - remove the last element from an array and return it
+    pos: 1,
+    // - find or set the offset for the last/next m//g search
+    print: 1,
+    // - output a list to a filehandle
+    printf: 1,
+    // - output a formatted list to a filehandle
+    prototype: 1,
+    // - get the prototype (if any) of a subroutine
+    push: 1,
+    // - append one or more elements to an array
+    q: null,
+    // - singly quote a string
+    qq: null,
+    // - doubly quote a string
+    qr: null,
+    // - Compile pattern
+    quotemeta: null,
+    // - quote regular expression magic characters
+    qw: null,
+    // - quote a list of words
+    qx: null,
+    // - backquote quote a string
+    rand: 1,
+    // - retrieve the next pseudorandom number
+    read: 1,
+    // - fixed-length buffered input from a filehandle
+    readdir: 1,
+    // - get a directory from a directory handle
+    readline: 1,
+    // - fetch a record from a file
+    readlink: 1,
+    // - determine where a symbolic link is pointing
+    readpipe: 1,
+    // - execute a system command and collect standard output
+    recv: 1,
+    // - receive a message over a Socket
+    redo: 1,
+    // - start this loop iteration over again
+    ref: 1,
+    // - find out the type of thing being referenced
+    rename: 1,
+    // - change a filename
+    require: 1,
+    // - load in external functions from a library at runtime
+    reset: 1,
+    // - clear all variables of a given name
+    "return": 1,
+    // - get out of a function early
+    reverse: 1,
+    // - flip a string or a list
+    rewinddir: 1,
+    // - reset directory handle
+    rindex: 1,
+    // - right-to-left substring search
+    rmdir: 1,
+    // - remove a directory
+    s: null,
+    // - replace a pattern with a string
+    say: 1,
+    // - print with newline
+    scalar: 1,
+    // - force a scalar context
+    seek: 1,
+    // - reposition file pointer for random-access I/O
+    seekdir: 1,
+    // - reposition directory pointer
+    select: 1,
+    // - reset default output or do I/O multiplexing
+    semctl: 1,
+    // - SysV semaphore control operations
+    semget: 1,
+    // - get set of SysV semaphores
+    semop: 1,
+    // - SysV semaphore operations
+    send: 1,
+    // - send a message over a socket
+    setgrent: 1,
+    // - prepare group file for use
+    sethostent: 1,
+    // - prepare hosts file for use
+    setnetent: 1,
+    // - prepare networks file for use
+    setpgrp: 1,
+    // - set the process group of a process
+    setpriority: 1,
+    // - set a process's nice value
+    setprotoent: 1,
+    // - prepare protocols file for use
+    setpwent: 1,
+    // - prepare passwd file for use
+    setservent: 1,
+    // - prepare services file for use
+    setsockopt: 1,
+    // - set some socket options
+    shift: 1,
+    // - remove the first element of an array, and return it
+    shmctl: 1,
+    // - SysV shared memory operations
+    shmget: 1,
+    // - get SysV shared memory segment identifier
+    shmread: 1,
+    // - read SysV shared memory
+    shmwrite: 1,
+    // - write SysV shared memory
+    shutdown: 1,
+    // - close down just half of a socket connection
+    "sin": 1,
+    // - return the sine of a number
+    sleep: 1,
+    // - block for some number of seconds
+    socket: 1,
+    // - create a socket
+    socketpair: 1,
+    // - create a pair of sockets
+    "sort": 1,
+    // - sort a list of values
+    splice: 1,
+    // - add or remove elements anywhere in an array
+    "split": 1,
+    // - split up a string using a regexp delimiter
+    sprintf: 1,
+    // - formatted print into a string
+    "sqrt": 1,
+    // - square root function
+    srand: 1,
+    // - seed the random number generator
+    stat: 1,
+    // - get a file's status information
+    state: 1,
+    // - declare and assign a state variable (persistent lexical scoping)
+    study: 1,
+    // - optimize input data for repeated searches
+    "sub": 1,
+    // - declare a subroutine, possibly anonymously
+    "substr": 1,
+    // - get or alter a portion of a string
+    symlink: 1,
+    // - create a symbolic link to a file
+    syscall: 1,
+    // - execute an arbitrary system call
+    sysopen: 1,
+    // - open a file, pipe, or descriptor
+    sysread: 1,
+    // - fixed-length unbuffered input from a filehandle
+    sysseek: 1,
+    // - position I/O pointer on handle used with sysread and syswrite
+    system: 1,
+    // - run a separate program
+    syswrite: 1,
+    // - fixed-length unbuffered output to a filehandle
+    tell: 1,
+    // - get current seekpointer on a filehandle
+    telldir: 1,
+    // - get current seekpointer on a directory handle
+    tie: 1,
+    // - bind a variable to an object class
+    tied: 1,
+    // - get a reference to the object underlying a tied variable
+    time: 1,
+    // - return number of seconds since 1970
+    times: 1,
+    // - return elapsed time for self and child processes
+    tr: null,
+    // - transliterate a string
+    truncate: 1,
+    // - shorten a file
+    uc: 1,
+    // - return upper-case version of a string
+    ucfirst: 1,
+    // - return a string with just the next letter in upper case
+    umask: 1,
+    // - set file creation mode mask
+    undef: 1,
+    // - remove a variable or function definition
+    unlink: 1,
+    // - remove one link to a file
+    unpack: 1,
+    // - convert binary structure into normal perl variables
+    unshift: 1,
+    // - prepend more elements to the beginning of a list
+    untie: 1,
+    // - break a tie binding to a variable
+    use: 1,
+    // - load in a module at compile time
+    utime: 1,
+    // - set a file's last access and modify times
+    values: 1,
+    // - return a list of the values in a hash
+    vec: 1,
+    // - test or set particular bits in a string
+    wait: 1,
+    // - wait for any child process to die
+    waitpid: 1,
+    // - wait for a particular child process to die
+    wantarray: 1,
+    // - get void vs scalar vs list context of current subroutine call
+    warn: 1,
+    // - print debugging info
+    when: 1,
+    //
+    write: 1,
+    // - print a picture record
+    y: null
+  };
+  var RXstyle = "string.special";
+  var RXmodifiers = /[goseximacplud]/;
+  function tokenChain(stream, state, chain2, style, tail) {
+    state.chain = null;
+    state.style = null;
+    state.tail = null;
+    state.tokenize = function(stream2, state2) {
+      var e = false, c2, i2 = 0;
+      while (c2 = stream2.next()) {
+        if (c2 === chain2[i2] && !e) {
+          if (chain2[++i2] !== void 0) {
+            state2.chain = chain2[i2];
+            state2.style = style;
+            state2.tail = tail;
+          } else if (tail)
+            stream2.eatWhile(tail);
+          state2.tokenize = tokenPerl;
+          return style;
+        }
+        e = !e && c2 == "\\";
+      }
+      return style;
+    };
+    return state.tokenize(stream, state);
+  }
+  function tokenSOMETHING(stream, state, string3) {
+    state.tokenize = function(stream2, state2) {
+      if (stream2.string == string3)
+        state2.tokenize = tokenPerl;
+      stream2.skipToEnd();
+      return "string";
+    };
+    return state.tokenize(stream, state);
+  }
+  function tokenPerl(stream, state) {
+    if (stream.eatSpace())
+      return null;
+    if (state.chain)
+      return tokenChain(stream, state, state.chain, state.style, state.tail);
+    if (stream.match(/^(\-?((\d[\d_]*)?\.\d+(e[+-]?\d+)?|\d+\.\d*)|0x[\da-fA-F_]+|0b[01_]+|\d[\d_]*(e[+-]?\d+)?)/))
+      return "number";
+    if (stream.match(/^<<(?=[_a-zA-Z])/)) {
+      stream.eatWhile(/\w/);
+      return tokenSOMETHING(stream, state, stream.current().substr(2));
+    }
+    if (stream.sol() && stream.match(/^\=item(?!\w)/)) {
+      return tokenSOMETHING(stream, state, "=cut");
+    }
+    var ch = stream.next();
+    if (ch == '"' || ch == "'") {
+      if (prefix(stream, 3) == "<<" + ch) {
+        var p = stream.pos;
+        stream.eatWhile(/\w/);
+        var n = stream.current().substr(1);
+        if (n && stream.eat(ch))
+          return tokenSOMETHING(stream, state, n);
+        stream.pos = p;
+      }
+      return tokenChain(stream, state, [ch], "string");
+    }
+    if (ch == "q") {
+      var c2 = look(stream, -2);
+      if (!(c2 && /\w/.test(c2))) {
+        c2 = look(stream, 0);
+        if (c2 == "x") {
+          c2 = look(stream, 1);
+          if (c2 == "(") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, [")"], RXstyle, RXmodifiers);
+          }
+          if (c2 == "[") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, ["]"], RXstyle, RXmodifiers);
+          }
+          if (c2 == "{") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, ["}"], RXstyle, RXmodifiers);
+          }
+          if (c2 == "<") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, [">"], RXstyle, RXmodifiers);
+          }
+          if (/[\^'"!~\/]/.test(c2)) {
+            eatSuffix(stream, 1);
+            return tokenChain(stream, state, [stream.eat(c2)], RXstyle, RXmodifiers);
+          }
+        } else if (c2 == "q") {
+          c2 = look(stream, 1);
+          if (c2 == "(") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, [")"], "string");
+          }
+          if (c2 == "[") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, ["]"], "string");
+          }
+          if (c2 == "{") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, ["}"], "string");
+          }
+          if (c2 == "<") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, [">"], "string");
+          }
+          if (/[\^'"!~\/]/.test(c2)) {
+            eatSuffix(stream, 1);
+            return tokenChain(stream, state, [stream.eat(c2)], "string");
+          }
+        } else if (c2 == "w") {
+          c2 = look(stream, 1);
+          if (c2 == "(") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, [")"], "bracket");
+          }
+          if (c2 == "[") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, ["]"], "bracket");
+          }
+          if (c2 == "{") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, ["}"], "bracket");
+          }
+          if (c2 == "<") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, [">"], "bracket");
+          }
+          if (/[\^'"!~\/]/.test(c2)) {
+            eatSuffix(stream, 1);
+            return tokenChain(stream, state, [stream.eat(c2)], "bracket");
+          }
+        } else if (c2 == "r") {
+          c2 = look(stream, 1);
+          if (c2 == "(") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, [")"], RXstyle, RXmodifiers);
+          }
+          if (c2 == "[") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, ["]"], RXstyle, RXmodifiers);
+          }
+          if (c2 == "{") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, ["}"], RXstyle, RXmodifiers);
+          }
+          if (c2 == "<") {
+            eatSuffix(stream, 2);
+            return tokenChain(stream, state, [">"], RXstyle, RXmodifiers);
+          }
+          if (/[\^'"!~\/]/.test(c2)) {
+            eatSuffix(stream, 1);
+            return tokenChain(stream, state, [stream.eat(c2)], RXstyle, RXmodifiers);
+          }
+        } else if (/[\^'"!~\/(\[{<]/.test(c2)) {
+          if (c2 == "(") {
+            eatSuffix(stream, 1);
+            return tokenChain(stream, state, [")"], "string");
+          }
+          if (c2 == "[") {
+            eatSuffix(stream, 1);
+            return tokenChain(stream, state, ["]"], "string");
+          }
+          if (c2 == "{") {
+            eatSuffix(stream, 1);
+            return tokenChain(stream, state, ["}"], "string");
+          }
+          if (c2 == "<") {
+            eatSuffix(stream, 1);
+            return tokenChain(stream, state, [">"], "string");
+          }
+          if (/[\^'"!~\/]/.test(c2)) {
+            return tokenChain(stream, state, [stream.eat(c2)], "string");
+          }
+        }
+      }
+    }
+    if (ch == "m") {
+      var c2 = look(stream, -2);
+      if (!(c2 && /\w/.test(c2))) {
+        c2 = stream.eat(/[(\[{<\^'"!~\/]/);
+        if (c2) {
+          if (/[\^'"!~\/]/.test(c2)) {
+            return tokenChain(stream, state, [c2], RXstyle, RXmodifiers);
+          }
+          if (c2 == "(") {
+            return tokenChain(stream, state, [")"], RXstyle, RXmodifiers);
+          }
+          if (c2 == "[") {
+            return tokenChain(stream, state, ["]"], RXstyle, RXmodifiers);
+          }
+          if (c2 == "{") {
+            return tokenChain(stream, state, ["}"], RXstyle, RXmodifiers);
+          }
+          if (c2 == "<") {
+            return tokenChain(stream, state, [">"], RXstyle, RXmodifiers);
+          }
+        }
+      }
+    }
+    if (ch == "s") {
+      var c2 = /[\/>\]})\w]/.test(look(stream, -2));
+      if (!c2) {
+        c2 = stream.eat(/[(\[{<\^'"!~\/]/);
+        if (c2) {
+          if (c2 == "[")
+            return tokenChain(stream, state, ["]", "]"], RXstyle, RXmodifiers);
+          if (c2 == "{")
+            return tokenChain(stream, state, ["}", "}"], RXstyle, RXmodifiers);
+          if (c2 == "<")
+            return tokenChain(stream, state, [">", ">"], RXstyle, RXmodifiers);
+          if (c2 == "(")
+            return tokenChain(stream, state, [")", ")"], RXstyle, RXmodifiers);
+          return tokenChain(stream, state, [c2, c2], RXstyle, RXmodifiers);
+        }
+      }
+    }
+    if (ch == "y") {
+      var c2 = /[\/>\]})\w]/.test(look(stream, -2));
+      if (!c2) {
+        c2 = stream.eat(/[(\[{<\^'"!~\/]/);
+        if (c2) {
+          if (c2 == "[")
+            return tokenChain(stream, state, ["]", "]"], RXstyle, RXmodifiers);
+          if (c2 == "{")
+            return tokenChain(stream, state, ["}", "}"], RXstyle, RXmodifiers);
+          if (c2 == "<")
+            return tokenChain(stream, state, [">", ">"], RXstyle, RXmodifiers);
+          if (c2 == "(")
+            return tokenChain(stream, state, [")", ")"], RXstyle, RXmodifiers);
+          return tokenChain(stream, state, [c2, c2], RXstyle, RXmodifiers);
+        }
+      }
+    }
+    if (ch == "t") {
+      var c2 = /[\/>\]})\w]/.test(look(stream, -2));
+      if (!c2) {
+        c2 = stream.eat("r");
+        if (c2) {
+          c2 = stream.eat(/[(\[{<\^'"!~\/]/);
+          if (c2) {
+            if (c2 == "[")
+              return tokenChain(stream, state, ["]", "]"], RXstyle, RXmodifiers);
+            if (c2 == "{")
+              return tokenChain(stream, state, ["}", "}"], RXstyle, RXmodifiers);
+            if (c2 == "<")
+              return tokenChain(stream, state, [">", ">"], RXstyle, RXmodifiers);
+            if (c2 == "(")
+              return tokenChain(stream, state, [")", ")"], RXstyle, RXmodifiers);
+            return tokenChain(stream, state, [c2, c2], RXstyle, RXmodifiers);
+          }
+        }
+      }
+    }
+    if (ch == "`") {
+      return tokenChain(stream, state, [ch], "builtin");
+    }
+    if (ch == "/") {
+      if (!/~\s*$/.test(prefix(stream)))
+        return "operator";
+      else
+        return tokenChain(stream, state, [ch], RXstyle, RXmodifiers);
+    }
+    if (ch == "$") {
+      var p = stream.pos;
+      if (stream.eatWhile(/\d/) || stream.eat("{") && stream.eatWhile(/\d/) && stream.eat("}"))
+        return "builtin";
+      else
+        stream.pos = p;
+    }
+    if (/[$@%]/.test(ch)) {
+      var p = stream.pos;
+      if (stream.eat("^") && stream.eat(/[A-Z]/) || !/[@$%&]/.test(look(stream, -2)) && stream.eat(/[=|\\\-#?@;:&`~\^!\[\]*'"$+.,\/<>()]/)) {
+        var c2 = stream.current();
+        if (PERL[c2])
+          return "builtin";
+      }
+      stream.pos = p;
+    }
+    if (/[$@%&]/.test(ch)) {
+      if (stream.eatWhile(/[\w$]/) || stream.eat("{") && stream.eatWhile(/[\w$]/) && stream.eat("}")) {
+        var c2 = stream.current();
+        if (PERL[c2])
+          return "builtin";
+        else
+          return "variable";
+      }
+    }
+    if (ch == "#") {
+      if (look(stream, -2) != "$") {
+        stream.skipToEnd();
+        return "comment";
+      }
+    }
+    if (/[:+\-\^*$&%@=<>!?|\/~\.]/.test(ch)) {
+      var p = stream.pos;
+      stream.eatWhile(/[:+\-\^*$&%@=<>!?|\/~\.]/);
+      if (PERL[stream.current()])
+        return "operator";
+      else
+        stream.pos = p;
+    }
+    if (ch == "_") {
+      if (stream.pos == 1) {
+        if (suffix(stream, 6) == "_END__") {
+          return tokenChain(stream, state, ["\0"], "comment");
+        } else if (suffix(stream, 7) == "_DATA__") {
+          return tokenChain(stream, state, ["\0"], "builtin");
+        } else if (suffix(stream, 7) == "_C__") {
+          return tokenChain(stream, state, ["\0"], "string");
+        }
+      }
+    }
+    if (/\w/.test(ch)) {
+      var p = stream.pos;
+      if (look(stream, -2) == "{" && (look(stream, 0) == "}" || stream.eatWhile(/\w/) && look(stream, 0) == "}"))
+        return "string";
+      else
+        stream.pos = p;
+    }
+    if (/[A-Z]/.test(ch)) {
+      var l = look(stream, -2);
+      var p = stream.pos;
+      stream.eatWhile(/[A-Z_]/);
+      if (/[\da-z]/.test(look(stream, 0))) {
+        stream.pos = p;
+      } else {
+        var c2 = PERL[stream.current()];
+        if (!c2)
+          return "meta";
+        if (c2[1])
+          c2 = c2[0];
+        if (l != ":") {
+          if (c2 == 1)
+            return "keyword";
+          else if (c2 == 2)
+            return "def";
+          else if (c2 == 3)
+            return "atom";
+          else if (c2 == 4)
+            return "operator";
+          else if (c2 == 5)
+            return "builtin";
+          else
+            return "meta";
+        } else
+          return "meta";
+      }
+    }
+    if (/[a-zA-Z_]/.test(ch)) {
+      var l = look(stream, -2);
+      stream.eatWhile(/\w/);
+      var c2 = PERL[stream.current()];
+      if (!c2)
+        return "meta";
+      if (c2[1])
+        c2 = c2[0];
+      if (l != ":") {
+        if (c2 == 1)
+          return "keyword";
+        else if (c2 == 2)
+          return "def";
+        else if (c2 == 3)
+          return "atom";
+        else if (c2 == 4)
+          return "operator";
+        else if (c2 == 5)
+          return "builtin";
+        else
+          return "meta";
+      } else
+        return "meta";
+    }
+    return null;
+  }
+  var perl = {
+    name: "perl",
+    startState: function() {
+      return {
+        tokenize: tokenPerl,
+        chain: null,
+        style: null,
+        tail: null
+      };
+    },
+    token: function(stream, state) {
+      return (state.tokenize || tokenPerl)(stream, state);
+    },
+    languageData: {
+      commentTokens: { line: "#" },
+      wordChars: "$"
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/lua.js
+  function prefixRE(words4) {
+    return new RegExp("^(?:" + words4.join("|") + ")", "i");
+  }
+  function wordRE(words4) {
+    return new RegExp("^(?:" + words4.join("|") + ")$", "i");
+  }
+  var builtins = wordRE([
+    "_G",
+    "_VERSION",
+    "assert",
+    "collectgarbage",
+    "dofile",
+    "error",
+    "getfenv",
+    "getmetatable",
+    "ipairs",
+    "load",
+    "loadfile",
+    "loadstring",
+    "module",
+    "next",
+    "pairs",
+    "pcall",
+    "print",
+    "rawequal",
+    "rawget",
+    "rawset",
+    "require",
+    "select",
+    "setfenv",
+    "setmetatable",
+    "tonumber",
+    "tostring",
+    "type",
+    "unpack",
+    "xpcall",
+    "coroutine.create",
+    "coroutine.resume",
+    "coroutine.running",
+    "coroutine.status",
+    "coroutine.wrap",
+    "coroutine.yield",
+    "debug.debug",
+    "debug.getfenv",
+    "debug.gethook",
+    "debug.getinfo",
+    "debug.getlocal",
+    "debug.getmetatable",
+    "debug.getregistry",
+    "debug.getupvalue",
+    "debug.setfenv",
+    "debug.sethook",
+    "debug.setlocal",
+    "debug.setmetatable",
+    "debug.setupvalue",
+    "debug.traceback",
+    "close",
+    "flush",
+    "lines",
+    "read",
+    "seek",
+    "setvbuf",
+    "write",
+    "io.close",
+    "io.flush",
+    "io.input",
+    "io.lines",
+    "io.open",
+    "io.output",
+    "io.popen",
+    "io.read",
+    "io.stderr",
+    "io.stdin",
+    "io.stdout",
+    "io.tmpfile",
+    "io.type",
+    "io.write",
+    "math.abs",
+    "math.acos",
+    "math.asin",
+    "math.atan",
+    "math.atan2",
+    "math.ceil",
+    "math.cos",
+    "math.cosh",
+    "math.deg",
+    "math.exp",
+    "math.floor",
+    "math.fmod",
+    "math.frexp",
+    "math.huge",
+    "math.ldexp",
+    "math.log",
+    "math.log10",
+    "math.max",
+    "math.min",
+    "math.modf",
+    "math.pi",
+    "math.pow",
+    "math.rad",
+    "math.random",
+    "math.randomseed",
+    "math.sin",
+    "math.sinh",
+    "math.sqrt",
+    "math.tan",
+    "math.tanh",
+    "os.clock",
+    "os.date",
+    "os.difftime",
+    "os.execute",
+    "os.exit",
+    "os.getenv",
+    "os.remove",
+    "os.rename",
+    "os.setlocale",
+    "os.time",
+    "os.tmpname",
+    "package.cpath",
+    "package.loaded",
+    "package.loaders",
+    "package.loadlib",
+    "package.path",
+    "package.preload",
+    "package.seeall",
+    "string.byte",
+    "string.char",
+    "string.dump",
+    "string.find",
+    "string.format",
+    "string.gmatch",
+    "string.gsub",
+    "string.len",
+    "string.lower",
+    "string.match",
+    "string.rep",
+    "string.reverse",
+    "string.sub",
+    "string.upper",
+    "table.concat",
+    "table.insert",
+    "table.maxn",
+    "table.remove",
+    "table.sort"
+  ]);
+  var keywords3 = wordRE([
+    "and",
+    "break",
+    "elseif",
+    "false",
+    "nil",
+    "not",
+    "or",
+    "return",
+    "true",
+    "function",
+    "end",
+    "if",
+    "then",
+    "else",
+    "do",
+    "while",
+    "repeat",
+    "until",
+    "for",
+    "in",
+    "local"
+  ]);
+  var indentTokens = wordRE(["function", "if", "repeat", "do", "\\(", "{"]);
+  var dedentTokens = wordRE(["end", "until", "\\)", "}"]);
+  var dedentPartial = prefixRE(["end", "until", "\\)", "}", "else", "elseif"]);
+  function readBracket(stream) {
+    var level = 0;
+    while (stream.eat("=")) ++level;
+    stream.eat("[");
+    return level;
+  }
+  function normal(stream, state) {
+    var ch = stream.next();
+    if (ch == "-" && stream.eat("-")) {
+      if (stream.eat("[") && /[\[=]/.test(stream.peek()))
+        return (state.cur = bracketed(readBracket(stream), "comment"))(stream, state);
+      stream.skipToEnd();
+      return "comment";
+    }
+    if (ch == '"' || ch == "'")
+      return (state.cur = string2(ch))(stream, state);
+    if (ch == "[" && /[\[=]/.test(stream.peek()))
+      return (state.cur = bracketed(readBracket(stream), "string"))(stream, state);
+    if (/\d/.test(ch)) {
+      stream.eatWhile(/[\w.%]/);
+      return "number";
+    }
+    if (/[\w_]/.test(ch)) {
+      stream.eatWhile(/[\w\\\-_.]/);
+      return "variable";
+    }
+    return null;
+  }
+  function bracketed(level, style) {
+    return function(stream, state) {
+      var curlev = null, ch;
+      while ((ch = stream.next()) != null) {
+        if (curlev == null) {
+          if (ch == "]") curlev = 0;
+        } else if (ch == "=") ++curlev;
+        else if (ch == "]" && curlev == level) {
+          state.cur = normal;
+          break;
+        } else curlev = null;
+      }
+      return style;
+    };
+  }
+  function string2(quote) {
+    return function(stream, state) {
+      var escaped = false, ch;
+      while ((ch = stream.next()) != null) {
+        if (ch == quote && !escaped) break;
+        escaped = !escaped && ch == "\\";
+      }
+      if (!escaped) state.cur = normal;
+      return "string";
+    };
+  }
+  var lua = {
+    name: "lua",
+    startState: function() {
+      return { basecol: 0, indentDepth: 0, cur: normal };
+    },
+    token: function(stream, state) {
+      if (stream.eatSpace()) return null;
+      var style = state.cur(stream, state);
+      var word = stream.current();
+      if (style == "variable") {
+        if (keywords3.test(word)) style = "keyword";
+        else if (builtins.test(word)) style = "builtin";
+      }
+      if (style != "comment" && style != "string") {
+        if (indentTokens.test(word)) ++state.indentDepth;
+        else if (dedentTokens.test(word)) --state.indentDepth;
+      }
+      return style;
+    },
+    indent: function(state, textAfter, cx) {
+      var closing2 = dedentPartial.test(textAfter);
+      return state.basecol + cx.unit * (state.indentDepth - (closing2 ? 1 : 0));
+    },
+    languageData: {
+      indentOnInput: /^\s*(?:end|until|else|\)|\})$/,
+      commentTokens: { line: "--", block: { open: "--[[", close: "]]--" } }
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/r.js
+  function wordObj2(words4) {
+    var res = {};
+    for (var i2 = 0; i2 < words4.length; ++i2) res[words4[i2]] = true;
+    return res;
+  }
+  var commonAtoms2 = ["NULL", "NA", "Inf", "NaN", "NA_integer_", "NA_real_", "NA_complex_", "NA_character_", "TRUE", "FALSE"];
+  var commonBuiltins2 = ["list", "quote", "bquote", "eval", "return", "call", "parse", "deparse"];
+  var commonKeywords3 = ["if", "else", "repeat", "while", "function", "for", "in", "next", "break"];
+  var commonBlockKeywords = ["if", "else", "repeat", "while", "function", "for"];
+  var atoms2 = wordObj2(commonAtoms2);
+  var builtins2 = wordObj2(commonBuiltins2);
+  var keywords4 = wordObj2(commonKeywords3);
+  var blockkeywords = wordObj2(commonBlockKeywords);
+  var opChars = /[+\-*\/^<>=!&|~$:]/;
+  var curPunc3;
+  function tokenBase4(stream, state) {
+    curPunc3 = null;
+    var ch = stream.next();
+    if (ch == "#") {
+      stream.skipToEnd();
+      return "comment";
+    } else if (ch == "0" && stream.eat("x")) {
+      stream.eatWhile(/[\da-f]/i);
+      return "number";
+    } else if (ch == "." && stream.eat(/\d/)) {
+      stream.match(/\d*(?:e[+\-]?\d+)?/);
+      return "number";
+    } else if (/\d/.test(ch)) {
+      stream.match(/\d*(?:\.\d+)?(?:e[+\-]\d+)?L?/);
+      return "number";
+    } else if (ch == "'" || ch == '"') {
+      state.tokenize = tokenString3(ch);
+      return "string";
+    } else if (ch == "`") {
+      stream.match(/[^`]+`/);
+      return "string.special";
+    } else if (ch == "." && stream.match(/.(?:[.]|\d+)/)) {
+      return "keyword";
+    } else if (/[a-zA-Z\.]/.test(ch)) {
+      stream.eatWhile(/[\w\.]/);
+      var word = stream.current();
+      if (atoms2.propertyIsEnumerable(word)) return "atom";
+      if (keywords4.propertyIsEnumerable(word)) {
+        if (blockkeywords.propertyIsEnumerable(word) && !stream.match(/\s*if(\s+|$)/, false))
+          curPunc3 = "block";
+        return "keyword";
+      }
+      if (builtins2.propertyIsEnumerable(word)) return "builtin";
+      return "variable";
+    } else if (ch == "%") {
+      if (stream.skipTo("%")) stream.next();
+      return "variableName.special";
+    } else if (ch == "<" && stream.eat("-") || ch == "<" && stream.match("<-") || ch == "-" && stream.match(/>>?/)) {
+      return "operator";
+    } else if (ch == "=" && state.ctx.argList) {
+      return "operator";
+    } else if (opChars.test(ch)) {
+      if (ch == "$") return "operator";
+      stream.eatWhile(opChars);
+      return "operator";
+    } else if (/[\(\){}\[\];]/.test(ch)) {
+      curPunc3 = ch;
+      if (ch == ";") return "punctuation";
+      return null;
+    } else {
+      return null;
+    }
+  }
+  function tokenString3(quote) {
+    return function(stream, state) {
+      if (stream.eat("\\")) {
+        var ch = stream.next();
+        if (ch == "x") stream.match(/^[a-f0-9]{2}/i);
+        else if ((ch == "u" || ch == "U") && stream.eat("{") && stream.skipTo("}")) stream.next();
+        else if (ch == "u") stream.match(/^[a-f0-9]{4}/i);
+        else if (ch == "U") stream.match(/^[a-f0-9]{8}/i);
+        else if (/[0-7]/.test(ch)) stream.match(/^[0-7]{1,2}/);
+        return "string.special";
+      } else {
+        var next;
+        while ((next = stream.next()) != null) {
+          if (next == quote) {
+            state.tokenize = tokenBase4;
+            break;
+          }
+          if (next == "\\") {
+            stream.backUp(1);
+            break;
+          }
+        }
+        return "string";
+      }
+    };
+  }
+  var ALIGN_YES = 1;
+  var ALIGN_NO = 2;
+  var BRACELESS = 4;
+  function push(state, type, stream) {
+    state.ctx = {
+      type,
+      indent: state.indent,
+      flags: 0,
+      column: stream.column(),
+      prev: state.ctx
+    };
+  }
+  function setFlag(state, flag) {
+    var ctx = state.ctx;
+    state.ctx = {
+      type: ctx.type,
+      indent: ctx.indent,
+      flags: ctx.flags | flag,
+      column: ctx.column,
+      prev: ctx.prev
+    };
+  }
+  function pop(state) {
+    state.indent = state.ctx.indent;
+    state.ctx = state.ctx.prev;
+  }
+  var r = {
+    name: "r",
+    startState: function(indentUnit2) {
+      return {
+        tokenize: tokenBase4,
+        ctx: {
+          type: "top",
+          indent: -indentUnit2,
+          flags: ALIGN_NO
+        },
+        indent: 0,
+        afterIdent: false
+      };
+    },
+    token: function(stream, state) {
+      if (stream.sol()) {
+        if ((state.ctx.flags & 3) == 0) state.ctx.flags |= ALIGN_NO;
+        if (state.ctx.flags & BRACELESS) pop(state);
+        state.indent = stream.indentation();
+      }
+      if (stream.eatSpace()) return null;
+      var style = state.tokenize(stream, state);
+      if (style != "comment" && (state.ctx.flags & ALIGN_NO) == 0) setFlag(state, ALIGN_YES);
+      if ((curPunc3 == ";" || curPunc3 == "{" || curPunc3 == "}") && state.ctx.type == "block") pop(state);
+      if (curPunc3 == "{") push(state, "}", stream);
+      else if (curPunc3 == "(") {
+        push(state, ")", stream);
+        if (state.afterIdent) state.ctx.argList = true;
+      } else if (curPunc3 == "[") push(state, "]", stream);
+      else if (curPunc3 == "block") push(state, "block", stream);
+      else if (curPunc3 == state.ctx.type) pop(state);
+      else if (state.ctx.type == "block" && style != "comment") setFlag(state, BRACELESS);
+      state.afterIdent = style == "variable" || style == "keyword";
+      return style;
+    },
+    indent: function(state, textAfter, cx) {
+      if (state.tokenize != tokenBase4) return 0;
+      var firstChar = textAfter && textAfter.charAt(0), ctx = state.ctx, closing2 = firstChar == ctx.type;
+      if (ctx.flags & BRACELESS) ctx = ctx.prev;
+      if (ctx.type == "block") return ctx.indent + (firstChar == "{" ? 0 : cx.unit);
+      else if (ctx.flags & ALIGN_YES) return ctx.column + (closing2 ? 0 : 1);
+      else return ctx.indent + (closing2 ? 0 : cx.unit);
+    },
+    languageData: {
+      wordChars: ".",
+      commentTokens: { line: "#" },
+      autocomplete: commonAtoms2.concat(commonBuiltins2, commonKeywords3)
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/swift.js
+  function wordSet(words4) {
+    var set2 = {};
+    for (var i2 = 0; i2 < words4.length; i2++) set2[words4[i2]] = true;
+    return set2;
+  }
+  var keywords5 = wordSet([
+    "_",
+    "var",
+    "let",
+    "actor",
+    "class",
+    "enum",
+    "extension",
+    "import",
+    "protocol",
+    "struct",
+    "func",
+    "typealias",
+    "associatedtype",
+    "open",
+    "public",
+    "internal",
+    "fileprivate",
+    "private",
+    "deinit",
+    "init",
+    "new",
+    "override",
+    "self",
+    "subscript",
+    "super",
+    "convenience",
+    "dynamic",
+    "final",
+    "indirect",
+    "lazy",
+    "required",
+    "static",
+    "unowned",
+    "unowned(safe)",
+    "unowned(unsafe)",
+    "weak",
+    "as",
+    "is",
+    "break",
+    "case",
+    "continue",
+    "default",
+    "else",
+    "fallthrough",
+    "for",
+    "guard",
+    "if",
+    "in",
+    "repeat",
+    "switch",
+    "where",
+    "while",
+    "defer",
+    "return",
+    "inout",
+    "mutating",
+    "nonmutating",
+    "isolated",
+    "nonisolated",
+    "catch",
+    "do",
+    "rethrows",
+    "throw",
+    "throws",
+    "async",
+    "await",
+    "try",
+    "didSet",
+    "get",
+    "set",
+    "willSet",
+    "assignment",
+    "associativity",
+    "infix",
+    "left",
+    "none",
+    "operator",
+    "postfix",
+    "precedence",
+    "precedencegroup",
+    "prefix",
+    "right",
+    "Any",
+    "AnyObject",
+    "Type",
+    "dynamicType",
+    "Self",
+    "Protocol",
+    "__COLUMN__",
+    "__FILE__",
+    "__FUNCTION__",
+    "__LINE__"
+  ]);
+  var definingKeywords = wordSet(["var", "let", "actor", "class", "enum", "extension", "import", "protocol", "struct", "func", "typealias", "associatedtype", "for"]);
+  var atoms3 = wordSet(["true", "false", "nil", "self", "super", "_"]);
+  var types2 = wordSet([
+    "Array",
+    "Bool",
+    "Character",
+    "Dictionary",
+    "Double",
+    "Float",
+    "Int",
+    "Int8",
+    "Int16",
+    "Int32",
+    "Int64",
+    "Never",
+    "Optional",
+    "Set",
+    "String",
+    "UInt8",
+    "UInt16",
+    "UInt32",
+    "UInt64",
+    "Void"
+  ]);
+  var operators = "+-/*%=|&<>~^?!";
+  var punc = ":;,.(){}[]";
+  var binary = /^\-?0b[01][01_]*/;
+  var octal = /^\-?0o[0-7][0-7_]*/;
+  var hexadecimal = /^\-?0x[\dA-Fa-f][\dA-Fa-f_]*(?:(?:\.[\dA-Fa-f][\dA-Fa-f_]*)?[Pp]\-?\d[\d_]*)?/;
+  var decimal = /^\-?\d[\d_]*(?:\.\d[\d_]*)?(?:[Ee]\-?\d[\d_]*)?/;
+  var identifier = /^\$\d+|(`?)[_A-Za-z][_A-Za-z$0-9]*\1/;
+  var property = /^\.(?:\$\d+|(`?)[_A-Za-z][_A-Za-z$0-9]*\1)/;
+  var instruction = /^\#[A-Za-z]+/;
+  var attribute = /^@(?:\$\d+|(`?)[_A-Za-z][_A-Za-z$0-9]*\1)/;
+  function tokenBase5(stream, state, prev) {
+    if (stream.sol()) state.indented = stream.indentation();
+    if (stream.eatSpace()) return null;
+    var ch = stream.peek();
+    if (ch == "/") {
+      if (stream.match("//")) {
+        stream.skipToEnd();
+        return "comment";
+      }
+      if (stream.match("/*")) {
+        state.tokenize.push(tokenComment2);
+        return tokenComment2(stream, state);
+      }
+    }
+    if (stream.match(instruction)) return "builtin";
+    if (stream.match(attribute)) return "attribute";
+    if (stream.match(binary)) return "number";
+    if (stream.match(octal)) return "number";
+    if (stream.match(hexadecimal)) return "number";
+    if (stream.match(decimal)) return "number";
+    if (stream.match(property)) return "property";
+    if (operators.indexOf(ch) > -1) {
+      stream.next();
+      return "operator";
+    }
+    if (punc.indexOf(ch) > -1) {
+      stream.next();
+      stream.match("..");
+      return "punctuation";
+    }
+    var stringMatch;
+    if (stringMatch = stream.match(/("""|"|')/)) {
+      var tokenize3 = tokenString4.bind(null, stringMatch[0]);
+      state.tokenize.push(tokenize3);
+      return tokenize3(stream, state);
+    }
+    if (stream.match(identifier)) {
+      var ident = stream.current();
+      if (types2.hasOwnProperty(ident)) return "type";
+      if (atoms3.hasOwnProperty(ident)) return "atom";
+      if (keywords5.hasOwnProperty(ident)) {
+        if (definingKeywords.hasOwnProperty(ident))
+          state.prev = "define";
+        return "keyword";
+      }
+      if (prev == "define") return "def";
+      return "variable";
+    }
+    stream.next();
+    return null;
+  }
+  function tokenUntilClosingParen() {
+    var depth = 0;
+    return function(stream, state, prev) {
+      var inner = tokenBase5(stream, state, prev);
+      if (inner == "punctuation") {
+        if (stream.current() == "(") ++depth;
+        else if (stream.current() == ")") {
+          if (depth == 0) {
+            stream.backUp(1);
+            state.tokenize.pop();
+            return state.tokenize[state.tokenize.length - 1](stream, state);
+          } else --depth;
+        }
+      }
+      return inner;
+    };
+  }
+  function tokenString4(openQuote, stream, state) {
+    var singleLine = openQuote.length == 1;
+    var ch, escaped = false;
+    while (ch = stream.peek()) {
+      if (escaped) {
+        stream.next();
+        if (ch == "(") {
+          state.tokenize.push(tokenUntilClosingParen());
+          return "string";
+        }
+        escaped = false;
+      } else if (stream.match(openQuote)) {
+        state.tokenize.pop();
+        return "string";
+      } else {
+        stream.next();
+        escaped = ch == "\\";
+      }
+    }
+    if (singleLine) {
+      state.tokenize.pop();
+    }
+    return "string";
+  }
+  function tokenComment2(stream, state) {
+    var ch;
+    while (ch = stream.next()) {
+      if (ch === "/" && stream.eat("*")) {
+        state.tokenize.push(tokenComment2);
+      } else if (ch === "*" && stream.eat("/")) {
+        state.tokenize.pop();
+        break;
+      }
+    }
+    return "comment";
+  }
+  function Context3(prev, align, indented) {
+    this.prev = prev;
+    this.align = align;
+    this.indented = indented;
+  }
+  function pushContext3(state, stream) {
+    var align = stream.match(/^\s*($|\/[\/\*]|[)}\]])/, false) ? null : stream.column() + 1;
+    state.context = new Context3(state.context, align, state.indented);
+  }
+  function popContext3(state) {
+    if (state.context) {
+      state.indented = state.context.indented;
+      state.context = state.context.prev;
+    }
+  }
+  var swift = {
+    name: "swift",
+    startState: function() {
+      return {
+        prev: null,
+        context: null,
+        indented: 0,
+        tokenize: []
+      };
+    },
+    token: function(stream, state) {
+      var prev = state.prev;
+      state.prev = null;
+      var tokenize3 = state.tokenize[state.tokenize.length - 1] || tokenBase5;
+      var style = tokenize3(stream, state, prev);
+      if (!style || style == "comment") state.prev = prev;
+      else if (!state.prev) state.prev = style;
+      if (style == "punctuation") {
+        var bracket2 = /[\(\[\{]|([\]\)\}])/.exec(stream.current());
+        if (bracket2) (bracket2[1] ? popContext3 : pushContext3)(state, stream);
+      }
+      return style;
+    },
+    indent: function(state, textAfter, iCx) {
+      var cx = state.context;
+      if (!cx) return 0;
+      var closing2 = /^[\]\}\)]/.test(textAfter);
+      if (cx.align != null) return cx.align - (closing2 ? 1 : 0);
+      return cx.indented + (closing2 ? 0 : iCx.unit);
+    },
+    languageData: {
+      indentOnInput: /^\s*[\)\}\]]$/,
+      commentTokens: { line: "//", block: { open: "/*", close: "*/" } },
+      closeBrackets: { brackets: ["(", "[", "{", "'", '"', "`"] }
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/powershell.js
+  function buildRegexp(patterns, options) {
+    options = options || {};
+    var prefix2 = options.prefix !== void 0 ? options.prefix : "^";
+    var suffix2 = options.suffix !== void 0 ? options.suffix : "\\b";
+    for (var i2 = 0; i2 < patterns.length; i2++) {
+      if (patterns[i2] instanceof RegExp) {
+        patterns[i2] = patterns[i2].source;
+      } else {
+        patterns[i2] = patterns[i2].replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
+      }
+    }
+    return new RegExp(prefix2 + "(" + patterns.join("|") + ")" + suffix2, "i");
+  }
+  var notCharacterOrDash = "(?=[^A-Za-z\\d\\-_]|$)";
+  var varNames = /[\w\-:]/;
+  var keywords6 = buildRegexp([
+    /begin|break|catch|continue|data|default|do|dynamicparam/,
+    /else|elseif|end|exit|filter|finally|for|foreach|from|function|if|in/,
+    /param|process|return|switch|throw|trap|try|until|where|while/
+  ], { suffix: notCharacterOrDash });
+  var punctuation2 = /[\[\]{},;`\\\.]|@[({]/;
+  var wordOperators2 = buildRegexp([
+    "f",
+    /b?not/,
+    /[ic]?split/,
+    "join",
+    /is(not)?/,
+    "as",
+    /[ic]?(eq|ne|[gl][te])/,
+    /[ic]?(not)?(like|match|contains)/,
+    /[ic]?replace/,
+    /b?(and|or|xor)/
+  ], { prefix: "-" });
+  var symbolOperators = /[+\-*\/%]=|\+\+|--|\.\.|[+\-*&^%:=!|\/]|<(?!#)|(?!#)>/;
+  var operators2 = buildRegexp([wordOperators2, symbolOperators], { suffix: "" });
+  var numbers = /^((0x[\da-f]+)|((\d+\.\d+|\d\.|\.\d+|\d+)(e[\+\-]?\d+)?))[ld]?([kmgtp]b)?/i;
+  var identifiers = /^[A-Za-z\_][A-Za-z\-\_\d]*\b/;
+  var symbolBuiltins = /[A-Z]:|%|\?/i;
+  var namedBuiltins = buildRegexp([
+    /Add-(Computer|Content|History|Member|PSSnapin|Type)/,
+    /Checkpoint-Computer/,
+    /Clear-(Content|EventLog|History|Host|Item(Property)?|Variable)/,
+    /Compare-Object/,
+    /Complete-Transaction/,
+    /Connect-PSSession/,
+    /ConvertFrom-(Csv|Json|SecureString|StringData)/,
+    /Convert-Path/,
+    /ConvertTo-(Csv|Html|Json|SecureString|Xml)/,
+    /Copy-Item(Property)?/,
+    /Debug-Process/,
+    /Disable-(ComputerRestore|PSBreakpoint|PSRemoting|PSSessionConfiguration)/,
+    /Disconnect-PSSession/,
+    /Enable-(ComputerRestore|PSBreakpoint|PSRemoting|PSSessionConfiguration)/,
+    /(Enter|Exit)-PSSession/,
+    /Export-(Alias|Clixml|Console|Counter|Csv|FormatData|ModuleMember|PSSession)/,
+    /ForEach-Object/,
+    /Format-(Custom|List|Table|Wide)/,
+    new RegExp("Get-(Acl|Alias|AuthenticodeSignature|ChildItem|Command|ComputerRestorePoint|Content|ControlPanelItem|Counter|Credential|Culture|Date|Event|EventLog|EventSubscriber|ExecutionPolicy|FormatData|Help|History|Host|HotFix|Item|ItemProperty|Job|Location|Member|Module|PfxCertificate|Process|PSBreakpoint|PSCallStack|PSDrive|PSProvider|PSSession|PSSessionConfiguration|PSSnapin|Random|Service|TraceSource|Transaction|TypeData|UICulture|Unique|Variable|Verb|WinEvent|WmiObject)"),
+    /Group-Object/,
+    /Import-(Alias|Clixml|Counter|Csv|LocalizedData|Module|PSSession)/,
+    /ImportSystemModules/,
+    /Invoke-(Command|Expression|History|Item|RestMethod|WebRequest|WmiMethod)/,
+    /Join-Path/,
+    /Limit-EventLog/,
+    /Measure-(Command|Object)/,
+    /Move-Item(Property)?/,
+    new RegExp("New-(Alias|Event|EventLog|Item(Property)?|Module|ModuleManifest|Object|PSDrive|PSSession|PSSessionConfigurationFile|PSSessionOption|PSTransportOption|Service|TimeSpan|Variable|WebServiceProxy|WinEvent)"),
+    /Out-(Default|File|GridView|Host|Null|Printer|String)/,
+    /Pause/,
+    /(Pop|Push)-Location/,
+    /Read-Host/,
+    /Receive-(Job|PSSession)/,
+    /Register-(EngineEvent|ObjectEvent|PSSessionConfiguration|WmiEvent)/,
+    /Remove-(Computer|Event|EventLog|Item(Property)?|Job|Module|PSBreakpoint|PSDrive|PSSession|PSSnapin|TypeData|Variable|WmiObject)/,
+    /Rename-(Computer|Item(Property)?)/,
+    /Reset-ComputerMachinePassword/,
+    /Resolve-Path/,
+    /Restart-(Computer|Service)/,
+    /Restore-Computer/,
+    /Resume-(Job|Service)/,
+    /Save-Help/,
+    /Select-(Object|String|Xml)/,
+    /Send-MailMessage/,
+    new RegExp("Set-(Acl|Alias|AuthenticodeSignature|Content|Date|ExecutionPolicy|Item(Property)?|Location|PSBreakpoint|PSDebug|PSSessionConfiguration|Service|StrictMode|TraceSource|Variable|WmiInstance)"),
+    /Show-(Command|ControlPanelItem|EventLog)/,
+    /Sort-Object/,
+    /Split-Path/,
+    /Start-(Job|Process|Service|Sleep|Transaction|Transcript)/,
+    /Stop-(Computer|Job|Process|Service|Transcript)/,
+    /Suspend-(Job|Service)/,
+    /TabExpansion2/,
+    /Tee-Object/,
+    /Test-(ComputerSecureChannel|Connection|ModuleManifest|Path|PSSessionConfigurationFile)/,
+    /Trace-Command/,
+    /Unblock-File/,
+    /Undo-Transaction/,
+    /Unregister-(Event|PSSessionConfiguration)/,
+    /Update-(FormatData|Help|List|TypeData)/,
+    /Use-Transaction/,
+    /Wait-(Event|Job|Process)/,
+    /Where-Object/,
+    /Write-(Debug|Error|EventLog|Host|Output|Progress|Verbose|Warning)/,
+    /cd|help|mkdir|more|oss|prompt/,
+    /ac|asnp|cat|cd|chdir|clc|clear|clhy|cli|clp|cls|clv|cnsn|compare|copy|cp|cpi|cpp|cvpa|dbp|del|diff|dir|dnsn|ebp/,
+    /echo|epal|epcsv|epsn|erase|etsn|exsn|fc|fl|foreach|ft|fw|gal|gbp|gc|gci|gcm|gcs|gdr|ghy|gi|gjb|gl|gm|gmo|gp|gps/,
+    /group|gsn|gsnp|gsv|gu|gv|gwmi|h|history|icm|iex|ihy|ii|ipal|ipcsv|ipmo|ipsn|irm|ise|iwmi|iwr|kill|lp|ls|man|md/,
+    /measure|mi|mount|move|mp|mv|nal|ndr|ni|nmo|npssc|nsn|nv|ogv|oh|popd|ps|pushd|pwd|r|rbp|rcjb|rcsn|rd|rdr|ren|ri/,
+    /rjb|rm|rmdir|rmo|rni|rnp|rp|rsn|rsnp|rujb|rv|rvpa|rwmi|sajb|sal|saps|sasv|sbp|sc|select|set|shcm|si|sl|sleep|sls/,
+    /sort|sp|spjb|spps|spsv|start|sujb|sv|swmi|tee|trcm|type|where|wjb|write/
+  ], { prefix: "", suffix: "" });
+  var variableBuiltins = buildRegexp([
+    /[$?^_]|Args|ConfirmPreference|ConsoleFileName|DebugPreference|Error|ErrorActionPreference|ErrorView|ExecutionContext/,
+    /FormatEnumerationLimit|Home|Host|Input|MaximumAliasCount|MaximumDriveCount|MaximumErrorCount|MaximumFunctionCount/,
+    /MaximumHistoryCount|MaximumVariableCount|MyInvocation|NestedPromptLevel|OutputEncoding|Pid|Profile|ProgressPreference/,
+    /PSBoundParameters|PSCommandPath|PSCulture|PSDefaultParameterValues|PSEmailServer|PSHome|PSScriptRoot|PSSessionApplicationName/,
+    /PSSessionConfigurationName|PSSessionOption|PSUICulture|PSVersionTable|Pwd|ShellId|StackTrace|VerbosePreference/,
+    /WarningPreference|WhatIfPreference/,
+    /Event|EventArgs|EventSubscriber|Sender/,
+    /Matches|Ofs|ForEach|LastExitCode|PSCmdlet|PSItem|PSSenderInfo|This/,
+    /true|false|null/
+  ], { prefix: "\\$", suffix: "" });
+  var builtins3 = buildRegexp([symbolBuiltins, namedBuiltins, variableBuiltins], { suffix: notCharacterOrDash });
+  var grammar = {
+    keyword: keywords6,
+    number: numbers,
+    operator: operators2,
+    builtin: builtins3,
+    punctuation: punctuation2,
+    variable: identifiers
+  };
+  function tokenBase6(stream, state) {
+    var parent = state.returnStack[state.returnStack.length - 1];
+    if (parent && parent.shouldReturnFrom(state)) {
+      state.tokenize = parent.tokenize;
+      state.returnStack.pop();
+      return state.tokenize(stream, state);
+    }
+    if (stream.eatSpace()) {
+      return null;
+    }
+    if (stream.eat("(")) {
+      state.bracketNesting += 1;
+      return "punctuation";
+    }
+    if (stream.eat(")")) {
+      state.bracketNesting -= 1;
+      return "punctuation";
+    }
+    for (var key in grammar) {
+      if (stream.match(grammar[key])) {
+        return key;
+      }
+    }
+    var ch = stream.next();
+    if (ch === "'") {
+      return tokenSingleQuoteString(stream, state);
+    }
+    if (ch === "$") {
+      return tokenVariable(stream, state);
+    }
+    if (ch === '"') {
+      return tokenDoubleQuoteString(stream, state);
+    }
+    if (ch === "<" && stream.eat("#")) {
+      state.tokenize = tokenComment3;
+      return tokenComment3(stream, state);
+    }
+    if (ch === "#") {
+      stream.skipToEnd();
+      return "comment";
+    }
+    if (ch === "@") {
+      var quoteMatch = stream.eat(/["']/);
+      if (quoteMatch && stream.eol()) {
+        state.tokenize = tokenMultiString;
+        state.startQuote = quoteMatch[0];
+        return tokenMultiString(stream, state);
+      } else if (stream.eol()) {
+        return "error";
+      } else if (stream.peek().match(/[({]/)) {
+        return "punctuation";
+      } else if (stream.peek().match(varNames)) {
+        return tokenVariable(stream, state);
+      }
+    }
+    return "error";
+  }
+  function tokenSingleQuoteString(stream, state) {
+    var ch;
+    while ((ch = stream.peek()) != null) {
+      stream.next();
+      if (ch === "'" && !stream.eat("'")) {
+        state.tokenize = tokenBase6;
+        return "string";
+      }
+    }
+    return "error";
+  }
+  function tokenDoubleQuoteString(stream, state) {
+    var ch;
+    while ((ch = stream.peek()) != null) {
+      if (ch === "$") {
+        state.tokenize = tokenStringInterpolation;
+        return "string";
+      }
+      stream.next();
+      if (ch === "`") {
+        stream.next();
+        continue;
+      }
+      if (ch === '"' && !stream.eat('"')) {
+        state.tokenize = tokenBase6;
+        return "string";
+      }
+    }
+    return "error";
+  }
+  function tokenStringInterpolation(stream, state) {
+    return tokenInterpolation2(stream, state, tokenDoubleQuoteString);
+  }
+  function tokenMultiStringReturn(stream, state) {
+    state.tokenize = tokenMultiString;
+    state.startQuote = '"';
+    return tokenMultiString(stream, state);
+  }
+  function tokenHereStringInterpolation(stream, state) {
+    return tokenInterpolation2(stream, state, tokenMultiStringReturn);
+  }
+  function tokenInterpolation2(stream, state, parentTokenize) {
+    if (stream.match("$(")) {
+      var savedBracketNesting = state.bracketNesting;
+      state.returnStack.push({
+        /*jshint loopfunc:true */
+        shouldReturnFrom: function(state2) {
+          return state2.bracketNesting === savedBracketNesting;
+        },
+        tokenize: parentTokenize
+      });
+      state.tokenize = tokenBase6;
+      state.bracketNesting += 1;
+      return "punctuation";
+    } else {
+      stream.next();
+      state.returnStack.push({
+        shouldReturnFrom: function() {
+          return true;
+        },
+        tokenize: parentTokenize
+      });
+      state.tokenize = tokenVariable;
+      return state.tokenize(stream, state);
+    }
+  }
+  function tokenComment3(stream, state) {
+    var maybeEnd = false, ch;
+    while ((ch = stream.next()) != null) {
+      if (maybeEnd && ch == ">") {
+        state.tokenize = tokenBase6;
+        break;
+      }
+      maybeEnd = ch === "#";
+    }
+    return "comment";
+  }
+  function tokenVariable(stream, state) {
+    var ch = stream.peek();
+    if (stream.eat("{")) {
+      state.tokenize = tokenVariableWithBraces;
+      return tokenVariableWithBraces(stream, state);
+    } else if (ch != void 0 && ch.match(varNames)) {
+      stream.eatWhile(varNames);
+      state.tokenize = tokenBase6;
+      return "variable";
+    } else {
+      state.tokenize = tokenBase6;
+      return "error";
+    }
+  }
+  function tokenVariableWithBraces(stream, state) {
+    var ch;
+    while ((ch = stream.next()) != null) {
+      if (ch === "}") {
+        state.tokenize = tokenBase6;
+        break;
+      }
+    }
+    return "variable";
+  }
+  function tokenMultiString(stream, state) {
+    var quote = state.startQuote;
+    if (stream.sol() && stream.match(new RegExp(quote + "@"))) {
+      state.tokenize = tokenBase6;
+    } else if (quote === '"') {
+      while (!stream.eol()) {
+        var ch = stream.peek();
+        if (ch === "$") {
+          state.tokenize = tokenHereStringInterpolation;
+          return "string";
+        }
+        stream.next();
+        if (ch === "`") {
+          stream.next();
+        }
+      }
+    } else {
+      stream.skipToEnd();
+    }
+    return "string";
+  }
+  var powerShell = {
+    name: "powershell",
+    startState: function() {
+      return {
+        returnStack: [],
+        bracketNesting: 0,
+        tokenize: tokenBase6
+      };
+    },
+    token: function(stream, state) {
+      return state.tokenize(stream, state);
+    },
+    languageData: {
+      commentTokens: { line: "#", block: { open: "<#", close: "#>" } }
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/diff.js
+  var TOKEN_NAMES = {
+    "+": "inserted",
+    "-": "deleted",
+    "@": "meta"
+  };
+  var diff = {
+    name: "diff",
+    token: function(stream) {
+      var tw_pos = stream.string.search(/[\t ]+?$/);
+      if (!stream.sol() || tw_pos === 0) {
+        stream.skipToEnd();
+        return ("error " + (TOKEN_NAMES[stream.string.charAt(0)] || "")).replace(/ $/, "");
+      }
+      var token_name = TOKEN_NAMES[stream.peek()] || stream.skipToEnd();
+      if (tw_pos === -1) {
+        stream.skipToEnd();
+      } else {
+        stream.pos = tw_pos;
+      }
+      return token_name;
+    }
+  };
+
+  // node_modules/@codemirror/legacy-modes/mode/dockerfile.js
+  var from = "from";
+  var fromRegex = new RegExp("^(\\s*)\\b(" + from + ")\\b", "i");
+  var shells = ["run", "cmd", "entrypoint", "shell"];
+  var shellsAsArrayRegex = new RegExp("^(\\s*)(" + shells.join("|") + ")(\\s+\\[)", "i");
+  var expose = "expose";
+  var exposeRegex = new RegExp("^(\\s*)(" + expose + ")(\\s+)", "i");
+  var others = [
+    "arg",
+    "from",
+    "maintainer",
+    "label",
+    "env",
+    "add",
+    "copy",
+    "volume",
+    "user",
+    "workdir",
+    "onbuild",
+    "stopsignal",
+    "healthcheck",
+    "shell"
+  ];
+  var instructions = [from, expose].concat(shells).concat(others);
+  var instructionRegex = "(" + instructions.join("|") + ")";
+  var instructionOnlyLine = new RegExp("^(\\s*)" + instructionRegex + "(\\s*)(#.*)?$", "i");
+  var instructionWithArguments = new RegExp("^(\\s*)" + instructionRegex + "(\\s+)", "i");
+  var dockerFile = simpleMode({
+    start: [
+      // Block comment: This is a line starting with a comment
+      {
+        regex: /^\s*#.*$/,
+        sol: true,
+        token: "comment"
+      },
+      {
+        regex: fromRegex,
+        token: [null, "keyword"],
+        sol: true,
+        next: "from"
+      },
+      // Highlight an instruction without any arguments (for convenience)
+      {
+        regex: instructionOnlyLine,
+        token: [null, "keyword", null, "error"],
+        sol: true
+      },
+      {
+        regex: shellsAsArrayRegex,
+        token: [null, "keyword", null],
+        sol: true,
+        next: "array"
+      },
+      {
+        regex: exposeRegex,
+        token: [null, "keyword", null],
+        sol: true,
+        next: "expose"
+      },
+      // Highlight an instruction followed by arguments
+      {
+        regex: instructionWithArguments,
+        token: [null, "keyword", null],
+        sol: true,
+        next: "arguments"
+      },
+      {
+        regex: /./,
+        token: null
+      }
+    ],
+    from: [
+      {
+        regex: /\s*$/,
+        token: null,
+        next: "start"
+      },
+      {
+        // Line comment without instruction arguments is an error
+        regex: /(\s*)(#.*)$/,
+        token: [null, "error"],
+        next: "start"
+      },
+      {
+        regex: /(\s*\S+\s+)(as)/i,
+        token: [null, "keyword"],
+        next: "start"
+      },
+      // Fail safe return to start
+      {
+        token: null,
+        next: "start"
+      }
+    ],
+    single: [
+      {
+        regex: /(?:[^\\']|\\.)/,
+        token: "string"
+      },
+      {
+        regex: /'/,
+        token: "string",
+        pop: true
+      }
+    ],
+    double: [
+      {
+        regex: /(?:[^\\"]|\\.)/,
+        token: "string"
+      },
+      {
+        regex: /"/,
+        token: "string",
+        pop: true
+      }
+    ],
+    array: [
+      {
+        regex: /\]/,
+        token: null,
+        next: "start"
+      },
+      {
+        regex: /"(?:[^\\"]|\\.)*"?/,
+        token: "string"
+      }
+    ],
+    expose: [
+      {
+        regex: /\d+$/,
+        token: "number",
+        next: "start"
+      },
+      {
+        regex: /[^\d]+$/,
+        token: null,
+        next: "start"
+      },
+      {
+        regex: /\d+/,
+        token: "number"
+      },
+      {
+        regex: /[^\d]+/,
+        token: null
+      },
+      // Fail safe return to start
+      {
+        token: null,
+        next: "start"
+      }
+    ],
+    arguments: [
+      {
+        regex: /^\s*#.*$/,
+        sol: true,
+        token: "comment"
+      },
+      {
+        regex: /"(?:[^\\"]|\\.)*"?$/,
+        token: "string",
+        next: "start"
+      },
+      {
+        regex: /"/,
+        token: "string",
+        push: "double"
+      },
+      {
+        regex: /'(?:[^\\']|\\.)*'?$/,
+        token: "string",
+        next: "start"
+      },
+      {
+        regex: /'/,
+        token: "string",
+        push: "single"
+      },
+      {
+        regex: /[^#"']+[\\`]$/,
+        token: null
+      },
+      {
+        regex: /[^#"']+$/,
+        token: null,
+        next: "start"
+      },
+      {
+        regex: /[^#"']+/,
+        token: null
+      },
+      // Fail safe return to start
+      {
+        token: null,
+        next: "start"
+      }
+    ],
+    languageData: {
+      commentTokens: { line: "#" }
+    }
+  });
+
+  // node_modules/@codemirror/legacy-modes/mode/cmake.js
+  var variable_regex = /({)?[a-zA-Z0-9_]+(})?/;
+  function tokenString5(stream, state) {
+    var current, prev, found_var = false;
+    while (!stream.eol() && (current = stream.next()) != state.pending) {
+      if (current === "$" && prev != "\\" && state.pending == '"') {
+        found_var = true;
+        break;
+      }
+      prev = current;
+    }
+    if (found_var) {
+      stream.backUp(1);
+    }
+    if (current == state.pending) {
+      state.continueString = false;
+    } else {
+      state.continueString = true;
+    }
+    return "string";
+  }
+  function tokenize2(stream, state) {
+    var ch = stream.next();
+    if (ch === "$") {
+      if (stream.match(variable_regex)) {
+        return "variableName.special";
+      }
+      return "variable";
+    }
+    if (state.continueString) {
+      stream.backUp(1);
+      return tokenString5(stream, state);
+    }
+    if (stream.match(/(\s+)?\w+\(/) || stream.match(/(\s+)?\w+\ \(/)) {
+      stream.backUp(1);
+      return "def";
+    }
+    if (ch == "#") {
+      stream.skipToEnd();
+      return "comment";
+    }
+    if (ch == "'" || ch == '"') {
+      state.pending = ch;
+      return tokenString5(stream, state);
+    }
+    if (ch == "(" || ch == ")") {
+      return "bracket";
+    }
+    if (ch.match(/[0-9]/)) {
+      return "number";
+    }
+    stream.eatWhile(/[\w-]/);
+    return null;
+  }
+  var cmake = {
+    name: "cmake",
+    startState: function() {
+      var state = {};
+      state.inDefinition = false;
+      state.inInclude = false;
+      state.continueString = false;
+      state.pending = false;
+      return state;
+    },
+    token: function(stream, state) {
+      if (stream.eatSpace()) return null;
+      return tokenize2(stream, state);
+    }
+  };
+
+  // build/cm-code.js
+  var MODES = [
+    [python, "py pyw"],
+    [shell, "sh bash zsh fish env mk makefile"],
+    [javascript, "js mjs cjs jsx"],
+    [typescript, "ts tsx"],
+    [json, "json jsonc"],
+    [standardSQL, "sql"],
+    [yaml, "yaml yml"],
+    [toml, "toml"],
+    [properties, "ini conf cfg cnf properties service timer desktop"],
+    [html, "html htm vue"],
+    [xml, "xml"],
+    [css, "css"],
+    [sCSS, "scss"],
+    [less, "less"],
+    [c, "c h"],
+    [cpp, "cc cpp hpp cxx"],
+    [java, "java gradle"],
+    [csharp, "cs"],
+    [kotlin, "kt"],
+    [go, "go"],
+    [rust, "rs"],
+    [ruby, "rb gemfile vagrantfile"],
+    [perl, "pl pm"],
+    [lua, "lua"],
+    [r, "r"],
+    [swift, "swift"],
+    [powerShell, "ps1 psm1"],
+    [diff, "diff patch"],
+    [dockerFile, "dockerfile containerfile"],
+    [cmake, "cmake"]
+  ];
+  var BY_EXT = new Map(MODES.flatMap(([m, names]) => names.split(" ").map((n) => [n, m])));
+  var extOf = (name2) => {
+    const n = String(name2).toLowerCase(), i2 = n.lastIndexOf(".");
+    return i2 > 0 ? n.slice(i2 + 1) : n;
+  };
+  var colours = tagHighlighter([
+    { tag: tags.comment, class: "cm-hl-comment" },
+    { tag: tags.keyword, class: "cm-hl-keyword" },
+    { tag: tags.tagName, class: "cm-hl-keyword" },
+    { tag: [tags.string, tags.special(tags.string), tags.regexp], class: "cm-hl-string" },
+    { tag: tags.number, class: "cm-hl-number" },
+    { tag: [tags.atom, tags.bool, tags.null], class: "cm-hl-atom" },
+    { tag: [tags.definition(tags.variableName), tags.modifier], class: "cm-hl-def" },
+    { tag: tags.standard(tags.variableName), class: "cm-hl-builtin" },
+    { tag: [tags.meta, tags.processingInstruction], class: "cm-hl-meta" },
+    { tag: [tags.propertyName, tags.attributeName], class: "cm-hl-property" },
+    { tag: tags.typeName, class: "cm-hl-type" },
+    { tag: tags.special(tags.variableName), class: "cm-hl-var2" },
+    { tag: tags.inserted, class: "cm-hl-string" },
+    { tag: tags.deleted, class: "cm-hl-atom" }
+  ]);
+  function unitOf(text, name2) {
+    const m = text.slice(0, 2e4).match(/^(\t| {2,8})(?=\S)/m);
+    if (m) return m[1];
+    const e = extOf(name2);
+    return /^(go|mk|makefile)$/.test(e) ? "	" : /^(js|mjs|cjs|jsx|ts|tsx|json|jsonc|ya?ml|html?|css|scss|less|xml|vue|rb)$/.test(e) ? "  " : "    ";
+  }
+  var tabKey = {
+    key: "Tab",
+    shift: indentLess,
+    run(view) {
+      const { state } = view;
+      if (state.selection.ranges.some((x) => !x.empty)) return indentMore(view);
+      const unit = state.facet(indentUnit);
+      view.dispatch(state.changeByRange((x) => {
+        const line = state.doc.lineAt(x.head), n = unit === "	" ? 1 : unit.length - (x.head - line.from) % unit.length;
+        const insert2 = unit === "	" ? "	" : " ".repeat(n);
+        return { changes: { from: x.head, insert: insert2 }, range: EditorSelection.cursor(x.head + insert2.length) };
+      }), { userEvent: "input", scrollIntoView: true });
+      return true;
+    }
+  };
+  function createCodeEditor(parent, { onEdit, onState, labels }) {
+    const panel = (view2) => {
+      const dom = document.createElement("div");
+      dom.className = "code-search";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.spellcheck = false;
+      input.setAttribute("main-field", "true");
+      const btn = (text, title, run) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = text;
+        b.title = title;
+        b.addEventListener("click", () => {
+          run(view2);
+        });
+        return b;
+      };
+      const L = labels();
+      input.placeholder = L.find;
+      input.value = getSearchQuery(view2.state).search;
+      input.addEventListener("input", () => {
+        view2.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: input.value, literal: true })) });
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          (e.shiftKey ? findPrevious : findNext)(view2);
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          closeSearchPanel(view2);
+          view2.focus();
+        }
+      });
+      dom.append(input, btn("\u2191", L.prev, findPrevious), btn("\u2193", L.next, findNext), btn("\u2715", "", (v) => {
+        closeSearchPanel(v);
+        v.focus();
+      }));
+      return { dom, top: true, mount: () => input.select() };
+    };
+    const makeState = (text, name2, { readOnly: readOnly2 = false, anchor = 0 } = {}) => {
+      const n = (text.match(/\n/g) || []).length, crlf = (text.match(/\r\n/g) || []).length;
+      const sep = crlf && crlf === n && !/\r(?!\n)/.test(text) ? "\r\n" : "\n";
+      const mode = BY_EXT.get(extOf(name2)), unit = unitOf(text, name2);
+      let state = EditorState.create({ doc: text, extensions: [
+        EditorState.lineSeparator.of(sep),
+        EditorView.clipboardInputFilter.of((s) => s.replace(/\r\n?|\n/g, sep)),
+        EditorState.readOnly.of(readOnly2),
+        lineNumbers(),
+        history(),
+        drawSelection(),
+        highlightActiveLine(),
+        highlightActiveLineGutter(),
+        bracketMatching(),
+        indentUnit.of(unit),
+        EditorState.tabSize.of(unit === "	" ? 4 : unit.length),
+        mode ? StreamLanguage.define(mode) : [],
+        syntaxHighlighting(colours),
+        search({ top: true, createPanel: panel }),
+        keymap.of([tabKey, ...searchKeymap.filter((k) => k.key === "F3" || k.key === "Mod-g"), ...historyKeymap, ...defaultKeymap]),
+        EditorView.contentAttributes.of({ spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
+        EditorView.updateListener.of((u) => {
+          onState(u.state);
+          if (u.docChanged) onEdit();
+        })
+      ] });
+      if (anchor) state = state.update({ selection: { anchor: Math.min(anchor, state.doc.length) } }).state;
+      return state;
+    };
+    const view = new EditorView({ parent, state: makeState("", "") });
+    return { view, makeState, textOf: (state) => state.sliceDoc(), find: () => openSearchPanel(view) };
+  }
+
   // build/cm-entry.js
   var insertTabOrIndent = {
     key: "Tab",
     run: (view) => {
       const { state } = view;
-      const multiLine = state.selection.ranges.some((r) => r.from !== r.to && state.doc.lineAt(r.from).number !== state.doc.lineAt(r.to).number);
+      const multiLine = state.selection.ranges.some((r2) => r2.from !== r2.to && state.doc.lineAt(r2.from).number !== state.doc.lineAt(r2.to).number);
       if (multiLine) return indentMore(view);
       view.dispatch(state.update(state.replaceSelection("	"), { scrollIntoView: true, userEvent: "input" }));
       return true;
@@ -19702,8 +28232,8 @@
     const out = [];
     for (const p of oldPos) {
       let touched = false;
-      for (const r of changedOld) {
-        if (p >= r[0] && p <= r[1]) {
+      for (const r2 of changedOld) {
+        if (p >= r2[0] && p <= r2[1]) {
           touched = true;
           break;
         }
@@ -19731,52 +28261,52 @@
     }
     return builder.finish();
   }
-  function inlineNode(c) {
-    if (c.nodeType === 3) return c.textContent.replace(/\s+/g, " ");
-    if (c.nodeType !== 1) return "";
-    const tag = c.tagName.toLowerCase();
+  function inlineNode(c2) {
+    if (c2.nodeType === 3) return c2.textContent.replace(/\s+/g, " ");
+    if (c2.nodeType !== 1) return "";
+    const tag = c2.tagName.toLowerCase();
     if (tag === "br") return "\n";
-    if (tag === "strong" || tag === "b") return "**" + mdInline(c).trim() + "**";
-    if (tag === "em" || tag === "i") return "*" + mdInline(c).trim() + "*";
-    if (tag === "code") return "`" + c.textContent + "`";
+    if (tag === "strong" || tag === "b") return "**" + mdInline(c2).trim() + "**";
+    if (tag === "em" || tag === "i") return "*" + mdInline(c2).trim() + "*";
+    if (tag === "code") return "`" + c2.textContent + "`";
     if (tag === "a") {
-      const h = c.getAttribute("href") || "";
-      const t2 = mdInline(c).trim();
+      const h = c2.getAttribute("href") || "";
+      const t2 = mdInline(c2).trim();
       return h ? "[" + t2 + "](" + h + ")" : t2;
     }
-    if (tag === "del" || tag === "s") return "~~" + mdInline(c).trim() + "~~";
-    return mdInline(c);
+    if (tag === "del" || tag === "s") return "~~" + mdInline(c2).trim() + "~~";
+    return mdInline(c2);
   }
   function mdInline(node) {
     let out = "";
-    node.childNodes.forEach((c) => {
-      out += inlineNode(c);
+    node.childNodes.forEach((c2) => {
+      out += inlineNode(c2);
     });
     return out;
   }
   function mdBlocks(node, indent) {
     indent = indent || "";
     const parts = [];
-    node.childNodes.forEach((c) => {
-      if (c.nodeType === 3) {
-        const t2 = c.textContent.replace(/\s+/g, " ").trim();
+    node.childNodes.forEach((c2) => {
+      if (c2.nodeType === 3) {
+        const t2 = c2.textContent.replace(/\s+/g, " ").trim();
         if (t2) parts.push(indent + t2);
         return;
       }
-      if (c.nodeType !== 1) return;
-      const tag = c.tagName.toLowerCase();
-      if (/^h[1-6]$/.test(tag)) parts.push(indent + "#".repeat(+tag[1]) + " " + mdInline(c).trim());
-      else if (tag === "p") parts.push(indent + mdInline(c).trim());
+      if (c2.nodeType !== 1) return;
+      const tag = c2.tagName.toLowerCase();
+      if (/^h[1-6]$/.test(tag)) parts.push(indent + "#".repeat(+tag[1]) + " " + mdInline(c2).trim());
+      else if (tag === "p") parts.push(indent + mdInline(c2).trim());
       else if (tag === "br") {
       } else if (tag === "hr") parts.push(indent + "---");
-      else if (tag === "blockquote") parts.push(mdBlocks(c, indent + "> "));
+      else if (tag === "blockquote") parts.push(mdBlocks(c2, indent + "> "));
       else if (tag === "pre") {
-        const code2 = c.textContent.replace(/\n$/, "");
+        const code2 = c2.textContent.replace(/\n$/, "");
         parts.push(indent + "```\n" + code2.split("\n").map((l) => indent + l).join("\n") + "\n" + indent + "```");
       } else if (tag === "ul" || tag === "ol") {
         const items = [];
         let n = 1;
-        c.childNodes.forEach((li) => {
+        c2.childNodes.forEach((li) => {
           if (li.nodeType === 1 && li.tagName.toLowerCase() === "li") {
             const marker = tag === "ol" ? n++ + ". " : "- ";
             const nested = [];
@@ -19792,7 +28322,7 @@
         if (items.length) parts.push(items.join("\n"));
       } else if (tag === "table") {
         const rows = [];
-        c.querySelectorAll("tr").forEach((tr) => {
+        c2.querySelectorAll("tr").forEach((tr) => {
           const cells = [];
           tr.querySelectorAll("th,td").forEach((td) => cells.push(mdInline(td).trim().replace(/\\/g, "\\\\").replace(/\|/g, "\\|")));
           rows.push("| " + cells.join(" | ") + " |");
@@ -19802,17 +28332,17 @@
           rows.splice(1, 0, "| " + Array(ncol).fill("---").join(" | ") + " |");
           parts.push(indent + rows.join("\n" + indent));
         }
-      } else parts.push(mdBlocks(c, indent));
+      } else parts.push(mdBlocks(c2, indent));
     });
     return parts.filter((p) => p !== "").join("\n\n");
   }
-  function htmlToMarkdown(html) {
-    const doc2 = new DOMParser().parseFromString(html, "text/html");
+  function htmlToMarkdown(html2) {
+    const doc2 = new DOMParser().parseFromString(html2, "text/html");
     return mdBlocks(doc2.body, "").replace(/\n{3,}/g, "\n\n").trim();
   }
-  function looksFlattened(text, html) {
+  function looksFlattened(text, html2) {
     const nl = (text.match(/\n/g) || []).length;
-    const blocks = (html.match(/<(p|li|tr|h[1-6]|pre|blockquote|div)[\s>]/gi) || []).length;
+    const blocks = (html2.match(/<(p|li|tr|h[1-6]|pre|blockquote|div)[\s>]/gi) || []).length;
     return blocks >= 3 && nl < blocks * 0.5;
   }
   var pasteNormalize = EditorView.domEventHandlers({
@@ -19820,12 +28350,12 @@
       const cd = event.clipboardData;
       if (!cd) return false;
       const text = cd.getData("text/plain") || "";
-      const html = cd.getData("text/html") || "";
+      const html2 = cd.getData("text/html") || "";
       _lastClipboardText = text.length <= 2e6 ? text : "";
       let insert2 = null;
-      if (html && html.length < 4e6 && looksFlattened(text, html)) {
+      if (html2 && html2.length < 4e6 && looksFlattened(text, html2)) {
         try {
-          const md = htmlToMarkdown(html);
+          const md = htmlToMarkdown(html2);
           if (md) insert2 = md;
         } catch (_) {
         }
@@ -19836,7 +28366,7 @@
       const spec = view.state.replaceSelection(insert2);
       view.dispatch({ ...spec, annotations: Transaction.userEvent.of("input.paste"), scrollIntoView: true });
       try {
-        window.inkwell && window.inkwell.debugLog && window.inkwell.debugLog("PASTE handler " + Math.round(performance.now() - _t0) + "ms insertLen=" + insert2.length + " htmlLen=" + html.length + " path=" + (html && html.length < 4e6 && looksFlattened(text, html) ? "html" : "text"));
+        window.inkwell && window.inkwell.debugLog && window.inkwell.debugLog("PASTE handler " + Math.round(performance.now() - _t0) + "ms insertLen=" + insert2.length + " htmlLen=" + html2.length + " path=" + (html2 && html2.length < 4e6 && looksFlattened(text, html2) ? "html" : "text"));
       } catch (_) {
       }
       return true;
@@ -19887,12 +28417,12 @@
       return true;
     }
   };
-  function tryFenceAutoClose(view, from, to, text) {
+  function tryFenceAutoClose(view, from2, to, text) {
     if (text !== "`") return false;
     const { state } = view;
-    const line = state.doc.lineAt(from);
+    const line = state.doc.lineAt(from2);
     if (to !== line.to) return false;
-    const m = line.text.slice(0, from - line.from).match(/^(\s*)``$/);
+    const m = line.text.slice(0, from2 - line.from).match(/^(\s*)``$/);
     if (!m) return false;
     let fencesBefore = 0;
     for (let ln = 1; ln < line.number; ln++) if (FENCE_RE.test(state.doc.line(ln).text)) fencesBefore++;
@@ -19902,14 +28432,14 @@
     const block = indent + "```\n" + indent + "\n" + indent + "```";
     const midPos = fenceStart + 2 * indent.length + 4;
     view.dispatch({
-      changes: { from: fenceStart, to: from, insert: block },
+      changes: { from: fenceStart, to: from2, insert: block },
       selection: { anchor: midPos },
       annotations: Transaction.userEvent.of("input"),
       scrollIntoView: true
     });
     return true;
   }
-  var fenceAutoClose = EditorView.inputHandler.of((view, from, to, text) => tryFenceAutoClose(view, from, to, text));
+  var fenceAutoClose = EditorView.inputHandler.of((view, from2, to, text) => tryFenceAutoClose(view, from2, to, text));
   var setSearchQ = StateEffect.define();
   var searchHit = Decoration.mark({ class: "cm-search-hit" });
   var searchCur = Decoration.mark({ class: "cm-search-hit cm-search-current" });
@@ -19958,11 +28488,11 @@
   var tableLineDeco = Decoration.line({ class: "cm-mdtable" });
   function _tableSplitRow(line) {
     const s = line.trim().replace(/^\|/, "").replace(/\|$/, "");
-    return s.split(/(?<!\\)\|/).map((c) => c.trim());
+    return s.split(/(?<!\\)\|/).map((c2) => c2.trim());
   }
   function _isTableSep(line) {
     const cells = _tableSplitRow(line);
-    return cells.length > 0 && cells.every((c) => /^:?-+:?$/.test(c));
+    return cells.length > 0 && cells.every((c2) => /^:?-+:?$/.test(c2));
   }
   function _tableBlockAt(doc2, ln) {
     const n = doc2.lines;
@@ -19978,53 +28508,53 @@
   function _alignParts(lines) {
     const rows = lines.map(_tableSplitRow);
     const sepIdx = 1;
-    let ncol = Math.max(...rows.map((r) => r.length));
+    let ncol = Math.max(...rows.map((r2) => r2.length));
     while (ncol > 1) {
-      const c = ncol - 1;
-      let empty = true;
-      for (let r = 0; r < rows.length; r++) {
-        if (r === sepIdx) continue;
-        if ((rows[r][c] || "").trim() !== "") {
-          empty = false;
+      const c2 = ncol - 1;
+      let empty2 = true;
+      for (let r2 = 0; r2 < rows.length; r2++) {
+        if (r2 === sepIdx) continue;
+        if ((rows[r2][c2] || "").trim() !== "") {
+          empty2 = false;
           break;
         }
       }
-      if (!empty) break;
+      if (!empty2) break;
       ncol--;
     }
-    for (let r = 0; r < rows.length; r++) if (rows[r].length > ncol) rows[r] = rows[r].slice(0, ncol);
+    for (let r2 = 0; r2 < rows.length; r2++) if (rows[r2].length > ncol) rows[r2] = rows[r2].slice(0, ncol);
     const sep = rows[sepIdx] || [];
     const aligns = [];
-    for (let c = 0; c < ncol; c++) {
-      const t2 = (sep[c] || "").trim();
-      const l = t2.startsWith(":"), r = t2.endsWith(":");
-      aligns[c] = l && r ? "c" : r ? "r" : l ? "l" : "";
+    for (let c2 = 0; c2 < ncol; c2++) {
+      const t2 = (sep[c2] || "").trim();
+      const l = t2.startsWith(":"), r2 = t2.endsWith(":");
+      aligns[c2] = l && r2 ? "c" : r2 ? "r" : l ? "l" : "";
     }
     const widths = [];
-    for (let c = 0; c < ncol; c++) {
-      let w = Math.max(3, 1 + (aligns[c] === "c" ? 2 : aligns[c] ? 1 : 0));
-      for (let r = 0; r < rows.length; r++) {
-        if (r === sepIdx) continue;
-        const cell = rows[r][c] || "";
+    for (let c2 = 0; c2 < ncol; c2++) {
+      let w = Math.max(3, 1 + (aligns[c2] === "c" ? 2 : aligns[c2] ? 1 : 0));
+      for (let r2 = 0; r2 < rows.length; r2++) {
+        if (r2 === sepIdx) continue;
+        const cell = rows[r2][c2] || "";
         if (cell.length > w) w = cell.length;
       }
-      widths[c] = w;
+      widths[c2] = w;
     }
     const center = (s, w) => {
       const t2 = w - s.length, l = Math.floor(t2 / 2);
       return " ".repeat(Math.max(0, l)) + s + " ".repeat(Math.max(0, t2 - l));
     };
-    const out = rows.map((r, ri) => {
+    const out = rows.map((r2, ri) => {
       const fields = [];
-      for (let c = 0; c < ncol; c++) {
-        const w = widths[c];
+      for (let c2 = 0; c2 < ncol; c2++) {
+        const w = widths[c2];
         if (ri === sepIdx) {
-          const a = aligns[c];
+          const a = aligns[c2];
           let body = a === "c" ? ":" + "-".repeat(Math.max(1, w - 2)) + ":" : a === "r" ? "-".repeat(Math.max(1, w - 1)) + ":" : a === "l" ? ":" + "-".repeat(Math.max(1, w - 1)) : "-".repeat(w);
           fields.push(body.length < w ? body.padEnd(w, "-") : body.slice(0, w));
         } else {
-          let cell = r[c] || "";
-          const a = aligns[c];
+          let cell = r2[c2] || "";
+          const a = aligns[c2];
           cell = a === "r" ? cell.padStart(w) : a === "c" ? center(cell, w) : cell.padEnd(w);
           fields.push(cell);
         }
@@ -20095,8 +28625,8 @@
           }
           if (parts) {
             const newText = parts.out.join("\n");
-            const from = doc2.line(b.from).from, to = doc2.line(b.to).to;
-            if (doc2.sliceString(from, to) !== newText) changes.push({ from, to, insert: newText });
+            const from2 = doc2.line(b.from).from, to = doc2.line(b.to).to;
+            if (doc2.sliceString(from2, to) !== newText) changes.push({ from: from2, to, insert: newText });
           }
         }
         ln = b.to + 1;
@@ -20148,8 +28678,8 @@
             return;
           }
           const newText = parts.out.join("\n");
-          const from = doc2.line(fromLn).from, to = doc2.line(toLn).to;
-          if (doc2.sliceString(from, to) === newText) return;
+          const from2 = doc2.line(fromLn).from, to = doc2.line(toLn).to;
+          if (doc2.sliceString(from2, to) === newText) return;
           let newCaret = null;
           try {
             const head = view.state.selection.main.head;
@@ -20157,19 +28687,19 @@
             if (hl.number >= fromLn && hl.number <= toLn) {
               const R = hl.number - fromLn;
               const rco = _caretRCO(hl.text, head - hl.from, parts.widths.length);
-              const lens = (parts.cells[R] || []).map((c) => (c || "").length);
+              const lens = (parts.cells[R] || []).map((c2) => (c2 || "").length);
               while (lens.length < parts.widths.length) lens.push(0);
               if (R === 1) for (let i2 = 0; i2 < lens.length; i2++) lens[i2] = parts.widths[i2];
               const col = _colInAligned(parts.widths, parts.aligns, lens, rco.C, rco.O);
               let off = 0;
-              for (let r = 0; r < R; r++) off += parts.out[r].length + 1;
-              newCaret = from + off + col;
+              for (let r2 = 0; r2 < R; r2++) off += parts.out[r2].length + 1;
+              newCaret = from2 + off + col;
             }
           } catch (_) {
             newCaret = null;
           }
-          const tr = { changes: { from, to, insert: newText } };
-          if (newCaret != null) tr.selection = { anchor: Math.max(from, Math.min(newCaret, from + newText.length)) };
+          const tr = { changes: { from: from2, to, insert: newText } };
+          if (newCaret != null) tr.selection = { anchor: Math.max(from2, Math.min(newCaret, from2 + newText.length)) };
           view.dispatch(tr);
         } catch (_) {
         }
@@ -20178,8 +28708,8 @@
     build(view) {
       const builder = new RangeSetBuilder();
       const doc2 = view.state.doc;
-      for (const { from, to } of view.visibleRanges) {
-        let p = from;
+      for (const { from: from2, to } of view.visibleRanges) {
+        let p = from2;
         while (p <= to) {
           const line = doc2.lineAt(p);
           if (line.text.includes("|") && _tableBlockAt(doc2, line.number)) builder.add(line.from, line.from, tableLineDeco);
@@ -20308,8 +28838,8 @@
         if (emit) {
           const cls = hlClassFor(style);
           if (cls) {
-            const from = line.from + stream.start, to = line.from + Math.min(stream.pos, text.length);
-            if (to > from && from >= vpFrom && from <= vpTo) builder.add(from, to, hlMark(cls));
+            const from2 = line.from + stream.start, to = line.from + Math.min(stream.pos, text.length);
+            if (to > from2 && from2 >= vpFrom && from2 <= vpTo) builder.add(from2, to, hlMark(cls));
           }
         }
       }
@@ -20334,8 +28864,8 @@
       const builder = new RangeSetBuilder();
       const doc2 = view.state.doc;
       const fences = view.state.field(fenceField);
-      for (const { from, to } of view.visibleRanges) {
-        let p = from;
+      for (const { from: from2, to } of view.visibleRanges) {
+        let p = from2;
         while (p <= to) {
           const line = doc2.lineAt(p);
           const m = /^(#{1,6})(?:\s|$)/.exec(line.text);
@@ -20359,12 +28889,12 @@
       const doc2 = view.state.doc;
       const fences = view.state.field(fenceField);
       const re = /\*\*(?!\s)([^*\n]+?)\*\*/g;
-      for (const { from, to } of view.visibleRanges) {
-        const text = doc2.sliceString(from, to);
+      for (const { from: from2, to } of view.visibleRanges) {
+        const text = doc2.sliceString(from2, to);
         let m;
         re.lastIndex = 0;
         while (m = re.exec(text)) {
-          const start = from + m.index;
+          const start = from2 + m.index;
           if (!_inFence(fences, start)) builder.add(start, start + m[0].length, _boldMark);
         }
       }
@@ -20388,12 +28918,12 @@
         fences = view.state.field(fenceField);
       } catch (_) {
       }
-      for (const { from, to } of view.visibleRanges) {
-        const text = doc2.sliceString(from, to);
+      for (const { from: from2, to } of view.visibleRanges) {
+        const text = doc2.sliceString(from2, to);
         LINK_RE.lastIndex = 0;
         let m;
         while (m = LINK_RE.exec(text)) {
-          const s = from + m.index;
+          const s = from2 + m.index;
           if (!_posInFencedCode(s, fences, doc2)) builder.add(s, s + m[0].length, mdLinkMark);
           if (LINK_RE.lastIndex === m.index) LINK_RE.lastIndex++;
         }
@@ -20431,12 +28961,12 @@
         fences = view.state.field(fenceField);
       } catch (_) {
       }
-      for (const { from, to } of view.visibleRanges) {
-        const text = doc2.sliceString(from, to);
+      for (const { from: from2, to } of view.visibleRanges) {
+        const text = doc2.sliceString(from2, to);
         TAG_RE.lastIndex = 0;
         let m;
         while (m = TAG_RE.exec(text)) {
-          const s = from + m.index + m[1].length;
+          const s = from2 + m.index + m[1].length;
           const e = s + m[2].length;
           if (!_posInFencedCode(s, fences, doc2)) builder.add(s, e, mdTagMark);
           if (TAG_RE.lastIndex === m.index) TAG_RE.lastIndex++;
@@ -20456,10 +28986,10 @@
     build(view) {
       const builder = new RangeSetBuilder();
       const doc2 = view.state.doc;
-      for (const { from, to } of view.visibleRanges) {
-        const text = doc2.sliceString(from, to);
+      for (const { from: from2, to } of view.visibleRanges) {
+        const text = doc2.sliceString(from2, to);
         for (let i2 = 0; i2 < text.length; i2++) {
-          if (text.charCodeAt(i2) === 96) builder.add(from + i2, from + i2 + 1, tickMark);
+          if (text.charCodeAt(i2) === 96) builder.add(from2 + i2, from2 + i2 + 1, tickMark);
         }
       }
       return builder.finish();
@@ -20502,7 +29032,7 @@
   function _selectedLength(state) {
     try {
       let n = 0;
-      for (const r of state.selection.ranges) n += r.to - r.from;
+      for (const r2 of state.selection.ranges) n += r2.to - r2.from;
       return n;
     } catch (_) {
       return 0;
@@ -20571,16 +29101,16 @@
       if (rng) {
         try {
           const max = view.state.doc.length;
-          const from = Math.min(rng.from, max), to = Math.min(Math.max(rng.to, from), max);
+          const from2 = Math.min(rng.from, max), to = Math.min(Math.max(rng.to, from2), max);
           const lenBefore = max;
           view.dispatch({
-            changes: { from, to, insert: rng.insert || "" },
-            selection: { anchor: from + (rng.insert || "").length },
+            changes: { from: from2, to, insert: rng.insert || "" },
+            selection: { anchor: from2 + (rng.insert || "").length },
             userEvent: rng.insert ? "input.paste" : "delete.selection",
             scrollIntoView: true
           });
           try {
-            window.inkwell && window.inkwell.debugLog && window.inkwell.debugLog("REDONE " + rng.what + " [" + from + "," + to + "] insert=" + (rng.insert || "").length + " " + lenBefore + "->" + view.state.doc.length);
+            window.inkwell && window.inkwell.debugLog && window.inkwell.debugLog("REDONE " + rng.what + " [" + from2 + "," + to + "] insert=" + (rng.insert || "").length + " " + lenBefore + "->" + view.state.doc.length);
           } catch (_) {
           }
         } catch (_) {
@@ -20802,6 +29332,7 @@
     }
   });
   window.AmelieCM = {
+    createCode: createCodeEditor,
     create(parent, doc2, onChange) {
       const lineNumbersComp = new Compartment();
       const historyComp = new Compartment();
@@ -20892,7 +29423,7 @@
         // Move the caret AND scroll it into view, so cursor + viewport stay
         // consistent (the app restores caret and scroll separately; without this the
         // caret could sit off-screen and the first keystroke would jump the view).
-        setSelection: (from, to) => view.dispatch({ selection: { anchor: from, head: to == null ? from : to }, scrollIntoView: true }),
+        setSelection: (from2, to) => view.dispatch({ selection: { anchor: from2, head: to == null ? from2 : to }, scrollIntoView: true }),
         // Annotate as a user 'input' so the updateListener above treats it as a real
         // edit and fires onChange — otherwise programmatic inserts (toolbar buttons,
         // attachment/image paste via insertAttachmentRef) wouldn't mark the note dirty
@@ -20901,8 +29432,8 @@
         // Viewport coords of the caret (for anchoring popups like the [[ ]] link menu).
         caretCoords: () => {
           try {
-            const r = view.coordsAtPos(view.state.selection.main.head);
-            return r ? { left: r.left, top: r.top, bottom: r.bottom } : null;
+            const r2 = view.coordsAtPos(view.state.selection.main.head);
+            return r2 ? { left: r2.left, top: r2.top, bottom: r2.bottom } : null;
           } catch (_) {
             return null;
           }

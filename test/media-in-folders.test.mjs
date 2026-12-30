@@ -22,6 +22,7 @@
 // on disk, rather than a copy of them.
 //
 //   run: npm test
+import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -66,6 +67,7 @@ w('attachments/pdf/rel finale.pdf',     'r');
 
 // The shipped functions, with only the module-level values they read stubbed.
 const src = `
+const { isCodeName, isToolDir } = _code;
 const fs = _fs, path = _path;
 const ENC_EXT = '.enc', LEGACY_ENC_EXT = '.amd';
 let ENCRYPTION_KEY = null;
@@ -90,8 +92,8 @@ ${extractFn('_collectAttachmentNodes')}
 ${extractFn('listNotesRecursive')}
 return { listNotesRecursive, attachmentRefsIn, _noteLinkCache, _attachmentUsage, _recordImportedHomes };
 `;
-const api = new Function('_fs', '_path', '_NOTES_DIR', '_ATTACHMENTS_DIR', src)(
-  fs, path, path.join(VAULT, 'notes'), path.join(VAULT, 'attachments'));
+const api = new Function('_fs', '_path', '_NOTES_DIR', '_ATTACHMENTS_DIR', '_code', src)(
+  fs, path, path.join(VAULT, 'notes'), path.join(VAULT, 'attachments'), createRequire(import.meta.url)('../src/main/codeFiles.js'));
 
 const tree = api.listNotesRecursive(path.join(VAULT, 'notes'));
 const folder = (t, name) => (t.find(n => n.type === 'folder' && n.name === name) || {}).children || [];

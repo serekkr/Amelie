@@ -1530,6 +1530,7 @@ function migrateNotesFrontmatter(key) {
 }
 
 // ─── Windows ──────────────────────────────────────────────────────────────────
+const { isCodeName, isToolDir, readCode, writeCode } = require('./codeFiles');
 let mainWindow;
 const terminal = require('./terminal').setupTerminal({
   getWindow: () => mainWindow,
@@ -3620,6 +3621,7 @@ ipcMain.handle('fs:searchNotes', async (_, query) => {
     for (const item of items) {
       const abs = path.join(dir, item.name);
       if (item.isDirectory()) {
+        if (isToolDir(abs)) continue;
         searchDir(abs, base ? `${base}/${item.name}` : item.name);
         continue;
       }
@@ -3633,14 +3635,18 @@ ipcMain.handle('fs:searchNotes', async (_, query) => {
         if (stem.endsWith('.draw')) continue;   // encrypted drawing, not a note
         logicalName = stem + '.md';
         encrypted = true;
-      } else if (item.name.endsWith('.md')) {
+      } else if (item.name.endsWith('.md') || (item.isFile() && isCodeName(item.name))) {
         logicalName = item.name;
       } else {
         continue;
       }
 
+      const isCode = !encrypted && !item.name.endsWith('.md');
       let content;
-      try {
+      if (isCode) {
+        const r = readCode(abs);
+        content = r.error ? '' : r.text;   // too big or not text: found by name only
+      } else try {
         const raw = fs.readFileSync(abs, 'utf8');
         content = stripNoteFrontmatter(encrypted && ENCRYPTION_KEY ? decryptContent(raw, ENCRYPTION_KEY) : raw);
       } catch(_) { continue; }
@@ -3704,6 +3710,46 @@ ipcMain.handle('fs:writeNote', async (_, filePath, content, opts) => {
   writeNoteContent(filePath, content, !!(opts && opts.keepModified));
   if (syncManager) syncManager.scheduleSync();
   return true;
+});
+
+// ── Code files (see codeFiles.js) ──
+function codePath(rel) {
+  const abs = path.resolve(NOTES_DIR, String(rel || ''));
+  if (!abs.startsWith(path.resolve(NOTES_DIR) + path.sep) || !isCodeName(path.basename(abs))) throw new Error('Invalid path');
+  if (fs.existsSync(abs)) _assertRealInside(NOTES_DIR, abs);
+  else _assertRealInside(NOTES_DIR, path.dirname(abs));
+  return abs;
+}
+ipcMain.handle('code:read', async (_, rel) => {
+  const r = readCode(codePath(rel));
+  // Notes are encrypted at rest, these are not: the page says so instead of letting it be assumed.
+  return { ...r, plainInEncryptedVault: !!(ENCRYPTION_KEY || _REENCRYPT_KEY) };
+});
+ipcMain.handle('code:write', async (_, rel, text, rev) => {
+  if (typeof text !== 'string') throw new Error('Invalid text');
+  const abs = codePath(rel);
+  _ownWrite(abs);
+  const r = writeCode(abs, text, String(rev || ''), (a, b) => _backupBeforeShrink(abs, rel, a, b));
+  if (r.rev && !r.conflict && syncManager) syncManager.scheduleSync();
+  return r;
+});
+ipcMain.handle('code:copy', async (_, from, to) => {
+  const a = codePath(from), b = codePath(to);
+  fs.copyFileSync(a, b, fs.constants.COPYFILE_EXCL);
+  if (syncManager) syncManager.scheduleSync();
+  return true;
+});
+ipcMain.handle('code:isName', async (_, name) => isCodeName(name));
+// The file on screen, watched: a script edited in the terminal shows its new text.
+let _codeWatched = null;
+ipcMain.on('code:watch', (e, rel) => {
+  if (_codeWatched) { fs.unwatchFile(_codeWatched.abs, _codeWatched.cb); _codeWatched = null; }
+  if (!rel) return;
+  let abs; try { abs = codePath(rel); } catch (_) { return; }
+  const wc = e.sender;
+  const cb = (a, b) => { if ((a.mtimeMs !== b.mtimeMs || a.size !== b.size || a.ino !== b.ino) && !wc.isDestroyed()) wc.send('code:changed', rel); };
+  _codeWatched = { abs, cb };
+  fs.watchFile(abs, { interval: 700, persistent: false }, cb);
 });
 
 // Deleting goes to the system TRASH, not to nowhere.
@@ -3773,7 +3819,7 @@ ipcMain.handle('fs:undoDelete', async () => {
   let full = noteFilePath(rel);
   if (!full.startsWith(NOTES_DIR + path.sep)) return null;
   if (fs.existsSync(full)) {
-    const ext = rel.toLowerCase().endsWith('.md') ? '.md' : '';
+    const ext = rel.toLowerCase().endsWith('.md') ? '.md' : isCodeName(path.basename(rel)) ? path.extname(rel) : '';
     const base = ext ? rel.slice(0, -ext.length) : rel;
     let i = 1, cand;
     do { cand = `${base} (${i})${ext}`; i++; } while (fs.existsSync(noteFilePath(cand)));
@@ -6199,6 +6245,7 @@ function listNotesRecursive(dir, base = '', place = null) {
   for (const item of items) {
     const relPath = base ? `${base}/${item.name}` : item.name;
     if (item.isDirectory() && item.name === 'attachments' && !base) continue;
+    if (item.isDirectory() && isToolDir(path.join(dir, item.name))) continue;
     if (item.isDirectory()) {
       entries.push({
         type: 'folder',
@@ -6233,6 +6280,15 @@ function listNotesRecursive(dir, base = '', place = null) {
           // save's inode swap); draws/no-frontmatter fall back to the fs time.
           created: isDraw ? (stat.birthtime && stat.birthtime.getTime() > 0 ? stat.birthtime : stat.ctime).toISOString()
                           : _noteCreatedISO(fullPath, stat),
+          size: stat.size,
+        });
+      } else if (item.isFile() && isCodeName(item.name)) {
+        // A script or a text file beside the notes: its name keeps the extension.
+        let stat; try { stat = fs.statSync(path.join(dir, item.name)); } catch (_) { continue; }
+        entries.push({
+          type: 'code', name: item.name, path: relPath,
+          modified: stat.mtime.toISOString(),
+          created: (stat.birthtime && stat.birthtime.getTime() > 0 ? stat.birthtime : stat.ctime).toISOString(),
           size: stat.size,
         });
       }

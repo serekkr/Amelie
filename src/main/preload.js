@@ -85,6 +85,15 @@ if (_isTop) contextBridge.exposeInMainWorld('inkwell', {
   },
 
   showItemInFolder: (relPath) => invoke('shell:showItemInFolder', relPath),
+  // Code and text files beside the notes (src/main/codeFiles.js)
+  code: {
+    read:   (rel)            => invoke('code:read', rel),
+    write:  (rel, text, rev) => invoke('code:write', rel, text, rev),
+    copy:   (from, to)       => invoke('code:copy', from, to),
+    isName: (name)           => invoke('code:isName', name),
+    watch:  (rel)            => ipcRenderer.send('code:watch', rel),
+    onChanged: (cb)          => ipcRenderer.on('code:changed', (_, rel) => cb(rel)),
+  },
   openFolderPath: (absPath) => invoke('shell:openFolderAbs', absPath),
 
   // Custom themes (<app-data>/themes): list CSS, create/delete a theme file

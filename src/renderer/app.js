@@ -212,6 +212,7 @@ function hideAllSpecialViews() {
   const pdf = $('pdf-overlay');    if (pdf) pdf.style.display = 'none';
   const iv = $('img-view-overlay'); if (iv) iv.style.display = 'none';
   const mv = $('media-view-overlay'); if (mv) mv.style.display = 'none';
+  _hideCode();
   pauseMediaViewUnlessActive();
   const tv = $('todo-view');       if (tv) tv.style.display = 'none';
   // Leaving the ToDo view (opening a note, another tab…) closes the sticky quick-add
@@ -255,6 +256,7 @@ function openTab(node, activate = true) {
     openDrawFile(node, activate);
     return;
   }
+  if (_isCodeNode(node)) return openCodeFile(node, activate);
   // Focus-based routing: with the split pane open and last focused, a click on
   // a note (sidebar tree, recent/bookmarks/tags lists, links) loads it into
   // the SPLIT pane instead of the main tabs. Only regular .md notes — special
@@ -283,9 +285,15 @@ function openTab(node, activate = true) {
 async function closeTab(idx, e) {
   if (e) e.stopPropagation();
   const tab = tabs[idx];
+  if (tab?.type === 'code' && tab.isDirty) {
+    await saveCodeTab(tab);
+    idx = tabs.indexOf(tab);
+    if (idx < 0) return;
+  }
   if (tab?.isDirty) {
     if (!await showConfirmModal(`"${tab.name}" ha modifiche non salvate. Chiudere comunque?`)) return;
   }
+  idx = tabs.indexOf(tab);   // the question above takes its time
   const wasActive = (idx === activeTabIdx);
   tabs.splice(idx, 1);
   if (tab?.type === 'pdf') _destroyPdfDoc();   // free pdf.js worker memory (reloaded if a PDF tab is reopened)
@@ -461,6 +469,16 @@ async function switchTab(idx) {
       _pdfAnnots = []; _pdfDirty = false; setPdfTool(null);
       try { _updatePdfDirty(); } catch (_) {}
     }
+    renderTabBar();
+    renderTree();
+    return;
+  }
+  // Special tab: a code or text file
+  if (tab.type === 'code') {
+    emptyState.style.display = 'none';
+    editorContainer.style.display = 'none';
+    state.currentPath = tab.path;
+    _showCode(tab);
     renderTabBar();
     renderTree();
     return;
@@ -682,6 +700,11 @@ function renderTabBar() {
   // because renderTabBar runs on every tab change, so it is derived from what is on
   // screen and cannot be left behind by an exit path that forgot to undo it: that is
   // exactly how a hidden strip becomes permanently hidden.
+  if (_codeTab && _codeTab.path !== _codePath) {   // renamed or moved while on screen
+    _codeTab.name = _codeTab.path.split('/').pop();
+    if (_codeTab.cm && !_codeTab.error) { const s = _codeTab.cm; _codeTab.cm = _codeEd.makeState(_codeEd.textOf(s), _codeTab.name, { anchor: s.selection.main.head }); _codePaint(_codeTab); }
+    _codeHeader(_codeTab);
+  }
   const STRIPLESS_VIEWS = ['todo'];
   const bar = $('tab-bar');
   if (bar) bar.classList.toggle('on-todo', !!(tabs[activeTabIdx] && STRIPLESS_VIEWS.includes(tabs[activeTabIdx].type)));
@@ -3818,6 +3841,7 @@ function makeNoteEl(node, parentArray, folderPath = '') {
     extBadge = `<span class="tree-ext">${escHtml(ext.toUpperCase())}</span>`;
     displayName = (node.name || '').replace(/\.[A-Za-z0-9]+$/, '');
   }
+  if (node.type === 'code') extBadge = '<span class="tree-ext">&lt;/&gt;</span>';   // the name keeps its extension
   el.innerHTML = `<span class="tree-name">${escHtml(displayName)}</span>${extBadge}`;
   // Hover tooltip: SOLO il nome, e solo quando è troncato (per leggerlo per intero) — niente
   // path (serekkr 12/11/2026, "leva la vista del path della nota, anche per la media"). Prima
@@ -3986,6 +4010,7 @@ async function openNote(node, opts) {
     openAttachmentNode(node);      // the note that links it, or the file on its own
     return;
   }
+  if (_isCodeNode(node)) return openCodeFile(node);
   // Focus-based routing: with the split pane open and last focused, the
   // clicked note loads into the SPLIT pane; main tab and its note stay put.
   if (_splitPath && _focusedPane === 'split' && node.path && /\.md$/i.test(node.path)) {
@@ -4059,6 +4084,137 @@ async function openNote(node, opts) {
 
   // No tab open yet → create the first one
   openTab(node);
+}
+
+// ─── Code files ──────────────────────────────────────────────────────────────
+// hello.py, setup.sh, config.yaml beside the notes (serekkr 30/12/2026). Each has a tab of
+// type 'code' and an editor of its own: nothing here goes through the notes' editor, which
+// adds dates and formats markdown. What is on disk is what you typed, nothing else.
+// Saved a second after you stop typing, and at once when you leave it — a click in the
+// terminal included, so what you run is what you see.
+function _isCodeNode(n) {
+  return !!(window.inkwell.code && n && (n.type === 'code'
+    || (!n.type && n.path && /\.[a-z0-9]+$/i.test(n.path) && !/\.(md|markdown|draw|pdf)$/i.test(n.path))));
+}
+let _codeEd = null, _codeTab = null, _codePath = null, _codeLoading = false;
+
+function openCodeFile(node, activate = true) {
+  let i = tabs.findIndex(t => t.type === 'code' && t.path === node.path);
+  if (i < 0) {
+    tabs.push({ type: 'code', path: node.path, name: node.path.split('/').pop(), isDirty: false, edits: 0 });
+    i = tabs.length - 1;
+  }
+  if (activate) return switchTab(i);
+  renderTabBar();
+}
+
+function _codeEditor() {
+  if (_codeEd) return _codeEd;
+  _codeEd = window.AmelieCM.createCode($('code-mount'), {
+    labels: () => ({ find: window.i18n.t('note_search.placeholder'), prev: window.i18n.t('note_search.prev'), next: window.i18n.t('note_search.next') }),
+    onState: (s) => { if (_codeTab && !_codeLoading) _codeTab.cm = s; },
+    onEdit: () => {
+      const tab = _codeTab;
+      if (!tab || _codeLoading) return;
+      tab.edits++;
+      if (!tab.isDirty) { tab.isDirty = true; renderTabBar(); }
+      clearTimeout(tab.timer);
+      tab.timer = setTimeout(() => saveCodeTab(tab), 1000);
+    },
+  });
+  window.inkwell.code.onChanged((rel) => { if (_codeTab && _codeTab.path === rel) _codeFromDisk(_codeTab); });
+  const flush = () => { for (const t of tabs) if (t.type === 'code' && t.isDirty) saveCodeTab(t); };
+  window.addEventListener('blur', flush);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  // Closing: no time to wait for a save under way, so the text goes out as it is now.
+  window.addEventListener('beforeunload', () => {
+    for (const t of tabs) if (t.type === 'code' && t.isDirty && !t.conflict && t.cm) window.inkwell.code.write(t.path, _codeEd.textOf(t.cm), t.rev);
+  });
+  $('code-take-disk').addEventListener('click', () => { const t = _codeTab; if (t) { t.conflict = false; t.isDirty = false; _codeFromDisk(t); renderTabBar(); } });
+  $('code-keep-mine').addEventListener('click', async () => {
+    const t = _codeTab; if (!t) return;
+    const r = await window.inkwell.code.read(t.path);
+    if (r.error) return showToast(window.i18n.t('code.' + r.error), 5000);
+    t.rev = r.rev; t.conflict = false; t.isDirty = true;
+    _codeBars(t); saveCodeTab(t);
+  });
+  return _codeEd;
+}
+
+/** One save at a time per file; what is typed meanwhile goes with the next one. */
+function saveCodeTab(tab) {
+  clearTimeout(tab.timer);
+  const run = async () => {
+    if (!tab.isDirty || tab.conflict || !tab.cm || !tabs.includes(tab)) return;
+    const edits = tab.edits;
+    let r;
+    try { r = await window.inkwell.code.write(tab.path, _codeEd.textOf(tab.cm), tab.rev); }
+    catch (e) { showToast(String((e && e.message) || e), 5000); return; }
+    if (r.conflict) { tab.conflict = true; _codeBars(tab); return; }
+    if (r.error) { showToast(window.i18n.t('code.' + r.error), 5000); return; }
+    tab.rev = r.rev;
+    if (tab.edits === edits) { tab.isDirty = false; renderTabBar(); }
+    else { clearTimeout(tab.timer); tab.timer = setTimeout(() => saveCodeTab(tab), 1000); }
+  };
+  return (tab.saving = (tab.saving || Promise.resolve()).then(run));
+}
+
+/** The file may be another by now (terminal, sync): show it, unless you have typed since. */
+async function _codeFromDisk(tab) {
+  const path = tab.path;
+  const saving = tab.saving;
+  if (saving) await saving;
+  let r; try { r = await window.inkwell.code.read(path); } catch (_) { r = { error: 'gone' }; }
+  if (!tabs.includes(tab) || tab.path !== path) return;
+  if (tab.saving !== saving) return _codeFromDisk(tab);   // saved while reading: what was read is old
+  tab.plain = r.plainInEncryptedVault;
+  if (!r.error && tab.cm && r.rev === tab.rev) { if (_codeTab === tab) _codeBars(tab); return; }
+  if (tab.isDirty) { if (!r.error) tab.conflict = true; if (_codeTab === tab) _codeBars(tab); return; }
+  tab.error = r.error || null;
+  if (!r.error) {
+    tab.rev = r.rev;
+    tab.cm = _codeEditor().makeState(r.text, tab.name, { anchor: tab.cm ? tab.cm.selection.main.head : 0 });
+  }
+  if (_codeTab === tab) _codePaint(tab);
+}
+
+function _codeBars(tab) {
+  if (_codeTab !== tab) return;
+  $('code-plain').style.display = tab.plain && !tab.error ? '' : 'none';
+  $('code-conflict').style.display = tab.conflict ? '' : 'none';
+}
+function _codePaint(tab) {
+  const v = _codeEditor().view, top = v.scrollDOM.scrollTop;
+  $('code-message').style.display = tab.error ? '' : 'none';
+  $('code-message').textContent = tab.error ? window.i18n.t('code.' + tab.error) : '';
+  $('code-mount').style.display = tab.cm && !tab.error ? '' : 'none';
+  _codeBars(tab);
+  _codeLoading = true;
+  try { v.setState(tab.cm && !tab.error ? tab.cm : _codeEd.makeState('', '')); } finally { _codeLoading = false; }
+  v.requestMeasure({ read() {}, write: () => { v.scrollDOM.scrollTop = tab.painted ? (tab.scroll ?? top) : 0; tab.painted = true; tab.scroll = undefined; } });
+}
+function _codeHeader(tab) {
+  _codePath = tab.path;
+  renderViewerCrumb('code-crumb', 'code-title', tab.path, tab.name, tab.path);
+  window.inkwell.code.watch(tab.path);
+}
+function _showCode(tab) {
+  _codeEditor();
+  _codeTab = tab;
+  $('code-overlay').style.display = '';
+  _codeHeader(tab);
+  _codePaint(tab);
+  _codeFromDisk(tab);
+  if (!_keepTreeFocus) _codeEd.view.focus();
+}
+function _hideCode() {
+  const o = $('code-overlay'); if (o) o.style.display = 'none';
+  if (!_codeTab) return;
+  const tab = _codeTab;
+  tab.scroll = _codeEd.view.scrollDOM.scrollTop;
+  if (tab.isDirty) saveCodeTab(tab);
+  _codeTab = _codePath = null;
+  window.inkwell.code.watch(null);
 }
 
 function updateNoteMeta(node) {
@@ -4284,6 +4440,7 @@ async function saveCurrentNote() {
   // 'attachments/…' (or null) and writeNote prepends notes/, so a stray autosave while
   // such a tab was active once wrote a note body to notes/attachments/pdf/<file>.pdf,
   // shadowing the real edited PDF (serekkr, 04/11/2026). Never save onto a non-note tab.
+  if (tab.type === 'code') return saveCodeTab(tab);
   if (tab.type && tab.type !== 'note') { tab.isDirty = false; return; }
 
   // New blank tab — use the typed title or prompt for one
@@ -5318,6 +5475,7 @@ async function deleteNote(node, { bulk = false } = {}) {
     const nome = node.name || String(node.path || '').split('/').pop();
     if (!(await showConfirmModal(window.i18n.t(chiave, { name: nome, what })))) return;
   }
+  for (const c of tabs) if (c.type === 'code' && c.isDirty && c.path === node.path) await saveCodeTab(c);   // so "undo" brings back all you typed
   // Deleting the item currently ON SCREEN? Remember the next tree item (any type)
   // so the view lands on it instead of going blank. Only when it is the one shown.
   const _viewingThis = !bulk && node.type !== 'folder' && !!state.currentPath && state.currentPath === node.path;
@@ -5377,7 +5535,7 @@ async function deleteNote(node, { bulk = false } = {}) {
     } else if (tabs.length === 0) {
       activeTabIdx = -1;
       state.currentPath = null;
-      if (!bulk) { editorContainer.style.display = 'none'; emptyState.style.display = 'flex'; }
+      if (!bulk) { hideAllSpecialViews(); editorContainer.style.display = 'none'; emptyState.style.display = 'flex'; }
     } else if (!bulk && activeGone) {
       await switchTab(Math.min(Math.max(activeTabIdx, 0), tabs.length - 1));
     }
@@ -5434,7 +5592,7 @@ async function deleteNote(node, { bulk = false } = {}) {
       activeTabIdx = -1;
       state.currentPath = null;
       // Don't flash the empty state when we're about to open the next tree item below.
-      if (!bulk && !_nextPath) { editorContainer.style.display = 'none'; emptyState.style.display = 'flex'; }
+      if (!bulk && !_nextPath) { hideAllSpecialViews(); editorContainer.style.display = 'none'; emptyState.style.display = 'flex'; }
     } else if (wasActive) {
       // Deleted the note the user was on → switch to its neighbour and load it.
       if (bulk) activeTabIdx = Math.min(tabIdx, tabs.length - 1);
@@ -5656,6 +5814,7 @@ function attachNameGuard(el, opts) {
 // the old path (nor lose the edits). Safe no-op when nothing dirty/affected.
 async function _flushBeforePathChange(oldPath) {
   if (state.saveTimer) { clearTimeout(state.saveTimer); state.saveTimer = null; }
+  for (const c of tabs) if (c.type === 'code' && c.isDirty && (c.path === oldPath || c.path.startsWith(oldPath + '/'))) await saveCodeTab(c);
   const t = getActiveTab();
   if (t && t.isDirty && t.path && (t.path === oldPath || t.path.startsWith(oldPath + '/'))) {
     try { await saveCurrentNote(); } catch (_) {}
@@ -5665,10 +5824,18 @@ async function _flushBeforePathChange(oldPath) {
 async function _applyRename(node, newName) {
   const isFolder = node.type === 'folder';
   // No leading dots: a file called ".x" is hidden, and the note would vanish from the list.
-  const safeName = newName.replace(FORBIDDEN_NAME_RE_G, '').replace(/\.md$/, '').trim().replace(/^[.\s]+/, '');
+  const isCode = _isCodeNode(node), isDraw = /\.draw$/i.test(node.path);
+  let safeName = newName.replace(FORBIDDEN_NAME_RE_G, '').replace(isCode ? /^$/ : isDraw ? /\.draw$/i : /\.md$/, '').trim().replace(/^[.\s]+/, '');
   if (!safeName) return;
   const parts = node.path.split('/');
-  parts[parts.length - 1] = isFolder ? safeName : safeName + '.md';
+  // A code file is called what you type, extension included; one it does not know (or none)
+  // would drop the file from the list, so the old one stays.
+  if (isCode && !(await window.inkwell.code.isName(safeName))) {
+    safeName += (node.path.match(/\.[^./]+$/) || [''])[0];
+    if (!(await window.inkwell.code.isName(safeName))) { showToast(window.i18n.t('code.bad_name'), 5000); return loadTree(); }
+  }
+  // A drawing stays a drawing: it used to come out as a note full of JSON.
+  parts[parts.length - 1] = isFolder || isCode ? safeName : safeName + (isDraw ? '.draw' : '.md');
   const newPath = parts.join('/');
   if (newPath === node.path) return;
   await _flushBeforePathChange(node.path);   // no ghost file / no lost edits mid-rename
@@ -10631,7 +10798,8 @@ function setupContextMenu() {
   });
 
   $('ctx-open-new-tab').addEventListener('click', () => {
-    if (state.contextTarget) {
+    if (_isCodeNode(state.contextTarget)) openCodeFile(state.contextTarget);
+    else if (state.contextTarget) {
       // If the note is already open in another tab, start from ITS content
       // (it may hold unsaved edits) — duplicate tabs stay in sync on switch.
       const twin = tabs.find(t => t.path === state.contextTarget.path && !t.type);
@@ -10987,6 +11155,7 @@ async function copyNodeTo(node, destFolder) {
           if (isAttachNode(c)) continue;
           const name = String(c.path).split('/').pop();
           if (c.type === 'folder') { await copyInto(c, `${dst}/${name}`); continue; }
+          if (_isCodeNode(c)) { await window.inkwell.code.copy(c.path, `${dst}/${name}`); continue; }
           const content = await window.inkwell.readNote(c.path).catch(() => '');
           await window.inkwell.writeNote(`${dst}/${name}`, content);
         }
@@ -10996,8 +11165,13 @@ async function copyNodeTo(node, destFolder) {
     } else {
       const m = String(node.path).match(/(\.[^./]+)$/);
       const ext = m ? m[1] : '.md';
-      const content = await window.inkwell.readNote(node.path).catch(() => '');
-      await window.inkwell.writeNote(unique(destFolder, node.name, ext), content);
+      if (_isCodeNode(node)) {
+        await _flushBeforePathChange(node.path);
+        await window.inkwell.code.copy(node.path, unique(destFolder, m ? node.name.slice(0, -ext.length) : node.name, m ? ext : ''));
+      } else {
+        const content = await window.inkwell.readNote(node.path).catch(() => '');
+        await window.inkwell.writeNote(unique(destFolder, node.name, ext), content);
+      }
       if (destFolder) openFolderAncestors(destFolder);
     }
   } catch (e) {
@@ -11016,9 +11190,9 @@ async function duplicateNode(node) {
 
   // Pick a unique sibling name based on `base`, testing `exists(candidatePath)`.
   // Uses the conventional " (1)", " (2)"… suffix.
-  function uniqueName(base, parent, isFolder, exists) {
+  function uniqueName(base, parent, isFolder, exists, ext = '.md') {
     const join = (name) => parent ? `${parent}/${name}` : name;
-    const suffix = isFolder ? '' : '.md';
+    const suffix = isFolder ? '' : ext;
     let n = 1;
     let name = `${base} (${n})`;
     let candidate = join(name) + suffix;
@@ -11045,6 +11219,10 @@ async function duplicateNode(node) {
         const destPath = `${newFolderPath}/${rel}`;
         const content = await window.inkwell.readNote(n.path).catch(() => '');
         await window.inkwell.writeNote(destPath, content);
+      } else if (_isCodeNode(n) && n.path.startsWith(prefix)) {
+        const destPath = `${newFolderPath}/${n.path.slice(prefix.length)}`;
+        if (destPath.includes('/')) await window.inkwell.createFolder(destPath.split('/').slice(0, -1).join('/'));
+        await window.inkwell.code.copy(n.path, destPath);
       }
     }
     openFolderAncestors(newFolderPath);
@@ -11054,6 +11232,13 @@ async function duplicateNode(node) {
 
   // Note — create the copy on disk but do NOT open it.
   const noteExists = (p) => flat.some(x => x.path === p);
+  if (/\.draw$/i.test(node.path)) return duplicateDraw(node.path);
+  if (_isCodeNode(node)) {
+    await _flushBeforePathChange(node.path);
+    const ext = (node.path.match(/\.[^./]+$/) || [''])[0];
+    await window.inkwell.code.copy(node.path, uniqueName(ext ? node.name.slice(0, -ext.length) : node.name, parent, false, noteExists, ext).path);
+    return loadTree();
+  }
   const { path: newPath } = uniqueName(node.name, parent, false, noteExists);
   const content = await window.inkwell.readNote(node.path).catch(() => '');
   await window.inkwell.writeNote(newPath, content);
@@ -16746,6 +16931,9 @@ function setupKeyboard() {
       // Ctrl/Cmd+S still force-saves (hardcoded — no longer a configurable shortcut).
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); await saveCurrentNote(); return; }
       if (fires('newNote'))    { e.preventDefault(); await createNewNote(newNoteFolder()); return; }
+      const inCode = getActiveTab()?.type === 'code';   // these act on the notes' editor, hidden now
+      if (inCode && fires('search')) { e.preventDefault(); _codeEditor().find(); return; }
+      if (inCode && (fires('toggleView') || fires('toc'))) { e.preventDefault(); return; }
       if (fires('toggleView')) { e.preventDefault(); toggleViewMode(); return; }
       if (fires('search'))     { e.preventDefault(); toggleNoteSearch(); return; }
       if (fires('closeTab'))   { e.preventDefault(); if (activeTabIdx !== -1) closeTab(activeTabIdx); return; }
@@ -19884,7 +20072,7 @@ function renderLinkMatches(query) {
   // (those belong inside notes). Keep type-less entries (plain .md notes often
   // have no `type` field) so they're not accidentally dropped.
   const allNotes = flattenTree(state.notes).filter(n => n.type !== 'folder'
-    && n.type !== 'image' && n.type !== 'audio' && n.type !== 'video');
+    && n.type !== 'image' && n.type !== 'audio' && n.type !== 'video' && n.type !== 'code');
   const q = (query || '').toLowerCase().trim();
   const qAlpha = q.replace(/[^a-z0-9]/g, '');
   const scored = [];
