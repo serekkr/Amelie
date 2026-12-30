@@ -4094,11 +4094,13 @@ body.split-open .pane-flash::after {
   font-family: var(--ui-font); font-size: 12px;
   text-transform: none; letter-spacing: 0; color: var(--text-0);
 }
-/* Versioning: as tall as the Encryption box, so the whole tab fits without scrolling (serekkr 30/12/2026). */
-#settings-modal .dark-select[data-for="versions-max"] { flex: none; width: 62px; margin: -4px 48px -4px auto; }
-#settings-modal .dark-select[data-for="versions-max"] .kc-sel-btn { padding: 2px 8px; line-height: 1.4; }
+/* Versioning: as tall as the Encryption box, so the whole tab fits without scrolling. The number
+   sits above the switch, where "Enabled" was (serekkr 30/12/2026). */
+#settings-modal .dark-select[data-for="versions-max"] { flex: none; width: 62px; margin: -6px 0 -6px auto; position: relative; top: -2px; }
+#settings-modal .dark-select[data-for="versions-max"] .kc-sel-btn { padding: 1px 8px; line-height: 1.4; }
 /* No Enabled/Disabled text: the switch says it, and sits halfway up the box (serekkr 30/12/2026). */
-#settings-modal .enc-box-mid, #settings-modal .dark-select[data-for="versions-max"] { position: relative; top: -11px; }
+#settings-modal .enc-box-mid { position: relative; top: -11px; }
+#settings-modal #versions-box.on .enc-box-mid { top: 3px; }
 /* Controls inside the box: separate them from the header / each other */
 /* `:not(.test-result)`: the result divs (e.g. #sec-restmode-result) are empty but
    were picking up the border-top → they showed as a "bar/strip" below the

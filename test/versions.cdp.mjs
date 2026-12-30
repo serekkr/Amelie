@@ -148,8 +148,8 @@ try {
     if (m.need > m.have || Math.abs(m.versions - m.encryption) > 1.5) tall.push(m);
   }
   check('Settings → Vault: all in the window without scrolling, the box as tall as Encryption, in 7 languages', tall.length === 0, tall);
-  const mid = await ev(`['cfg-versions', 'cfg-encryption-toggle'].map((id) => { const t = document.getElementById(id).closest('.toggle').getBoundingClientRect(), b = document.getElementById(id).closest('.enc-box').getBoundingClientRect(); return Math.abs(t.y + t.height / 2 - b.y - b.height / 2); })`);
-  check('no Enabled/Disabled text; both switches halfway up their box', mid.every((d) => d <= 2) && await ev(`!document.querySelector('.enc-box-status')`), mid);
+  const pos = await ev(`(() => { const r = (e) => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, right: b.right, mid: b.top + b.height / 2 }; }, q = (x) => document.querySelector(x), t = (id) => document.getElementById(id).closest('.toggle'); return { box: r(q('#versions-box')), num: r(q('.dark-select[data-for="versions-max"]')), sw: r(t('cfg-versions')), enc: r(t('cfg-encryption-toggle').closest('.enc-box')), encSw: r(t('cfg-encryption-toggle')) }; })()`);
+  check('no Enabled/Disabled text: the number is above the switch, inside the box, on the same right edge', await ev(`!document.querySelector('.enc-box-status')`) && pos.num.top - pos.box.top >= 6 && pos.sw.top - pos.num.bottom >= 3 && pos.box.bottom - pos.sw.bottom >= 6 && Math.abs(pos.num.right - pos.sw.right) <= 1 && Math.abs(pos.enc.mid - pos.encSw.mid) <= 2, pos);
   // The list is Amelie's own, not the system's blue one: opened and used with the real mouse.
   const at = (q) => ev(`(() => { const r = document.querySelector('${q}').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
   const mouse = async (type, p) => { await send('Input.dispatchMouseEvent', { type, ...p, ...(type === 'mouseMoved' ? {} : { button: 'left', clickCount: 1 }) }); };

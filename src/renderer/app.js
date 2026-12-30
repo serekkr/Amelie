@@ -4174,6 +4174,7 @@ async function refreshVersionsBox() {
     const i = await api.info();
     $('cfg-versions').checked = i.on;
     (document.querySelector('.dark-select[data-for="versions-max"]') || max).style.display = i.on ? '' : 'none';
+    box.classList.toggle('on', i.on);
     $('versions-label').textContent = T(i.on ? 'versions.max' : 'versions.enable');
     max.value = String(i.max); max.dataset.now = i.max; max._darkSync?.();
   };
