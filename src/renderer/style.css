@@ -4096,8 +4096,8 @@ body.split-open .pane-flash::after {
 }
 /* Versioning: as tall as the Encryption box, so the whole tab fits without scrolling. The number
    sits right under the switch (serekkr 30/12/2026). */
-#settings-modal .dark-select[data-for="versions-max"] { flex: none; width: 62px; margin: -6px 0 -6px auto; position: relative; top: 26px; }
-#settings-modal .dark-select[data-for="versions-max"] .kc-sel-btn { padding: 1px 8px; line-height: 1.4; }
+#settings-modal .dark-select[data-for="versions-max"] { flex: none; width: 62px; margin: -6px 0 -6px auto; position: relative; top: 29px; }
+#settings-modal .dark-select[data-for="versions-max"] .kc-sel-btn { padding: 1px 8px; line-height: 1.4; flex-direction: row-reverse; }   /* triangle on the left */
 /* No Enabled/Disabled text: the switch says it, and sits halfway up the box (serekkr 30/12/2026). */
 #settings-modal .enc-box-mid { position: relative; top: -11px; }
 #settings-modal #versions-box.on .enc-box-mid { top: -26px; }
