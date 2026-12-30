@@ -614,16 +614,29 @@
 
         <!-- Code and text files (hello.py): their own editor, apart from the notes' -->
         <div id="code-overlay" style="display:none">
+          <!-- Same two rows as #note-header, same styles -->
           <div id="code-header">
-            <div class="viewer-headinfo">
-              <span id="code-title"></span>
-              <div id="code-crumb" class="note-breadcrumb viewer-crumb" style="display:none"></div>
-              <div id="code-meta" class="viewer-meta" style="display:none">
-                <span class="meta-label" data-i18n="meta.created">created</span>
-                <span class="vmeta-date" id="code-meta-created">—</span>
-                <span class="meta-sep">·</span>
-                <span class="meta-label" data-i18n="meta.last_edited">last edited</span>
-                <span class="vmeta-date" id="code-meta-edited">—</span>
+            <div id="code-header-top">
+              <button id="btn-prev-code" class="note-nav-btn" title="Nota precedente" aria-label="Nota precedente" data-i18n-title="note.prev"><svg viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <button id="btn-next-code" class="note-nav-btn" title="Nota successiva" aria-label="Nota successiva" data-i18n-title="note.next"><svg viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+              <span id="code-title" style="display:none"></span>
+              <div id="code-crumb" class="note-breadcrumb"></div>
+            </div>
+            <div id="code-meta">
+              <span class="meta-label" data-i18n="meta.created">created</span>
+              <span id="code-meta-created">—</span>
+              <span class="meta-sep">·</span>
+              <span class="meta-label" data-i18n="meta.last_edited">last edited</span>
+              <span id="code-meta-edited">—</span>
+              <div id="code-search-cluster">
+                <div id="code-search-bar" style="display:none">
+                  <input id="code-search-input" type="text" placeholder="Cerca nella nota…" data-i18n-placeholder="note_search.placeholder" autocomplete="off" spellcheck="false"/>
+                  <span id="code-search-count"></span>
+                  <button id="code-search-prev" title="Precedente" data-i18n-title="note_search.prev" aria-label="Precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
+                  <button id="code-search-next" title="Successivo (Enter)" data-i18n-title="note_search.next" aria-label="Successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  <button id="code-search-close">✕</button>
+                </div>
+                <button class="tool-btn panel-toggle" id="btn-code-search" title="Cerca nella nota (Ctrl+F)" data-i18n-title="toolbar.note_search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:middle"><path d="M21 21l-4.3-4.3"/><circle cx="11" cy="11" r="7"/></svg></button>
               </div>
             </div>
           </div>

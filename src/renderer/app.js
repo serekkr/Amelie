@@ -4206,7 +4206,6 @@ function openCodeFile(node, activate = true) {
 function _codeEditor() {
   if (_codeEd) return _codeEd;
   _codeEd = window.AmelieCM.createCode($('code-mount'), {
-    labels: () => ({ find: window.i18n.t('note_search.placeholder'), prev: window.i18n.t('note_search.prev'), next: window.i18n.t('note_search.next') }),
     onState: (s) => { if (_codeTab && !_codeLoading) _codeTab.cm = s; },
     onEdit: () => {
       const tab = _codeTab;
@@ -4215,6 +4214,19 @@ function _codeEditor() {
       if (!tab.isDirty) { tab.isDirty = true; renderTabBar(); }
       if (!tab.timer) tab.timer = setTimeout(() => saveCodeTab(tab), CODE_SAVE_MS);   // not put off by more typing
     },
+  });
+  $('btn-prev-code').addEventListener('click', () => navigateNote('prev'));
+  $('btn-next-code').addEventListener('click', () => navigateNote('next'));
+  const find = _codeEd.find, field = $('code-search-input');
+  const count = () => { const c = find.count(); $('code-search-count').textContent = field.value ? `${c.at} / ${c.of}` : ''; };
+  $('btn-code-search').addEventListener('click', toggleCodeSearch);
+  $('code-search-close').addEventListener('click', closeCodeSearch);
+  $('code-search-next').addEventListener('click', () => { find.next(); count(); });
+  $('code-search-prev').addEventListener('click', () => { find.prev(); count(); });
+  field.addEventListener('input', () => { find.set(field.value); count(); });
+  field.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); (e.shiftKey ? find.prev : find.next)(); count(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCodeSearch(); _codeEd.view.focus(); }
   });
   window.inkwell.code.onChanged((rel) => { if (_codeTab && _codeTab.path === rel) _codeFromDisk(_codeTab); });
   const flush = () => { for (const t of tabs) if (t.type === 'code' && t.isDirty) saveCodeTab(t); };
@@ -4233,6 +4245,19 @@ function _codeEditor() {
     _codeBars(t); saveCodeTab(t);
   });
   return _codeEd;
+}
+
+function toggleCodeSearch() {
+  if ($('code-search-bar').style.display === 'flex') { closeCodeSearch(); return; }
+  $('code-search-bar').style.display = 'flex';
+  $('btn-code-search').classList.add('active');
+  $('code-search-input').value = ''; $('code-search-count').textContent = '';
+  $('code-search-input').focus();
+}
+function closeCodeSearch() {
+  $('code-search-bar').style.display = 'none';
+  $('btn-code-search').classList.remove('active');
+  _codeEd.find.close();
 }
 
 /** One save at a time per file; what is typed meanwhile goes with the next one. */
@@ -4279,6 +4304,8 @@ function _codeBars(tab) {
   $('code-plain').style.display = tab.plain && !tab.error ? '' : 'none';
   $('code-conflict').style.display = tab.conflict ? '' : 'none';
   _setViewerDates('code-meta', 'code-meta-created', 'code-meta-edited', tab.created, tab.modified);
+  const list = _navigableNotes(), at = list.findIndex(n => n.path === tab.path);
+  $('btn-prev-code').disabled = at <= 0; $('btn-next-code').disabled = at < 0 || at >= list.length - 1;
 }
 function _codePaint(tab) {
   const v = _codeEditor().view, top = v.scrollDOM.scrollTop;
@@ -4308,6 +4335,7 @@ function _hideCode() {
   const o = $('code-overlay'); if (o) o.style.display = 'none';
   if (!_codeTab) return;
   const tab = _codeTab;
+  closeCodeSearch();
   tab.scroll = _codeEd.view.scrollDOM.scrollTop;
   if (tab.isDirty) saveCodeTab(tab);
   _codeTab = _codePath = null;
@@ -4336,7 +4364,7 @@ function updateNoteMeta(node) {
 function _navigableNotes() {
   return flattenTree(state.notes).filter(n =>
     n.type !== 'folder' && n.path &&
-    /\.(md|markdown|txt)$/i.test(n.path)
+    (/\.(md|markdown)$/i.test(n.path) || _isCodeNode(n))
   );
 }
 
@@ -4368,7 +4396,20 @@ async function navigateNote(direction) {
   if (idx === -1) return;
   const nextIdx = direction === 'next' ? idx + 1 : idx - 1;
   if (nextIdx < 0 || nextIdx >= list.length) return;
-  await openNote(list[nextIdx], { inPlace: true });
+  const target = list[nextIdx];
+  if (tab.type !== 'code' && !_isCodeNode(target)) { await openNote(target, { inPlace: true }); return; }
+  // Between a note and a code file the tab is another kind of tab: the new one takes the
+  // place of the one being read, so paging leaves no trail of tabs here either.
+  if (tab.isDirty) await saveCurrentNote();
+  if (tab.isDirty) return;
+  const had = tabs.some(t => t.path === target.path);
+  await openNote(target);
+  const now = getActiveTab();
+  if (had || now === tab || now?.path !== target.path || tab.isDirty || !tabs.includes(tab)) return;
+  tabs.splice(tabs.indexOf(now), 1);
+  tabs.splice(tabs.indexOf(tab), 1, now);
+  activeTabIdx = tabs.indexOf(now);
+  renderTabBar();
 }
 
 // ─── Frontmatter (YAML) ───────────────────────────────────────────────────────
@@ -17037,7 +17078,7 @@ function setupKeyboard() {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); await saveCurrentNote(); return; }
       if (fires('newNote'))    { e.preventDefault(); await createNewNote(newNoteFolder()); return; }
       const inCode = getActiveTab()?.type === 'code';   // these act on the notes' editor, hidden now
-      if (inCode && fires('search')) { e.preventDefault(); _codeEditor().find(); return; }
+      if (inCode && fires('search')) { e.preventDefault(); toggleCodeSearch(); return; }
       if (inCode && (fires('toggleView') || fires('toc'))) { e.preventDefault(); return; }
       if (fires('toggleView')) { e.preventDefault(); toggleViewMode(); return; }
       if (fires('search'))     { e.preventDefault(); toggleNoteSearch(); return; }

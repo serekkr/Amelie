@@ -1258,13 +1258,13 @@ kbd {
 #editor-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
 
 /* ─── Note header (compact: title + Edit/View + optional rows) ── */
-#note-header {
+#note-header, #code-header {
   background: var(--bg-1); border-bottom: 1px solid var(--border);
   padding: 10px 20px 8px; flex-shrink: 0;
 }
 
 /* Row 1: title + Edit/View pills */
-#note-header-top {
+#note-header-top, #code-header-top {
   display: flex; align-items: center; gap: 10px;
 }
 #note-title {
@@ -1388,7 +1388,7 @@ kbd {
 }
 
 /* Row 2: dates */
-#note-header-meta {
+#note-header-meta, #code-meta {
   display: flex; align-items: center; position: relative;
   /* Lowered from 5px so the "created / last edited" line sits level with the
      new-note / new-folder icon row in the sidebar on the left (serekkr, 30/10/2026). */
@@ -1398,7 +1398,7 @@ kbd {
      Now --text-2 / --text-1 so the row reads clearly while staying below the title. */
   font-family: var(--editor-font); font-size: 13px; color: var(--text-2);
 }
-#meta-created-line, #meta-edited-line { color: var(--text-1); }
+#meta-created-line, #meta-edited-line, #code-meta-created, #code-meta-edited { color: var(--text-1); }
 .meta-label { color: var(--text-2); margin-right: 5px; text-transform: lowercase; letter-spacing: 0.02em; }
 .meta-sep { padding: 0 7px; color: var(--text-2); }
 .note-nav-btn {
@@ -1432,7 +1432,7 @@ kbd {
 .note-nav-btn:active { color: var(--text-1); }
 .note-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .note-nav-btn:disabled:hover { color: var(--icon-strong); }
-#btn-next-note { margin-right: 10px; }
+#btn-next-note, #btn-next-code { margin-right: 10px; }
 
 /* Rows 3-4: tags / source — only shown in edit mode when non-empty */
 .note-meta-row {
@@ -1523,12 +1523,12 @@ kbd {
    The box drew a button around an icon that reads without one — same treatment as
    the note arrows. The 26px square stays as the click target, invisible; box-sizing
    keeps it 26 whatever else lands on the element. */
-#btn-note-search {
+#btn-note-search, #btn-code-search {
   box-sizing: border-box; width: 26px; height: 26px; padding: 0; justify-content: center;
 }
 /* Colour only — no background. The generic .tool-btn:hover colour still applies, so
    on the default theme the magnifier still turns accent green under the pointer. */
-#btn-note-search:hover { background: transparent; }
+#btn-note-search:hover, #btn-code-search:hover { background: transparent; }
 /* Search panel open: the icon goes accent, without the filled square it used to sit
    in. This rule matches #btn-note-search alone (#btn-toc is .mode-btn, not .tool-btn). */
 .tool-btn.panel-toggle.active { color: var(--accent); background: transparent; }
@@ -2675,7 +2675,7 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
 
 /* ─── Code files ────────────────────────────────────────────── */
 #code-overlay { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg-0); font-family: var(--ui-font); }
-#code-header { display: flex; align-items: center; min-height: 50px; padding: 8px 20px; border-bottom: 1px solid var(--border); flex: none; }
+#code-header-top { min-height: 30px; }   /* the notes' row is as tall as its buttons */
 .code-note { display: flex; align-items: center; gap: 10px; flex: none; padding: 7px 20px; font-size: 13px; color: var(--text-1); background: var(--bg-2); border-bottom: 1px solid var(--border); }
 .code-note button { padding: 3px 10px; font: inherit; color: var(--text-0); background: var(--bg-3); border: 1px solid var(--border-light); border-radius: 5px; cursor: pointer; }
 .code-note button:hover { border-color: var(--accent); }
@@ -2691,11 +2691,7 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
 #code-mount .cm-matchingBracket { background: color-mix(in srgb, var(--accent) 25%, transparent); outline: none; }
 #code-mount .cm-searchMatch { background: color-mix(in srgb, var(--accent) 30%, transparent); }
 #code-mount .cm-searchMatch-selected { background: color-mix(in srgb, var(--accent) 60%, transparent); }
-#code-mount .cm-panels { background: var(--bg-1); color: var(--text-0); border-bottom: 1px solid var(--border); }
-.code-search { display: flex; gap: 6px; padding: 6px 20px; }
-.code-search input { width: 260px; padding: 4px 8px; font: 13px var(--ui-font); color: var(--text-0); background: var(--bg-2); border: 1px solid var(--border-light); border-radius: 5px; outline: none; }
-.code-search button { width: 28px; color: var(--text-1); background: none; border: 0; border-radius: 5px; cursor: pointer; }
-.code-search button:hover { color: var(--text-0); background: var(--bg-3); }
+#code-mount .cm-panels { display: none; }   /* the search field is in the header, as for the notes */
 #code-mount .cm-hl-comment { color: var(--hl-comment); font-style: italic; }
 #code-mount .cm-hl-keyword { color: var(--hl-keyword); }
 #code-mount .cm-hl-string { color: var(--hl-string); }
@@ -4421,11 +4417,11 @@ body.split-open .pane-flash::after {
    taller lens neither pushes the editor down nor shifts the "created" line off its
    alignment with the new-note/new-folder icon row on the left. Vertically centred on
    the dates. */
-#note-search-cluster {
+#note-search-cluster, #code-search-cluster {
   position: absolute; right: 0; top: 50%; transform: translateY(-50%);
   display: flex; align-items: center; gap: 6px;
 }
-#note-search-bar {
+#note-search-bar, #code-search-bar {
   display: flex; align-items: center; gap: 7px;
   padding: 0; margin: 0; background: transparent;
   border: none; flex-shrink: 0;
@@ -4433,7 +4429,7 @@ body.split-open .pane-flash::after {
 /* `color: inherit` matters: the prev/next buttons set their own colour (and a
    brighter one on hover) and the icon has to follow it, not be pinned to a
    dim grey by this rule. */
-#note-search-bar svg { width: 14px; height: 14px; color: inherit; flex-shrink: 0; }
+#note-search-bar svg, #code-search-bar svg { width: 14px; height: 14px; color: inherit; flex-shrink: 0; }
 /* A fixed 240px, not flex: 1 — in a strip of its own the field could take all the
    width there was, but in the toolbar row growing means shoving the formatting
    buttons off the line, so the width is chosen rather than taken. It may shrink
@@ -4443,40 +4439,40 @@ body.split-open .pane-flash::after {
    The field only ever appears with the caret already in it — nothing left to announce. */
 /* A real boxed field now — a border + background so it reads as "type in here" the
    moment it opens (serekkr, 30/10/2026). It focuses green like the sidebar search. */
-#note-search-input {
+#note-search-input, #code-search-input {
   flex: 0 1 240px; min-width: 120px; background: var(--bg-2);
   border: 1px solid var(--border); border-radius: var(--radius); outline: none;
   color: var(--text-0); font-family: var(--editor-font); font-size: 13px;
   padding: 3px 9px; transition: border-color .15s;
 }
-#note-search-input:focus { border-color: var(--accent); }
-#note-search-input::placeholder { color: var(--text-3); }
+#note-search-input:focus, #code-search-input:focus { border-color: var(--accent); }
+#note-search-input::placeholder, #code-search-input::placeholder { color: var(--text-3); }
 /* The match counter ("3/17") was --text-3, the dimmest step in the palette —
    #4f4f4f here and #344d66 in the inkwell theme, effectively unreadable on the
    bar. --text-1 is the middle step: clearly legible without shouting like the
    full-white --text-0, which the note body already uses. */
-#note-search-count {
+#note-search-count, #code-search-count {
   font-family: var(--editor-font); font-size: 12px;
   color: var(--text-1); flex-shrink: 0; min-width: 50px; text-align: right;
 }
 /* Chevron icons, not the `↑`/`↓` glyphs these used to be: the UI font renders
    those inconsistently (and at --text-2 they were barely there). */
-#note-search-prev, #note-search-next {
+#note-search-prev, #note-search-next, #code-search-prev, #code-search-next {
   background: transparent; border: 1px solid var(--border);
   border-radius: 4px; color: var(--text-1); cursor: pointer;
   padding: 3px 7px; line-height: 0;
   display: inline-flex; align-items: center; justify-content: center;
   transition: background .1s, color .1s, border-color .1s;
 }
-#note-search-prev:hover, #note-search-next:hover {
+#note-search-prev:hover, #note-search-next:hover, #code-search-prev:hover, #code-search-next:hover {
   background: var(--bg-3); color: var(--text-0); border-color: var(--accent-dim);
 }
-#note-search-close {
+#note-search-close, #code-search-close {
   background: transparent; border: none; cursor: pointer;
   color: var(--text-1); font-size: 14px; padding: 0 4px;   /* was --text-3: invisible, same as the counter */
   transition: color .1s;
 }
-#note-search-close:hover { color: var(--red); }
+#note-search-close:hover, #code-search-close:hover { color: var(--red); }
 
 /* Highlight matches in editor (preview mode) */
 /* Same pair for PREVIEW mode — kept in step with the edit-mode colours above,

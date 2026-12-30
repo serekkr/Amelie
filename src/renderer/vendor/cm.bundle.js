@@ -28047,47 +28047,8 @@
       return true;
     }
   };
-  function createCodeEditor(parent, { onEdit, onState, labels }) {
-    const panel = (view2) => {
-      const dom = document.createElement("div");
-      dom.className = "code-search";
-      const input = document.createElement("input");
-      input.type = "text";
-      input.spellcheck = false;
-      input.setAttribute("main-field", "true");
-      const btn = (text, title, run) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = text;
-        b.title = title;
-        b.addEventListener("click", () => {
-          run(view2);
-        });
-        return b;
-      };
-      const L = labels();
-      input.placeholder = L.find;
-      input.value = getSearchQuery(view2.state).search;
-      input.addEventListener("input", () => {
-        view2.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: input.value, literal: true })) });
-      });
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          (e.shiftKey ? findPrevious : findNext)(view2);
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          e.stopPropagation();
-          closeSearchPanel(view2);
-          view2.focus();
-        }
-      });
-      dom.append(input, btn("\u2191", L.prev, findPrevious), btn("\u2193", L.next, findNext), btn("\u2715", "", (v) => {
-        closeSearchPanel(v);
-        v.focus();
-      }));
-      return { dom, top: true, mount: () => input.select() };
-    };
+  function createCodeEditor(parent, { onEdit, onState }) {
+    const panel = () => ({ dom: document.createElement("div"), top: true });
     const makeState = (text, name2, { readOnly: readOnly2 = false, anchor = 0 } = {}) => {
       const n = (text.match(/\n/g) || []).length, crlf = (text.match(/\r\n/g) || []).length;
       const sep = crlf && crlf === n && !/\r(?!\n)/.test(text) ? "\r\n" : "\n";
@@ -28118,7 +28079,32 @@
       return state;
     };
     const view = new EditorView({ parent, state: makeState("", "") });
-    return { view, makeState, textOf: (state) => state.sliceDoc(), find: () => openSearchPanel(view) };
+    const find2 = {
+      /** Marks `text` and goes to the first match from the caret on. */
+      set(text) {
+        openSearchPanel(view);
+        view.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: text, literal: true })), selection: { anchor: view.state.selection.main.from } });
+        if (text) findNext(view);
+      },
+      next: () => findNext(view),
+      prev: () => findPrevious(view),
+      close() {
+        closeSearchPanel(view);
+      },
+      /** { at, of }: which match is selected (0 = none), out of how many. */
+      count() {
+        const q = getSearchQuery(view.state), sel = view.state.selection.main;
+        let of = 0, at = 0;
+        if (!q.valid) return { at, of };
+        const c2 = q.getCursor(view.state);
+        for (let m = c2.next(); !m.done; m = c2.next()) {
+          of++;
+          if (m.value.from === sel.from && m.value.to === sel.to) at = of;
+        }
+        return { at, of };
+      }
+    };
+    return { view, makeState, textOf: (state) => state.sliceDoc(), find: find2 };
   }
 
   // build/cm-entry.js

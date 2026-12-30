@@ -70,21 +70,9 @@ const tabKey = {
   },
 };
 
-export function createCodeEditor(parent, { onEdit, onState, labels }) {
-  const panel = (view) => {
-    const dom = document.createElement('div'); dom.className = 'code-search';
-    const input = document.createElement('input'); input.type = 'text'; input.spellcheck = false; input.setAttribute('main-field', 'true');
-    const btn = (text, title, run) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.title = title; b.addEventListener('click', () => { run(view); }); return b; };
-    const L = labels();
-    input.placeholder = L.find; input.value = getSearchQuery(view.state).search;
-    input.addEventListener('input', () => { view.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: input.value, literal: true })) }); });
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); (e.shiftKey ? findPrevious : findNext)(view); }
-      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSearchPanel(view); view.focus(); }
-    });
-    dom.append(input, btn('↑', L.prev, findPrevious), btn('↓', L.next, findNext), btn('✕', '', (v) => { closeSearchPanel(v); v.focus(); }));
-    return { dom, top: true, mount: () => input.select() };
-  };
+export function createCodeEditor(parent, { onEdit, onState }) {
+  // The field is in the page's header; CodeMirror only marks matches while a panel is open.
+  const panel = () => ({ dom: document.createElement('div'), top: true });
   // A new state for a text: its own undo history, so Ctrl+Z never crosses files.
   const makeState = (text, name, { readOnly = false, anchor = 0 } = {}) => {
     // Line endings stay as they are: all \r\n → that is the separator; anything else splits on
@@ -108,5 +96,23 @@ export function createCodeEditor(parent, { onEdit, onState, labels }) {
     return state;
   };
   const view = new EditorView({ parent, state: makeState('', '') });
-  return { view, makeState, textOf: (state) => state.sliceDoc(), find: () => openSearchPanel(view) };
+  const find = {
+    /** Marks `text` and goes to the first match from the caret on. */
+    set(text) {
+      openSearchPanel(view);
+      view.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: text, literal: true })), selection: { anchor: view.state.selection.main.from } });
+      if (text) findNext(view);
+    },
+    next: () => findNext(view), prev: () => findPrevious(view),
+    close() { closeSearchPanel(view); },
+    /** { at, of }: which match is selected (0 = none), out of how many. */
+    count() {
+      const q = getSearchQuery(view.state), sel = view.state.selection.main; let of = 0, at = 0;
+      if (!q.valid) return { at, of };
+      const c = q.getCursor(view.state);
+      for (let m = c.next(); !m.done; m = c.next()) { of++; if (m.value.from === sel.from && m.value.to === sel.to) at = of; }
+      return { at, of };
+    },
+  };
+  return { view, makeState, textOf: (state) => state.sliceDoc(), find };
 }
