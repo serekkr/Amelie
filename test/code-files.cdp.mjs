@@ -56,11 +56,17 @@ try {
   check('in colour', await ev(`['keyword','string','comment','builtin'].every((c) => document.querySelector('#code-mount .cm-hl-' + c))`), await ev(`document.querySelector('#code-mount .cm-content').innerHTML.slice(0, 600)`));
   if (process.env.SHOT) { await ev(`openTerminalAt('prove/hello.py')`); await sleep(1800); const t = (await list()).find((t) => t.type === 'iframe'); const T = await connect(t); await T.send('Input.insertText', { text: 'python3 hello.py' }); await T.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' }); await sleep(700);
     fs.writeFileSync(process.env.SHOT, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64')); await T.ev(`document.getElementById('close-all').click()`); await sleep(200); }
+  const dates = () => ev(`['created', 'edited'].map((x) => document.getElementById('code-meta-' + x).textContent)`);
+  const fmt = (d) => { const p = (n) => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} · ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const old = new Date(2026, 8, 1, 10, 30); fs.utimesSync(`${N}/prove/hello.py`, old, old);
+  await click('nota.md'); await click('prove/hello.py');
+  check('created and last edited above the text', await until(async () => (await dates()).join() === [fmt(old), fmt(old)].join()) && await ev(`document.getElementById('code-meta').offsetHeight > 0`), await dates());
   await sleep(1300);
   check('opening writes nothing', get('prove/hello.py') === src);
 
   await caret(src.length); await type('print("fine")'); await key('Enter', 'Enter', 13); await key('Tab', 'Tab', 9);
   check('saved by itself, exactly as typed', await until(() => get('prove/hello.py') === src + 'print("fine")\n    ', 4000), get('prove/hello.py'));
+  check('last edited moves with the save, and the dates stay out of the file', (await until(async () => (await dates())[1] === fmt(fs.statSync(`${N}/prove/hello.py`).mtime))) && !/created/.test(get('prove/hello.py')), await dates());
   await key('z', 'KeyZ', 90, 2); await key('z', 'KeyZ', 90, 2); await key('z', 'KeyZ', 90, 2); await key('z', 'KeyZ', 90, 2);
   check('Ctrl+Z goes back to the file as opened, no further', await doc() === src, await doc());
   await key('s', 'KeyS', 83, 2); check('Ctrl+S saves', await until(() => get('prove/hello.py') === src), get('prove/hello.py'));

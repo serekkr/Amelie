@@ -62,11 +62,28 @@ function writeCode(abs, text, rev, before) {
   const real = fs.realpathSync(abs);
   const tmp = real + '.amelie-tmp';
   const mode = fs.statSync(real).mode & 0o7777;
-  const fd = fs.openSync(tmp, 'w', mode);
-  try { fs.writeFileSync(fd, out); fs.fchmodSync(fd, mode); try { fs.fsyncSync(fd); } catch (_) {} } finally { fs.closeSync(fd); }
-  fs.renameSync(tmp, real);
+  const sync = (fd) => { try { fs.fsyncSync(fd); } catch (_) {} };
+  // Written into the SAME file, not swapped for a new one: a new one would be "created" at
+  // every save. The full copy beside it comes first, and takes its place if that write fails.
+  const own = fs.openSync(real, 'r+');   // throws on a read-only file, before touching anything
+  try {
+    const fd = fs.openSync(tmp, 'w', mode);
+    try { fs.writeFileSync(fd, out); fs.fchmodSync(fd, mode); sync(fd); } finally { fs.closeSync(fd); }
+    try {
+      for (let at = 0; at < out.length;) at += fs.writeSync(own, out, at, out.length - at, at);
+      fs.ftruncateSync(own, out.length); sync(own);
+      fs.unlinkSync(tmp);
+    } catch (_) { fs.renameSync(tmp, real); }
+  } finally { fs.closeSync(own); }
   _ownRev.set(abs, next);
   return { rev: next };
 }
 
-module.exports = { isCodeName, isToolDir, readCode, writeCode };
+/** When the file was made and last changed, from the disk: nothing is written in the file. */
+function datesOf(st) {
+  const born = st.birthtimeMs > 0 ? st.birthtimeMs : st.ctimeMs;
+  // A file copied or synced here keeps its older edit date: it was not made after that.
+  return { created: new Date(Math.min(born, st.mtimeMs)).toISOString(), modified: st.mtime.toISOString() };
+}
+
+module.exports = { isCodeName, isToolDir, readCode, writeCode, datesOf };

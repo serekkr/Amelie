@@ -4152,7 +4152,8 @@ function saveCodeTab(tab) {
     catch (e) { showToast(String((e && e.message) || e), 5000); return; }
     if (r.conflict) { tab.conflict = true; _codeBars(tab); return; }
     if (r.error) { showToast(window.i18n.t('code.' + r.error), 5000); return; }
-    tab.rev = r.rev;
+    tab.rev = r.rev; tab.created = r.created; tab.modified = r.modified;
+    _codeBars(tab);
     if (tab.edits === edits) { tab.isDirty = false; renderTabBar(); }
     else { clearTimeout(tab.timer); tab.timer = setTimeout(() => saveCodeTab(tab), 1000); }
   };
@@ -4168,6 +4169,7 @@ async function _codeFromDisk(tab) {
   if (!tabs.includes(tab) || tab.path !== path) return;
   if (tab.saving !== saving) return _codeFromDisk(tab);   // saved while reading: what was read is old
   tab.plain = r.plainInEncryptedVault;
+  tab.created = r.created; tab.modified = r.modified;
   if (!r.error && tab.cm && r.rev === tab.rev) { if (_codeTab === tab) _codeBars(tab); return; }
   if (tab.isDirty) { if (!r.error) tab.conflict = true; if (_codeTab === tab) _codeBars(tab); return; }
   tab.error = r.error || null;
@@ -4182,6 +4184,7 @@ function _codeBars(tab) {
   if (_codeTab !== tab) return;
   $('code-plain').style.display = tab.plain && !tab.error ? '' : 'none';
   $('code-conflict').style.display = tab.conflict ? '' : 'none';
+  _setViewerDates('code-meta', 'code-meta-created', 'code-meta-edited', tab.created, tab.modified);
 }
 function _codePaint(tab) {
   const v = _codeEditor().view, top = v.scrollDOM.scrollTop;
@@ -5198,8 +5201,10 @@ function updateViewerMeta(metaId, createdId, editedId, tab) {
   if (!m) return;
   const hit = tab && _attachmentTreeNode(tab.attachmentName);
   const node = hit && hit.node;
-  const created  = node && (node.created || node.modified);
-  const modified = node && node.modified;
+  _setViewerDates(metaId, createdId, editedId, node && (node.created || node.modified), node && node.modified);
+}
+function _setViewerDates(metaId, createdId, editedId, created, modified) {
+  const m = $(metaId);
   if (!created && !modified) { m.style.display = 'none'; return; }
   const fmt = dt => {
     if (!dt) return '—';

@@ -1530,7 +1530,7 @@ function migrateNotesFrontmatter(key) {
 }
 
 // ─── Windows ──────────────────────────────────────────────────────────────────
-const { isCodeName, isToolDir, readCode, writeCode } = require('./codeFiles');
+const { isCodeName, isToolDir, readCode, writeCode, datesOf } = require('./codeFiles');
 let mainWindow;
 const terminal = require('./terminal').setupTerminal({
   getWindow: () => mainWindow,
@@ -3720,8 +3720,10 @@ function codePath(rel) {
   else _assertRealInside(NOTES_DIR, path.dirname(abs));
   return abs;
 }
+const codeDates = (abs) => { try { return datesOf(fs.statSync(abs)); } catch (_) { return {}; } };
 ipcMain.handle('code:read', async (_, rel) => {
-  const r = readCode(codePath(rel));
+  const abs = codePath(rel);
+  const r = { ...readCode(abs), ...codeDates(abs) };
   // Notes are encrypted at rest, these are not: the page says so instead of letting it be assumed.
   return { ...r, plainInEncryptedVault: !!(ENCRYPTION_KEY || _REENCRYPT_KEY) };
 });
@@ -3731,7 +3733,7 @@ ipcMain.handle('code:write', async (_, rel, text, rev) => {
   _ownWrite(abs);
   const r = writeCode(abs, text, String(rev || ''), (a, b) => _backupBeforeShrink(abs, rel, a, b));
   if (r.rev && !r.conflict && syncManager) syncManager.scheduleSync();
-  return r;
+  return { ...r, ...codeDates(abs) };
 });
 ipcMain.handle('code:copy', async (_, from, to) => {
   const a = codePath(from), b = codePath(to);
@@ -6286,9 +6288,7 @@ function listNotesRecursive(dir, base = '', place = null) {
         // A script or a text file beside the notes: its name keeps the extension.
         let stat; try { stat = fs.statSync(path.join(dir, item.name)); } catch (_) { continue; }
         entries.push({
-          type: 'code', name: item.name, path: relPath,
-          modified: stat.mtime.toISOString(),
-          created: (stat.birthtime && stat.birthtime.getTime() > 0 ? stat.birthtime : stat.ctime).toISOString(),
+          type: 'code', name: item.name, path: relPath, ...datesOf(stat),
           size: stat.size,
         });
       }

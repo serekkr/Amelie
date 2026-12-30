@@ -2,7 +2,7 @@
 // was not seen, never brought back once deleted.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { createRequire } from 'node:module';
-const { isCodeName, isToolDir, readCode, writeCode } = createRequire(import.meta.url)('../src/main/codeFiles.js');
+const { isCodeName, isToolDir, readCode, writeCode, datesOf } = createRequire(import.meta.url)('../src/main/codeFiles.js');
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'amelie-code-')); let bad = 0, n = 0;
 const check = (name, ok, d) => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : ' — ' + JSON.stringify(d)}`); };
 const f = (name, data, mode) => { const p = path.join(D, name); fs.writeFileSync(p, data); if (mode) fs.chmodSync(p, mode); return p; };
@@ -16,6 +16,11 @@ for (const [name, data] of [['lf', 'a\n\tb\n'], ['crlf', 'a\r\nb\r\n'], ['mixed'
   check(`${name}: only what was typed changes`, w.rev && fs.readFileSync(p, 'utf8') === data + 'x', fs.readFileSync(p, 'utf8'));
 }
 { const p = f('run.sh', 'a', 0o755), r = readCode(p); writeCode(p, 'b', r.rev); check('stays executable', (fs.statSync(p).mode & 0o777) === 0o755); }
+{ const p = f('n.py', 'a long first text'), r = readCode(p), a = fs.statSync(p); writeCode(p, 'b', r.rev); const b = fs.statSync(p);
+  check('a save keeps the date of creation, and no tail of the old text', a.ino === b.ino && a.birthtimeMs === b.birthtimeMs && fs.readFileSync(p, 'utf8') === 'b'); }
+if (process.getuid()) { const p = f('ro.py', 'a', 0o444), r = readCode(p); let e; try { writeCode(p, 'b', r.rev); } catch (x) { e = x.code; }
+  check('a read-only file is left alone', e === 'EACCES' && fs.readFileSync(p, 'utf8') === 'a', e); }
+{ const p = f('old.py', 'a'); fs.utimesSync(p, 1e9, 1e9); check('never created after its last edit', datesOf(fs.statSync(p)).created === new Date(1e12).toISOString()); }
 { const p = f('c.py', 'one'), r = readCode(p); fs.writeFileSync(p, 'by nano'); const w = writeCode(p, 'mine', r.rev);
   check('never over a change made elsewhere', w.conflict && fs.readFileSync(p, 'utf8') === 'by nano', w); }
 { const p = f('d.py', 'one'), r = readCode(p); writeCode(p, 'two', r.rev); const w = writeCode(p, 'three', r.rev);
