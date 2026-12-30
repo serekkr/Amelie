@@ -25,6 +25,9 @@ fs.mkdirSync(`${VAULT}/attachments/pdf`, { recursive: true });
   fs.writeFileSync(`${VAULT}/attachments/pdf/lungo.pdf`, await d.save());
   const q = await PDFDocument.create(), qf = await q.embedFont(StandardFonts.TimesRoman);
   const { degrees } = createRequire(import.meta.url)('pdf-lib'); const qp = q.addPage([500, 700]); qp.drawText('Girata di lato', { x: 60, y: 600, size: 24, font: qf }); qp.setRotation(degrees(90)); fs.writeFileSync(`${VAULT}/attachments/pdf/girata.pdf`, await q.save());
+  // A scan with a word written over it, and a page with text and a small picture (a logo).
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  for (const [name, w] of [['foto', 595], ['logo', 60]]) { const d = await PDFDocument.create(), im = await d.embedPng(png), p = d.addPage([595, 842]); p.drawImage(im, { x: 0, y: 0, width: w, height: w * 1.4 }); p.drawText('Firmato a Torino', { x: 60, y: 780, size: 14, font: await d.embedFont(StandardFonts.Helvetica) }); fs.writeFileSync(`${VAULT}/attachments/pdf/${name}.pdf`, await d.save()); }
   const e = await PDFDocument.create(); e.addPage([300, 300]); fs.writeFileSync(`${VAULT}/attachments/pdf/scan.pdf`, await e.save()); }
 fs.mkdirSync(`${HOME}/.local/share/amelie`, { recursive: true });
 fs.writeFileSync(`${HOME}/.local/share/amelie/amelie.json`, JSON.stringify({ vaultPath: VAULT, encryption: { enabled: false } }));
@@ -75,6 +78,9 @@ try {
   const P1 = await box(['#pdf-crumb', '#pdf-meta-created', '#btn-pdf-search']);
   check('path, dates and lens sit where the notes have them', N1.map((x) => x.split(',')[0]).join() === P1.map((x) => x.split(',')[0]).join() && N1.slice(1).join() === P1.slice(1).join(), [N1, P1]);
 
+  const lens = async () => { const [x, y] = await ev(`(() => { const r = document.getElementById('btn-pdf-search').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`); for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); };
+  const open = () => ev(`document.activeElement.id === 'pdf-search-input' && document.getElementById('pdf-search-bar').getBoundingClientRect().width > 100`);
+  await lens(); check('a mouse click on the lens opens the field, ready to type', await open()); await lens(); check('another click closes it', !(await open()));
   await key('f', 'KeyF', 70, 2); check('Ctrl+F opens the field', await ev(`document.activeElement.id === 'pdf-search-input'`));
   await type('TRATTAMENTO dei');
   check('found on pages never drawn: 3, 13, 23, 33', await until(async () => (await count()) === '1 / 4'), await count());
@@ -102,7 +108,12 @@ try {
   await openPdf('girata'); await ev(`document.getElementById('btn-pdf-search').click()`); await type('girata di lato');
   await until(async () => (await marks())[1].length === 1); const f2 = await fit();
   check('on a page turned on its side too', f2.h > f2.w * 3 && Math.abs(f2.top) < 5 && Math.abs(f2.bottom) < 5 && f2.left > -2 && f2.right > -2, f2);
-  await openPdf('scan'); await ev(`document.getElementById('btn-pdf-search').click()`); await type('ciao');
+  const toast = () => ev(`/scan/i.test(document.getElementById('amelie-toast')?.textContent || '')`), wipe = () => ev(`document.getElementById('amelie-toast')?.remove()`);
+  await wipe(); await openPdf('logo'); await lens(); await type('assente'); await until(async () => (await count()) === '0 / 0'); await sleep(700);
+  check('a word that is not there, in a PDF with text: no scan warning', !(await toast()), await count());
+  await openPdf('foto'); await lens(); await type('assente'); check('a scan with something written over it says so', await until(toast), await count());
+  await ev(`document.getElementById('pdf-search-input').value = ''`); await type('torino'); check('and what was written over it is found', await until(async () => (await count()) === '1 / 1'), await count());
+  await wipe(); await openPdf('scan'); await ev(`document.getElementById('btn-pdf-search').click()`); await type('ciao');
   check('a PDF of pictures says it has no text', await until(() => ev(`/scan/i.test(document.getElementById('amelie-toast')?.textContent || '')`)), await ev(`document.getElementById('amelie-toast')?.textContent`));
   await openPdf('lungo'); check('another PDF starts clean', await ev(`document.getElementById('pdf-search-bar').style.display === 'none' && !_pdfDirty`));
   check('the PDF is untouched', before.equals(fs.readFileSync(`${VAULT}/attachments/pdf/lungo.pdf`)));

@@ -19293,6 +19293,32 @@ async function _pdfPageText(doc, n) {
   return all[n];
 }
 
+/** True when a page is a picture (one covering at least half of it) or the PDF has no text at all. */
+const _pdfScan = new WeakMap();
+async function _pdfIsScan(doc) {
+  if (_pdfScan.has(doc)) return _pdfScan.get(doc);
+  const O = (await getPdfJs()).OPS, mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3]];
+  let scan = false, anyText = false;
+  for (let n = 1; n <= Math.min(doc.numPages, 20) && !scan; n++) {
+    if ((await _pdfPageText(doc, n)).trim()) anyText = true;
+    const page = await doc.getPage(n), ops = await page.getOperatorList(), [x0, y0, x1, y1] = page.view;
+    let m = [1, 0, 0, 1], seen = 0; const kept = [];
+    ops.fnArray.forEach((fn, i) => {
+      const a = ops.argsArray[i];
+      if (fn === O.save) kept.push(m);
+      else if (fn === O.restore) m = kept.pop() || [1, 0, 0, 1];
+      else if (fn === O.transform) m = mul(m, a);
+      else if (fn === O.paintFormXObjectBegin) { kept.push(m); if (a?.[0]) m = mul(m, a[0]); }
+      else if (fn === O.paintFormXObjectEnd) m = kept.pop() || [1, 0, 0, 1];
+      else if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject || fn === O.paintImageMaskXObject) seen += Math.abs(m[0] * m[3] - m[1] * m[2]);
+    });
+    if (seen > (x1 - x0) * (y1 - y0) / 2) scan = true;
+  }
+  if (!anyText && doc.numPages <= 20) scan = true;
+  _pdfScan.set(doc, scan);
+  return scan;
+}
+
 function _pdfFindCount() {
   const f = _pdfFind;
   $('pdf-search-count').textContent = $('pdf-search-input').value.trim() ? `${f.at + 1} / ${f.hits.length}` : '';
@@ -19305,12 +19331,10 @@ async function pdfFind(query) {
   if (!q || !doc) return;
   const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
   const from = _currentPdfPage() || 1;
-  let anyText = false;
   try {
     for (let n = 1; n <= doc.numPages; n++) {
       const text = await _pdfPageText(doc, n);
       if (_pdfFind.run !== run || doc !== _pdfDoc) return;   // another search, another PDF
-      if (text.trim()) anyText = true;
       for (const m of text.matchAll(re)) _pdfFind.hits.push({ page: n, start: m.index, end: m.index + m[0].length });
       // The first match from the page being read on; the others are counted meanwhile.
       if (_pdfFind.at < 0 && n >= from && _pdfFind.hits.at(-1)?.page === n) { _pdfFind.at = _pdfFind.hits.findIndex(h => h.page === n); _pdfFindShow(); }
@@ -19319,7 +19343,10 @@ async function pdfFind(query) {
   } catch (e) { console.warn('[pdf] search', e); return; }
   if (_pdfFind.at < 0 && _pdfFind.hits.length) { _pdfFind.at = 0; _pdfFindShow(); }
   _pdfFindPaint(); _pdfFindCount();
-  if (!anyText) showToast(window.i18n.t('pdf.no_text'), 5000);   // a scan: pictures of words
+  if (_pdfFind.hits.length) return;
+  // Nothing found: if that is because the words are a picture (a scan, even with some text written over it), say so.
+  const scan = await _pdfIsScan(doc).catch(() => false);
+  if (scan && _pdfFind.run === run && doc === _pdfDoc) showToast(window.i18n.t('pdf.no_text'), 8000);
 }
 
 function pdfFindStep(by) {
