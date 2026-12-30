@@ -965,6 +965,40 @@ function atomicConvertWrite(dest, src, data) {
   if (src && src !== dest) { try { fs.unlinkSync(src); } catch (_) {} }
 }
 
+// The same for many files, waiting for the disk once per batch instead of once per file: 784
+// notes held the window still for 2.6 seconds (serekkr 30/12/2026). Every copy is written, then
+// all of them are made safe on disk (syncfs), and only then does any of them take its original's
+// place — so a crash at any point leaves each note whole, in one form or the other. When the
+// one-off flush is not possible, each file waits for itself as before.
+function convertBatch(done, fail) {
+  let list = [];
+  const flush = () => {
+    const now = list; list = [];
+    if (!now.length) return;
+    let safe = false;
+    if (now.length > 8) {
+      try { require('child_process').execFileSync('sync', ['-f', path.dirname(now[0].tmp)], { stdio: 'ignore', timeout: 15000 }); safe = true; } catch (_) {}
+    }
+    for (const { tmp, dest, src } of now) {
+      try {
+        if (!safe) { const fd = fs.openSync(tmp, 'r+'); try { fs.fsyncSync(fd); } catch (_) {} finally { fs.closeSync(fd); } }
+        fs.renameSync(tmp, dest);
+        if (src !== dest) { try { fs.unlinkSync(src); } catch (_) {} }
+        done();
+      } catch (e) { fail(src, e); }
+    }
+  };
+  return {
+    add(dest, src, data) {
+      if (list.length >= 400 || list.some((x) => x.dest === dest)) flush();
+      const tmp = dest + '.amelie-tmp';
+      fs.writeFileSync(tmp, data, 'utf8');
+      list.push({ tmp, dest, src });
+    },
+    flush,
+  };
+}
+
 // Sweep stray *.amelie-tmp files left by a crash mid-conversion: the rename never
 // happened, so each is a partial write whose real file is still intact. Run at the
 // start of every (de)cryption so the job is idempotent/resumable — just re-run.
@@ -1026,18 +1060,20 @@ function encryptVaultToDisk(key) {
   try { migrateNoteExt(); } catch (_) {}
   sweepConvertTmp(NOTES_DIR);
   let converted = 0; const failed = [];
+  const batch = convertBatch(() => converted++, (file, e) => {
+    failed.push({ file, error: e.message });
+    console.error('[enc] conversion failed (kept original):', file, e.message);
+  });
   const walk = (dir) => {
     for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, item.name);
       if (item.isDirectory()) { walk(full); continue; }
       try {
         if (item.name.endsWith('.md')) {
-          atomicConvertWrite(full.replace(/\.md$/, ENC_EXT), full, encryptContent(fs.readFileSync(full, 'utf8'), key));
-          converted++;
+          batch.add(full.replace(/\.md$/, ENC_EXT), full, encryptContent(fs.readFileSync(full, 'utf8'), key));
         } else if (item.name.endsWith('.draw')) {
           // Draws APPEND .enc (foo.draw → foo.draw.enc) so they carry the marker too.
-          atomicConvertWrite(full + ENC_EXT, full, encryptContent(fs.readFileSync(full, 'utf8'), key));
-          converted++;
+          batch.add(full + ENC_EXT, full, encryptContent(fs.readFileSync(full, 'utf8'), key));
         }
       } catch (e) {
         failed.push({ file: full, error: e.message });
@@ -1046,12 +1082,36 @@ function encryptVaultToDisk(key) {
     }
   };
   try { walk(NOTES_DIR); } catch (e) { failed.push({ file: NOTES_DIR, error: e.message }); }
+  batch.flush();
   try { migrateAttachmentsEncrypt(key); } catch (_) {}
   try { migrateTodos('encrypt', null, key); } catch (_) {}
   try { migrateNotesFrontmatter(key); } catch (_) {}   // ensure date frontmatter on .md notes
   try { _convertBackups(key, true); } catch (_) {}     // re-encrypt shrink-safety backups too
   writeVerifyToken(key);
   return { ok: failed.length === 0, converted, failed };
+}
+
+// An encryption stopped halfway (the app killed, the power gone) left notes in clear in a vault
+// that opens as encrypted: whole on disk, but nobody looked for them under that name, so they
+// would not open. Finished at the next unlock. A note that already has its encrypted form is not
+// touched here: purgeStalePlaintextNotes compares the two.
+function finishNotesEncryption(key) {
+  sweepConvertTmp(NOTES_DIR);
+  let converted = 0;
+  const batch = convertBatch(() => converted++, (file, e) => console.error('[enc] could not finish (kept original):', file, e.message));
+  const walk = (dir) => {
+    for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, item.name);
+      if (item.isDirectory()) { walk(full); continue; }
+      if (!item.isFile() || !item.name.endsWith('.md')) continue;
+      const enc = full.replace(/\.md$/, ENC_EXT);
+      if (fs.existsSync(enc)) continue;
+      try { batch.add(enc, full, encryptContent(fs.readFileSync(full, 'utf8'), key)); }
+      catch (e) { console.error('[enc] could not finish (kept original):', full, e.message); }
+    }
+  };
+  try { walk(NOTES_DIR); } finally { batch.flush(); }
+  if (converted) console.log(`[enc] finished an interrupted encryption: ${converted} note(s)`);
 }
 
 // Inverse: decrypt the WHOLE vault on disk with `key` (notes .enc/.amd→.md,
@@ -1077,6 +1137,10 @@ function stillEncryptedFiles() {
 function decryptVaultToDisk(key) {
   sweepConvertTmp(NOTES_DIR);
   let converted = 0; const failed = [];
+  const batch = convertBatch(() => converted++, (file, e) => {
+    failed.push({ file, error: e.message });
+    console.error('[enc] conversion failed (kept original):', file, e.message);
+  });
   const walk = (dir) => {
     for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, item.name);
@@ -1086,8 +1150,7 @@ function decryptVaultToDisk(key) {
       if (item.name.endsWith('.draw' + ENC_EXT) || item.name.endsWith('.draw' + LEGACY_ENC_EXT)) {
         const dx = item.name.endsWith(ENC_EXT) ? ENC_EXT : LEGACY_ENC_EXT;
         try {
-          atomicConvertWrite(full.slice(0, -dx.length), full, decryptContent(fs.readFileSync(full, 'utf8'), key));
-          converted++;
+          batch.add(full.slice(0, -dx.length), full, decryptContent(fs.readFileSync(full, 'utf8'), key));
         } catch (e) {
           failed.push({ file: full, error: e.message });
           console.error('[enc] draw decrypt failed (kept original):', full, e.message);
@@ -1098,16 +1161,14 @@ function decryptVaultToDisk(key) {
                    : item.name.endsWith(LEGACY_ENC_EXT) ? LEGACY_ENC_EXT : null;
       try {
         if (encExt) {
-          atomicConvertWrite(full.slice(0, -encExt.length) + '.md', full, decryptContent(fs.readFileSync(full, 'utf8'), key));
-          converted++;
+          batch.add(full.slice(0, -encExt.length) + '.md', full, decryptContent(fs.readFileSync(full, 'utf8'), key));
         } else if (item.name.endsWith('.draw')) {
           // Legacy: a draw encrypted in place without the .enc marker → decrypt in
           // place. If it's already plaintext, decryptContent throws → leave as is
           // (NOT a failure — it just doesn't need converting).
           let plain;
           try { plain = decryptContent(fs.readFileSync(full, 'utf8'), key); } catch (_) { continue; }
-          atomicConvertWrite(full, full, plain);
-          converted++;
+          batch.add(full, full, plain);
         }
       } catch (e) {
         failed.push({ file: full, error: e.message });
@@ -1116,6 +1177,7 @@ function decryptVaultToDisk(key) {
     }
   };
   try { walk(NOTES_DIR); } catch (e) { failed.push({ file: NOTES_DIR, error: e.message }); }
+  batch.flush();
   try { migrateAttachmentsDecrypt(key); } catch (_) {}
   try { migrateTodos('decrypt', key, null); } catch (_) {}
   try { _convertBackups(key, false); } catch (_) {}    // decrypt shrink-safety backups too
@@ -3601,6 +3663,7 @@ async function unlockWithPassphrase(passphrase) {
     } else {
       ENCRYPTION_KEY = key;
       try { migrateNoteExt(); } catch (_) {}                  // legacy .amd → .enc (rename only)
+      try { finishNotesEncryption(key); } catch (_) {}        // notes left in clear by an interrupted encryption
       try { migrateAttachmentsEncrypt(key); } catch (_) {}    // encrypt + .enc marker on attachments
       try { migrateDrawsEnc(key); } catch (_) {}              // .draw → .draw.enc marker
       try { migrateTodos('encrypt', null, key); } catch (_) {} // todo .md → .md.enc marker
