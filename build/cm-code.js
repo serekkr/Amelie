@@ -1,6 +1,6 @@
 // The editor for code files: a plain CodeMirror, apart from the one for notes, so none of the
 // note rules (tables, fences, markdown paste, links) ever touch a script.
-import { EditorView, keymap, lineNumbers, drawSelection, highlightActiveLine, highlightActiveLineGutter } from '@codemirror/view';
+import { EditorView, keymap, lineNumbers, drawSelection } from '@codemirror/view';
 import { EditorState, EditorSelection } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap, indentMore, indentLess } from '@codemirror/commands';
 import { StreamLanguage, syntaxHighlighting, indentUnit, bracketMatching } from '@codemirror/language';
@@ -84,7 +84,7 @@ export function createCodeEditor(parent, { onEdit, onState }) {
       EditorState.lineSeparator.of(sep),
       EditorView.clipboardInputFilter.of((s) => s.replace(/\r\n?|\n/g, sep)),
       EditorState.readOnly.of(readOnly),
-      lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(), bracketMatching(),
+      lineNumbers(), history(), drawSelection(), bracketMatching(),
       indentUnit.of(unit), EditorState.tabSize.of(unit === '\t' ? 4 : unit.length),
       mode ? StreamLanguage.define(mode) : [], syntaxHighlighting(colours),
       search({ top: true, createPanel: panel }),

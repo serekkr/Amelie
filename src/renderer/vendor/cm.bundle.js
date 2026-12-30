@@ -13473,26 +13473,6 @@
       last2 = last2 * 10 + 9;
     return last2;
   }
-  var activeLineGutterMarker = /* @__PURE__ */ new class extends GutterMarker {
-    constructor() {
-      super(...arguments);
-      this.elementClass = "cm-activeLineGutter";
-    }
-  }();
-  var activeLineGutterHighlighter = /* @__PURE__ */ gutterLineClass.compute(["selection"], (state) => {
-    let marks2 = [], last2 = -1;
-    for (let range of state.selection.ranges) {
-      let linePos = state.doc.lineAt(range.head).from;
-      if (linePos > last2) {
-        last2 = linePos;
-        marks2.push(activeLineGutterMarker.range(linePos));
-      }
-    }
-    return RangeSet.of(marks2);
-  });
-  function highlightActiveLineGutter() {
-    return activeLineGutterHighlighter;
-  }
 
   // node_modules/@lezer/common/dist/index.js
   var DefaultBufferLength = 1024;
@@ -28060,8 +28040,6 @@
         lineNumbers(),
         history(),
         drawSelection(),
-        highlightActiveLine(),
-        highlightActiveLineGutter(),
         bracketMatching(),
         indentUnit.of(unit),
         EditorState.tabSize.of(unit === "	" ? 4 : unit.length),

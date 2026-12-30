@@ -2685,7 +2685,6 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
 #code-mount .cm-scroller { font-family: var(--code-font); font-size: 14px; line-height: 1.55; }
 #code-mount .cm-content { caret-color: var(--text-0); padding: 10px 0 40px; }
 #code-mount .cm-gutters { background: var(--bg-0); color: var(--text-3); border: 0; padding-left: 10px; }
-#code-mount .cm-activeLine, #code-mount .cm-activeLineGutter { background: color-mix(in srgb, var(--text-0) 5%, transparent); }
 #code-mount .cm-cursor { border-left-color: var(--text-0); }
 #code-mount .cm-selectionBackground, #code-mount .cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: color-mix(in srgb, var(--accent) 32%, transparent); }
 #code-mount .cm-matchingBracket { background: color-mix(in srgb, var(--accent) 25%, transparent); outline: none; }

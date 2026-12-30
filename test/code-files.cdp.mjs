@@ -53,6 +53,7 @@ try {
   await click('prove/hello.py');
   const src = get('prove/hello.py');
   check('a click opens the text', (await until(async () => (await doc()) === src)) && await ev(`document.getElementById('editor-container').style.display === 'none' && document.getElementById('code-overlay').offsetHeight > 300`), await doc());
+  check('no band on the line of the caret, as in the notes', await ev(`!document.querySelector('#code-mount .cm-activeLine, #code-mount .cm-activeLineGutter') && new Set([...document.querySelectorAll('#code-mount .cm-line')].map((l) => getComputedStyle(l).backgroundColor)).size === 1`));
   check('in colour', await ev(`['keyword','string','comment','builtin'].every((c) => document.querySelector('#code-mount .cm-hl-' + c))`), await ev(`document.querySelector('#code-mount .cm-content').innerHTML.slice(0, 600)`));
   if (process.env.SHOT) { await ev(`openTerminalAt('prove/hello.py')`); await sleep(1800); const t = (await list()).find((t) => t.type === 'iframe'); const T = await connect(t); await T.send('Input.insertText', { text: 'python3 hello.py' }); await T.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' }); await sleep(700);
     fs.writeFileSync(process.env.SHOT, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64')); await T.ev(`document.getElementById('close-all').click()`); await sleep(200); }
