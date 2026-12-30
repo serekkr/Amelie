@@ -482,6 +482,16 @@
               <span class="meta-sep">·</span>
               <span class="meta-label" data-i18n="meta.last_edited">last edited</span>
               <span class="vmeta-date" id="pdf-meta-edited">—</span>
+              <div id="pdf-search-cluster">
+                <div id="pdf-search-bar" style="display:none">
+                  <input id="pdf-search-input" type="text" placeholder="Cerca nel PDF…" data-i18n-placeholder="pdf.find" autocomplete="off" spellcheck="false"/>
+                  <span id="pdf-search-count"></span>
+                  <button id="pdf-search-prev" title="Precedente" data-i18n-title="note_search.prev" aria-label="Precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
+                  <button id="pdf-search-next" title="Successivo (Enter)" data-i18n-title="note_search.next" aria-label="Successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+                  <button id="pdf-search-close">✕</button>
+                </div>
+                <button class="tool-btn panel-toggle" id="btn-pdf-search" title="Cerca nel PDF…" data-i18n-title="pdf.find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:middle"><path d="M21 21l-4.3-4.3"/><circle cx="11" cy="11" r="7"/></svg></button>
+              </div>
             </div>
             <div id="pdf-tools">
               <button id="pdf-zoom-out" class="pdf-tool-btn" title="Zoom indietro" data-i18n-title="pdf.zoom_out" aria-label="Zoom indietro">

@@ -28,6 +28,7 @@
     "test:syncquiet": "node test/sync-progress-quiet.cdp.mjs",
     "test:code": "node test/code-files.cdp.mjs",
     "test:versions": "node test/versions.cdp.mjs",
+    "test:pdfsearch": "node test/pdf-search.cdp.mjs",
     "test:terminal": "node test/terminal-panel.cdp.mjs",
     "test:syncnumbers": "node test/sync-numbers-in-bell.mjs",
     "test:syncreport": "node test/sync-report.cdp.mjs",

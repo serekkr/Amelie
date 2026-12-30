@@ -443,6 +443,7 @@ async function switchTab(idx) {
     emptyState.style.display = 'none';
     editorContainer.style.display = 'none';
     $('pdf-overlay').style.display = 'flex';
+    closePdfSearch();
     renderViewerCrumb('pdf-crumb', 'pdf-title', _viewerCrumbPath(tab), tab.name || 'PDF', tab.path);
     updateViewerMeta('pdf-meta', 'pdf-meta-created', 'pdf-meta-edited', tab);
     state.currentPath = tab.path || null;
@@ -5340,7 +5341,6 @@ function updateViewerMeta(metaId, createdId, editedId, tab) {
 }
 function _setViewerDates(metaId, createdId, editedId, created, modified) {
   const m = $(metaId);
-  if (!created && !modified) { m.style.display = 'none'; return; }
   const fmt = dt => {
     if (!dt) return '—';
     const d = new Date(dt); const p = n => String(n).padStart(2, '0');
@@ -5350,7 +5350,7 @@ function _setViewerDates(metaId, createdId, editedId, created, modified) {
   const c = $(createdId), e = $(editedId);
   if (c) c.textContent = fmt(created);
   if (e) e.textContent = fmt(modified);
-  m.style.display = 'flex';
+  m.style.display = (created || modified || metaId === 'pdf-meta') ? 'flex' : 'none';   // the PDF's row also holds its search
 }
 
 // Target folder for a new note. Priority:
@@ -17078,6 +17078,7 @@ function setupKeyboard() {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); await saveCurrentNote(); return; }
       if (fires('newNote'))    { e.preventDefault(); await createNewNote(newNoteFolder()); return; }
       const inCode = getActiveTab()?.type === 'code';   // these act on the notes' editor, hidden now
+      if (getActiveTab()?.type === 'pdf' && fires('search')) { e.preventDefault(); togglePdfSearch(); return; }
       if (inCode && fires('search')) { e.preventDefault(); toggleCodeSearch(); return; }
       if (inCode && (fires('toggleView') || fires('toc'))) { e.preventDefault(); return; }
       if (fires('toggleView')) { e.preventDefault(); toggleViewMode(); return; }
@@ -19018,6 +19019,7 @@ async function renderPdfPages(attachmentName, container) {
   _pdfHasForm = false;
   _pdfFormDirty = false;
   setPdfTool(null);
+  closePdfSearch();
   _updatePdfDirty();
   _updatePdfZoomLabel();
   // Don't blank the container to its dark background while the next PDF loads —
@@ -19108,11 +19110,13 @@ async function _renderPdfPageInto(wrap) {
       const textDiv = document.createElement('div');
       textDiv.className = 'textLayer';
       textDiv.style.setProperty('--scale-factor', String(displayScale));
+      textDiv.style.setProperty('--total-scale-factor', String(displayScale));
       const textContent = await page.getTextContent();
       const tl = new pdfjsLib.TextLayer({ textContentSource: textContent, container: textDiv, viewport });
       await tl.render();
       if (token !== _pdfRenderToken) return;
       wrap.appendChild(textDiv);
+      _pdfFindPaint();
     } catch (e) { /* text selection not available for this page */ }
 
     // Freehand annotation overlay (on top of the text layer). pointer-events are
@@ -19254,6 +19258,150 @@ async function _renderPdfDoc() {
     _pdfPageIO.observe(wrap);
   }
 }
+
+// ── Search in a PDF ───────────────────────────────────────────────────────────
+// Pages are drawn only near the viewport, so the words are looked for in the text of each
+// page (pdf.js), drawn or not, and marked on the ones on screen through their text layer.
+// Marks are CSS highlights: no element is added and the file is never touched.
+const _pdfTexts = new WeakMap();   // document → [text of page 1, …]
+let _pdfFind = { hits: [], at: -1, run: 0 };
+
+async function _pdfPageText(doc, n) {
+  let all = _pdfTexts.get(doc); if (!all) _pdfTexts.set(doc, all = []);
+  if (all[n] === undefined) {
+    const c = await (await doc.getPage(n)).getTextContent();
+    // The same string the text layer gives: its spans in order, a line break as a space.
+    all[n] = c.items.map(it => (it.str || '') + (it.hasEOL ? ' ' : '')).join('');
+  }
+  return all[n];
+}
+
+function _pdfFindCount() {
+  const f = _pdfFind;
+  $('pdf-search-count').textContent = $('pdf-search-input').value.trim() ? `${f.at + 1} / ${f.hits.length}` : '';
+}
+
+async function pdfFind(query) {
+  const run = _pdfFind.run + 1, doc = _pdfDoc, q = query.trim();
+  _pdfFind = { hits: [], at: -1, run };
+  _pdfFindPaint(); _pdfFindCount();
+  if (!q || !doc) return;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
+  const from = _currentPdfPage() || 1;
+  let anyText = false;
+  try {
+    for (let n = 1; n <= doc.numPages; n++) {
+      const text = await _pdfPageText(doc, n);
+      if (_pdfFind.run !== run || doc !== _pdfDoc) return;   // another search, another PDF
+      if (text.trim()) anyText = true;
+      for (const m of text.matchAll(re)) _pdfFind.hits.push({ page: n, start: m.index, end: m.index + m[0].length });
+      // The first match from the page being read on; the others are counted meanwhile.
+      if (_pdfFind.at < 0 && n >= from && _pdfFind.hits.at(-1)?.page === n) { _pdfFind.at = _pdfFind.hits.findIndex(h => h.page === n); _pdfFindShow(); }
+      if (n % 20 === 0) _pdfFindCount();
+    }
+  } catch (e) { console.warn('[pdf] search', e); return; }
+  if (_pdfFind.at < 0 && _pdfFind.hits.length) { _pdfFind.at = 0; _pdfFindShow(); }
+  _pdfFindPaint(); _pdfFindCount();
+  if (!anyText) showToast(window.i18n.t('pdf.no_text'), 5000);   // a scan: pictures of words
+}
+
+function pdfFindStep(by) {
+  const f = _pdfFind;
+  if (!f.hits.length) return;
+  f.at = (f.at + by + f.hits.length) % f.hits.length;
+  _pdfFindCount(); _pdfFindShow();
+}
+
+/** A match as a DOM range on its page's text layer, or null while that is not drawn. */
+function _pdfHitRanges(wrap, hits) {
+  const layer = wrap.querySelector('.textLayer');
+  if (!layer) return [];
+  const nodes = []; let at = 0;
+  const walk = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (n.nodeType === 3) { nodes.push({ n, at }); at += n.length; }
+    else if (n.nodeName === 'BR') at += 1;
+  }
+  const spot = (pos, end) => {
+    for (const x of nodes) if (end ? pos > x.at && pos <= x.at + x.n.length : pos >= x.at && pos < x.at + x.n.length) return [x.n, pos - x.at];
+    return null;
+  };
+  return hits.map(h => {
+    const a = spot(h.start), b = spot(h.end, true);
+    if (!a || !b) return null;
+    const r = new Range(); r.setStart(...a); r.setEnd(...b);
+    return r;
+  });
+}
+
+function _pdfFindPaint() {
+  if (!CSS.highlights) return;
+  const f = _pdfFind, all = [], cur = [];
+  if (f.hits.length && _pdfContainer) {
+    for (const wrap of _pdfContainer.querySelectorAll('.pdf-page-wrap')) {
+      if (!wrap.firstChild) continue;
+      const hits = f.hits.filter(h => h.page === +wrap.dataset.page);
+      _pdfHitRanges(wrap, hits).forEach((r, i) => { if (r) (hits[i] === f.hits[f.at] ? cur : all).push(r); });
+    }
+  }
+  CSS.highlights.set('pdf-find', new Highlight(...all));
+  CSS.highlights.set('pdf-find-current', new Highlight(...cur));
+}
+
+async function _pdfFindShow() {
+  const f = _pdfFind, hit = f.hits[f.at], box = _pdfContainer;
+  if (!hit || !box) return;
+  const still = () => f === _pdfFind && f.hits[f.at] === hit;
+  const wrapOf = () => box.querySelector(`.pdf-page-wrap[data-page="${hit.page}"]`);
+  const drawn = () => wrapOf()?.querySelector('.textLayer');
+  // Go to its page first, which is what gets it drawn; then to the words themselves.
+  let went = !!drawn();
+  for (let i = 0; i < 100 && !drawn(); i++) {
+    const w = wrapOf();                                    // a long PDF may still be laying out its pages
+    if (w && !went) { box.scrollTop += w.getBoundingClientRect().top - box.getBoundingClientRect().top - 20; went = true; }
+    if (w) _renderPdfPageInto(w);
+    await new Promise(r => setTimeout(r, 50));
+    if (!still()) return;
+  }
+  _pdfFindPaint();
+  const w = wrapOf(), r = w && _pdfHitRanges(w, [hit])[0];
+  if (!r) return;
+  const a = r.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (a.top < b.top + 40 || a.bottom > b.bottom - 40) box.scrollTop += a.top - b.top - b.height / 3;
+  if (a.left < b.left || a.right > b.right) box.scrollLeft += a.left - b.left - b.width / 3;
+}
+
+let _pdfFindTimer = null;
+function togglePdfSearch() {
+  const bar = $('pdf-search-bar'), field = $('pdf-search-input');
+  if (bar.style.display === 'flex') { closePdfSearch(); return; }
+  if (!field.dataset.wired) {
+    field.dataset.wired = '1';
+    field.addEventListener('input', () => { clearTimeout(_pdfFindTimer); _pdfFindTimer = setTimeout(() => pdfFind(field.value), 200); });
+    field.addEventListener('keydown', (e) => {
+      e.stopPropagation();                                 // the PDF's own keys (delete, undo…) stay out of it
+      if (e.key === 'Enter') { e.preventDefault(); pdfFindStep(e.shiftKey ? -1 : 1); }
+      else if (e.key === 'Escape' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f')) { e.preventDefault(); closePdfSearch(); }
+    });
+    $('pdf-search-prev').addEventListener('click', () => pdfFindStep(-1));
+    $('pdf-search-next').addEventListener('click', () => pdfFindStep(1));
+    $('pdf-search-close').addEventListener('click', closePdfSearch);
+  }
+  bar.style.display = 'flex';
+  $('btn-pdf-search').classList.add('active');
+  field.value = ''; _pdfFindCount();
+  field.focus();
+}
+function closePdfSearch() {
+  const bar = $('pdf-search-bar');
+  if (!bar || bar.style.display === 'none') return;
+  clearTimeout(_pdfFindTimer);
+  bar.style.display = 'none';
+  $('btn-pdf-search').classList.remove('active');
+  _pdfFind = { hits: [], at: -1, run: _pdfFind.run + 1 };
+  _pdfFindPaint();
+}
+$('btn-pdf-search')?.addEventListener('click', togglePdfSearch);
 
 function _updatePdfZoomLabel() {
   const lbl = $('pdf-zoom-label');

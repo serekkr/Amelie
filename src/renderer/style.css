@@ -1388,7 +1388,7 @@ kbd {
 }
 
 /* Row 2: dates */
-#note-header-meta, #code-meta {
+#note-header-meta, #code-meta, #pdf-meta {
   display: flex; align-items: center; position: relative;
   /* Lowered from 5px so the "created / last edited" line sits level with the
      new-note / new-folder icon row in the sidebar on the left (serekkr, 30/10/2026). */
@@ -1523,12 +1523,12 @@ kbd {
    The box drew a button around an icon that reads without one — same treatment as
    the note arrows. The 26px square stays as the click target, invisible; box-sizing
    keeps it 26 whatever else lands on the element. */
-#btn-note-search, #btn-code-search {
+#btn-note-search, #btn-code-search, #btn-pdf-search {
   box-sizing: border-box; width: 26px; height: 26px; padding: 0; justify-content: center;
 }
 /* Colour only — no background. The generic .tool-btn:hover colour still applies, so
    on the default theme the magnifier still turns accent green under the pointer. */
-#btn-note-search:hover, #btn-code-search:hover { background: transparent; }
+#btn-note-search:hover, #btn-code-search:hover, #btn-pdf-search:hover { background: transparent; }
 /* Search panel open: the icon goes accent, without the filled square it used to sit
    in. This rule matches #btn-note-search alone (#btn-toc is .mode-btn, not .tool-btn). */
 .tool-btn.panel-toggle.active { color: var(--accent); background: transparent; }
@@ -4417,11 +4417,11 @@ body.split-open .pane-flash::after {
    taller lens neither pushes the editor down nor shifts the "created" line off its
    alignment with the new-note/new-folder icon row on the left. Vertically centred on
    the dates. */
-#note-search-cluster, #code-search-cluster {
+#note-search-cluster, #code-search-cluster, #pdf-search-cluster {
   position: absolute; right: 0; top: 50%; transform: translateY(-50%);
   display: flex; align-items: center; gap: 6px;
 }
-#note-search-bar, #code-search-bar {
+#note-search-bar, #code-search-bar, #pdf-search-bar {
   display: flex; align-items: center; gap: 7px;
   padding: 0; margin: 0; background: transparent;
   border: none; flex-shrink: 0;
@@ -4429,7 +4429,7 @@ body.split-open .pane-flash::after {
 /* `color: inherit` matters: the prev/next buttons set their own colour (and a
    brighter one on hover) and the icon has to follow it, not be pinned to a
    dim grey by this rule. */
-#note-search-bar svg, #code-search-bar svg { width: 14px; height: 14px; color: inherit; flex-shrink: 0; }
+#note-search-bar svg, #code-search-bar svg, #pdf-search-bar svg { width: 14px; height: 14px; color: inherit; flex-shrink: 0; }
 /* A fixed 240px, not flex: 1 — in a strip of its own the field could take all the
    width there was, but in the toolbar row growing means shoving the formatting
    buttons off the line, so the width is chosen rather than taken. It may shrink
@@ -4439,40 +4439,40 @@ body.split-open .pane-flash::after {
    The field only ever appears with the caret already in it — nothing left to announce. */
 /* A real boxed field now — a border + background so it reads as "type in here" the
    moment it opens (serekkr, 30/10/2026). It focuses green like the sidebar search. */
-#note-search-input, #code-search-input {
+#note-search-input, #code-search-input, #pdf-search-input {
   flex: 0 1 240px; min-width: 120px; background: var(--bg-2);
   border: 1px solid var(--border); border-radius: var(--radius); outline: none;
   color: var(--text-0); font-family: var(--editor-font); font-size: 13px;
   padding: 3px 9px; transition: border-color .15s;
 }
-#note-search-input:focus, #code-search-input:focus { border-color: var(--accent); }
+#note-search-input:focus, #code-search-input:focus, #pdf-search-input:focus { border-color: var(--accent); }
 #note-search-input::placeholder, #code-search-input::placeholder { color: var(--text-3); }
 /* The match counter ("3/17") was --text-3, the dimmest step in the palette —
    #4f4f4f here and #344d66 in the inkwell theme, effectively unreadable on the
    bar. --text-1 is the middle step: clearly legible without shouting like the
    full-white --text-0, which the note body already uses. */
-#note-search-count, #code-search-count {
+#note-search-count, #code-search-count, #pdf-search-count {
   font-family: var(--editor-font); font-size: 12px;
   color: var(--text-1); flex-shrink: 0; min-width: 50px; text-align: right;
 }
 /* Chevron icons, not the `↑`/`↓` glyphs these used to be: the UI font renders
    those inconsistently (and at --text-2 they were barely there). */
-#note-search-prev, #note-search-next, #code-search-prev, #code-search-next {
+#note-search-prev, #note-search-next, #code-search-prev, #pdf-search-prev, #code-search-next, #pdf-search-next {
   background: transparent; border: 1px solid var(--border);
   border-radius: 4px; color: var(--text-1); cursor: pointer;
   padding: 3px 7px; line-height: 0;
   display: inline-flex; align-items: center; justify-content: center;
   transition: background .1s, color .1s, border-color .1s;
 }
-#note-search-prev:hover, #note-search-next:hover, #code-search-prev:hover, #code-search-next:hover {
+#note-search-prev:hover, #note-search-next:hover, #code-search-prev:hover, #pdf-search-prev:hover, #code-search-next:hover, #pdf-search-next:hover {
   background: var(--bg-3); color: var(--text-0); border-color: var(--accent-dim);
 }
-#note-search-close, #code-search-close {
+#note-search-close, #code-search-close, #pdf-search-close {
   background: transparent; border: none; cursor: pointer;
   color: var(--text-1); font-size: 14px; padding: 0 4px;   /* was --text-3: invisible, same as the counter */
   transition: color .1s;
 }
-#note-search-close:hover, #code-search-close:hover { color: var(--red); }
+#note-search-close:hover, #code-search-close:hover, #pdf-search-close:hover { color: var(--red); }
 
 /* Highlight matches in editor (preview mode) */
 /* Same pair for PREVIEW mode — kept in step with the edit-mode colours above,
@@ -4592,7 +4592,8 @@ body.split-open .pane-flash::after {
      come #note-header (serekkr 13/11/2026, "farlo come la vista note, più spazio tra il nome
      del pdf e il toolbox"). */
   /* Centrato (serekkr 13/11/2026): padding-top 10 (abbassato 1px alla volta per allineare). */
-  gap: 8px;
+  /* 30/12/2026: le prime due righe sono quelle di #note-header (30px + date a 14px), poi la toolbar. */
+  gap: 0;
   padding: 10px 20px 8px; box-sizing: border-box;
   border-bottom: 1px solid var(--border);
   background: var(--bg-1); flex-shrink: 0;
@@ -4608,7 +4609,11 @@ body.split-open .pane-flash::after {
 }
 /* Toolbar sulla seconda riga, a tutta larghezza; wrap come rete di sicurezza su finestre
    molto strette (invece di perdere pulsanti). */
-#pdf-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#pdf-title, #pdf-crumb { min-height: 30px; align-items: center; }
+#pdf-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+/* Search matches: painted over the page's text layer, nothing is added to the PDF */
+::highlight(pdf-find) { background-color: rgba(255, 205, 0, .42); }
+::highlight(pdf-find-current) { background-color: rgba(255, 115, 0, .6); }
 .pdf-tool-btn {
   display: flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; padding: 0;
@@ -4818,11 +4823,24 @@ body.split-open .pane-flash::after {
   position: absolute; inset: 0; overflow: clip; opacity: 1; line-height: 1;
   text-align: initial; text-size-adjust: none; forced-color-adjust: none;
   transform-origin: 0 0; caret-color: CanvasText; z-index: 2;
+  --min-font-size: 1; --scale-round-x: 1px; --scale-round-y: 1px;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
 }
 .textLayer span, .textLayer br {
   color: transparent; position: absolute; white-space: pre;
   cursor: text; transform-origin: 0% 0%;
 }
+/* pdf.js 6 leaves the size and the stretch of each word to these variables. Without them the
+   text over the page was smaller than the printed one, and so were selection and search marks
+   (since the 6/12/2026 upgrade; found on 30/12). */
+.textLayer span[role="presentation"] {
+  --font-height: 0px; --scale-x: 1; --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(calc(1 / var(--min-font-size)));
+}
+.textLayer[data-main-rotation="90"]  { transform: rotate(90deg) translateY(-100%); }
+.textLayer[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+.textLayer[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
 .textLayer span.markedContent { top: 0; height: 0; }
 .textLayer .highlight { margin: -1px; padding: 1px; background-color: rgba(180,0,170,.25); border-radius: 4px; }
 .textLayer ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
