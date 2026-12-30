@@ -1451,13 +1451,13 @@ ipcMain.handle('versions:info', async () => ({ on: readAppConfig().versions !== 
 ipcMain.handle('versions:keep', async (_, max) => {
   if (!VERSIONS_MAX.includes(max)) throw new Error('Invalid number of versions');
   const c = readAppConfig(); c.versionsMax = max; delete c.versionsDays; writeAppConfig(c);
-  versions.tidy();
+  await versions.tidyInTurns();
   return true;
 });
 ipcMain.handle('versions:enable', async (_, on) => { const c = readAppConfig(); c.versions = !!on; writeAppConfig(c); return true; });
 ipcMain.handle('versions:clear', async () => { versions.clear(); return true; });
-const _versionsTidy = setInterval(() => { if (NOTES_DIR) versions.tidy(); }, 6 * 60 * 60 * 1000); _versionsTidy.unref();
-setTimeout(() => { if (NOTES_DIR) versions.tidy(); }, 60 * 1000).unref();
+const _versionsTidy = setInterval(() => { if (NOTES_DIR) versions.tidyInTurns(); }, 6 * 60 * 60 * 1000); _versionsTidy.unref();
+setTimeout(() => { if (NOTES_DIR) versions.tidyInTurns(); }, 60 * 1000).unref();
 
 function writeNoteContent(relPath, content, keepModified, dates) {
   // BACKSTOP against the note/attachment cross-write (serekkr, 04/11/2026): a note is
@@ -3136,8 +3136,22 @@ ipcMain.handle('vault:changePassphrase', async (_, oldPass, newPass) => {
   return { ok: true };
 });
 
-ipcMain.handle('vault:enableEncryption', async (_, passphrase, algo, openPlaintext) => {
+// Lets the disk finish what it is still writing, without stopping the app. The notes are then
+// converted waiting for the disk one by one: behind 78,400 files still being written, that wait
+// held the window still for 16 seconds (30/12/2026).
+const diskSettled = () => new Promise((done) => require('child_process').execFile('sync', ['-f', VAULT_DIR || NOTES_DIR], { timeout: 60000 }, () => done()));
+// Turning encryption on or off takes a while and the app stays usable meanwhile: a second one
+// started before the first ends would overwrite the header, which holds the only copy of the key.
+let _encBusy = false;
+const oneEncryptionJob = (job) => async (...args) => {
+  if (_encBusy) return { ok: false, error: 'Operazione già in corso', code: 'BUSY' };
+  _encBusy = true;
+  try { return await job(...args); } finally { _encBusy = false; }
+};
+ipcMain.handle('vault:enableEncryption', oneEncryptionJob(async (_, passphrase, algo, openPlaintext) => {
   if (!passphrase) return { ok: false, error: 'Passphrase richiesta', code: 'PASS_REQUIRED' };
+  if (ENCRYPTION_KEY || _REENCRYPT_KEY) return { ok: false, error: 'Encryption già attiva', code: 'BUSY' };
+  await diskSettled();
   ENCRYPTION_ALGO = 'aes';   // AES-256-GCM only (ChaCha20 removed — not in Electron's BoringSSL)
   // Fail FAST & clean if the runtime can't use AES (shouldn't happen) so the IPC
   // returns an error instead of leaving the UI stuck on "encrypting…".
@@ -3166,11 +3180,11 @@ ipcMain.handle('vault:enableEncryption', async (_, passphrase, algo, openPlainte
     var encReport = encryptVaultToDisk(key);   // encrypt everything at rest + write verify token
     ENCRYPTION_KEY = key;
   }
-  versions.convert(null, key);
+  await versions.convertInTurns(null, key);   // interrupted: tidy finishes it at the next start
   return { ok: true, converted: encReport?.converted ?? 0, failed: encReport?.failed?.length ?? 0 };
-});
+}));
 
-ipcMain.handle('vault:disableEncryption', async (_, passphrase) => {
+ipcMain.handle('vault:disableEncryption', oneEncryptionJob(async (_, passphrase) => {
   // In "plaintext while open" mode ENCRYPTION_KEY is null but _REENCRYPT_KEY holds it.
   const dek = ENCRYPTION_KEY || _REENCRYPT_KEY;   // the live DATA key
   if (!dek) return { ok: false, error: 'Encryption non attiva', code: 'ENC_INACTIVE' };
@@ -3204,18 +3218,25 @@ ipcMain.handle('vault:disableEncryption', async (_, passphrase) => {
       }
     }
   }
+  // The versions first, in turns, while the vault is still encrypted and its key is safe in the
+  // header: stopped halfway, tidy just encrypts them again.
+  const vaultWas = VAULT_DIR;
+  await versions.convertInTurns(dek, null);
+  await diskSettled();
+  if (VAULT_DIR !== vaultWas || (ENCRYPTION_KEY || _REENCRYPT_KEY) !== dek) { versions.tidyInTurns(); return { ok: false, error: 'Encryption non attiva', code: 'ENC_INACTIVE' }; }
   // Decrypt everything back to plaintext (a no-op if already plaintext-on-disk).
   let decReport;
-  try { decReport = decryptVaultToDisk(dek); } catch (_) { return { ok: false, error: 'Passphrase errata', code: 'WRONG_PASS' }; }
+  try { decReport = decryptVaultToDisk(dek); } catch (_) { versions.tidyInTurns(); return { ok: false, error: 'Passphrase errata', code: 'WRONG_PASS' }; }
   // Something could not be decrypted: the header below holds the ONLY copy of its key.
   // Deleting it lost that file for good (27/12/2026). Go back to encrypted and say so.
   const left = stillEncryptedFiles();
   if (left.length) {
     console.error('[enc] disable stopped, still encrypted:', left.length);
     try { encryptVaultToDisk(dek); } catch (_) {}
+    versions.tidyInTurns();
     return { ok: false, error: 'Decifratura incompleta', code: 'DEC_INCOMPLETE', failed: left.length };
   }
-  versions.convert(dek, null);   // while its key is still known
+  versions.convert(dek, null);   // the few taken meanwhile, while their key is still known
   ENCRYPTION_KEY = null;
   _REENCRYPT_KEY = null;   // stop the re-encrypt-on-quit
   // No more vault to unlock → remembered passphrase, verify token + envelope header are moot.
@@ -3226,7 +3247,7 @@ ipcMain.handle('vault:disableEncryption', async (_, passphrase) => {
   cfg.encryption = { enabled: false };
   writeAppConfig(cfg);
   return { ok: true, converted: decReport?.converted ?? 0, failed: decReport?.failed?.length ?? 0 };
-});
+}));
 
 // Rest-mode ("plaintext while open") was removed from the UI: encryption is
 // binary now — ciphertext at rest when ON, plaintext when OFF. The old

@@ -39,6 +39,10 @@ check('encrypted, all of them', v.usage().count === all && fs.readdirSync(V, { r
 v.convert('K1', 'K2'); key = 'K2'; check('key changed', texts('a.md').includes('uno'));
 v.convert('K2', null); key = null; check('back in clear', v.usage().count === all && texts('a.md').includes('uno'));
 key = 'K3'; v.tidy(); check('one left in clear in an encrypted vault is closed', fs.readdirSync(V, { recursive: true }).filter((f) => /\.ver$/.test(f)).length === 0); v.convert('K3', null); key = null;
+{ const c = v.usage().count, enc = () => fs.readdirSync(V, { recursive: true }).filter((f) => /\.ver\.enc$/.test(f)).length; let turns = 0; const beat = setInterval(() => turns++, 1);
+  key = 'K4'; const p = v.convertInTurns(null, 'K4'); const q = v.convertInTurns('K4', null); await p; await q; check('two jobs at once: one after the other, nothing lost', v.usage().count === c && enc() === 0 && texts('a.md').includes('uno'), [c, v.usage().count, enc()]);
+  await v.convertInTurns(null, 'K4'); const half = fs.readdirSync(V, { recursive: true }).filter((f) => /\.ver\.enc$/.test(f)).slice(0, 7); for (const f of half) { const t = path.join(V, f); fs.writeFileSync(t.slice(0, -4), dec(fs.readFileSync(t, 'utf8'), 'K4')); fs.unlinkSync(t); }
+  check('stopped halfway: both kinds can be read', v.usage().count === c && texts('g.md').length === v.list('g.md').length); await v.tidyInTurns(); clearInterval(beat); check('and the next start finishes it', enc() === c && v.usage().count === c); await v.convertInTurns('K4', null); key = null; }
 locked = true; const c0 = v.usage().count; clock += DAY; save('a.md', 'chiuso'); check('locked vault: nothing in clear on disk', v.usage().count === c0); locked = false;
 
 { const l0 = texts('g.md'), a0 = texts('a.md'); max = 100; v.tidy(); const same = texts('g.md').join() === l0.join(); max = 5; v.tidy();

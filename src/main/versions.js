@@ -76,10 +76,55 @@ function createVersions(deps) {
     return true;
   }
 
-  function walk(dir, onDir) {
+  function* dirs(dir) {
     let items; try { items = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
-    for (const it of items) if (it.isDirectory()) walk(path.join(dir, it.name), onDir);
-    onDir(dir);
+    for (const it of items) if (it.isDirectory()) yield* dirs(path.join(dir, it.name));
+    yield dir;
+  }
+  function walk(dir, onDir) { for (const d of dirs(dir)) onDir(d); }
+
+  // The long jobs, one file per step: a hundred versions of every note are tens of thousands of
+  // files, and done in one go they froze the window for 7 seconds (serekkr 30/12/2026). Each
+  // step leaves its file whole, so stopping between two of them (the app closed) loses nothing.
+  function* converting(fromKey, toKey) {
+    for (const dir of dirs(deps.root())) for (const e of entries(dir)) {
+      if (e.enc ? !fromKey : !toKey) continue;
+      quiet('convert ' + e.name, () => {
+        const file = path.join(dir, e.name), raw = fs.readFileSync(file, 'utf8');
+        const text = e.enc ? deps.decrypt(raw, fromKey) : raw;
+        const to = path.join(dir, e.name.replace(/\.enc$/, '') + (toKey ? '.enc' : ''));
+        put(to, toKey ? deps.encrypt(text, toKey) : text);
+        if (to !== file) fs.unlinkSync(file);
+      });
+      yield;
+    }
+  }
+  function* tidying() {
+    for (const dir of dirs(deps.root())) {
+      quiet('prune', () => prune(dir));
+      yield;
+      if (deps.key()) for (const e of entries(dir)) if (!e.enc) {
+        quiet('close', () => {
+          const key = deps.key(), f = path.join(dir, e.name);
+          if (key) { put(f + '.enc', deps.encrypt(fs.readFileSync(f, 'utf8'), key)); fs.unlinkSync(f); }
+        });
+        yield;
+      }
+      try { fs.rmdirSync(dir); } catch (_) {}   // only goes when empty
+    }
+  }
+  const atOnce = (steps) => { for (const _ of steps); };
+  // Ten milliseconds of work, then the app gets its turn. One job at a time.
+  let queue = Promise.resolve();
+  function inTurns(what, make) {
+    return (queue = queue.then(async () => {
+      const steps = make();
+      for (;;) {
+        const until = performance.now() + 10;
+        while (performance.now() < until) if (steps.next().done) return;
+        await new Promise((r) => setTimeout(r, 1));
+      }
+    }).catch((e) => console.warn('[versions]', what, e && e.message)));
   }
   function merge(from, to) {
     if (!fs.existsSync(to)) { fs.mkdirSync(path.dirname(to), { recursive: true, mode: 0o700 }); fs.renameSync(from, to); return; }
@@ -128,32 +173,11 @@ function createVersions(deps) {
       });
     },
     /** Encryption turned on, off, or its key changed. Never leaves a file half written. */
-    convert(fromKey, toKey) {
-      quiet('convert', () => walk(deps.root(), (dir) => {
-        for (const e of entries(dir)) quiet('convert ' + e.name, () => {
-          if (e.enc ? !fromKey : !toKey) return;
-          const file = path.join(dir, e.name), raw = fs.readFileSync(file, 'utf8');
-          const text = e.enc ? deps.decrypt(raw, fromKey) : raw;
-          const to = path.join(dir, e.name.replace(/\.enc$/, '') + (toKey ? '.enc' : ''));
-          put(to, toKey ? deps.encrypt(text, toKey) : text);
-          if (to !== file) fs.unlinkSync(file);
-        });
-      }));
-    },
+    convert(fromKey, toKey) { quiet('convert', () => atOnce(converting(fromKey, toKey))); },
+    convertInTurns(fromKey, toKey) { return inTurns('convert', () => converting(fromKey, toKey)); },
     /** Old ones out, empty folders too; any version left in clear in an encrypted vault is closed. */
-    tidy() {
-      quiet('tidy', () => {
-        const key = deps.key();
-        walk(deps.root(), (dir) => {
-          quiet('prune', () => prune(dir));
-          if (key) for (const e of entries(dir)) if (!e.enc) quiet('close', () => {
-            const f = path.join(dir, e.name);
-            put(f + '.enc', deps.encrypt(fs.readFileSync(f, 'utf8'), key)); fs.unlinkSync(f);
-          });
-          try { fs.rmdirSync(dir); } catch (_) {}   // only goes when empty
-        });
-      });
-    },
+    tidy() { quiet('tidy', () => atOnce(tidying())); },
+    tidyInTurns() { return inTurns('tidy', tidying); },
     clear() { fs.rmSync(deps.root(), { recursive: true, force: true }); last.clear(); },
     usage() {
       let count = 0, bytes = 0;

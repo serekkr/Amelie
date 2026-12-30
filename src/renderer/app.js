@@ -19864,6 +19864,7 @@ function setupSecurityTab() {
       PASS_REQUIRED:      'error.pass_required',
       AES_UNAVAILABLE:    'error.aes_unavailable',
       DEC_INCOMPLETE:     'error.dec_incomplete',
+      BUSY:               'vault_settings.encrypting',
     }[r && r.code];
     return KEY ? window.i18n.t(KEY) : ((r && r.error) || window.i18n.t('status.error'));
   };
