@@ -64,8 +64,8 @@ try {
   await sleep(1300);
   check('opening writes nothing', get('prove/hello.py') === src);
 
-  check('30 seconds between saves', await ev(`CODE_SAVE_MS`) === 30000);
-  await ev(`CODE_SAVE_MS = 3000`);   // the same timer, not half a minute of waiting
+  check('10 seconds between saves', await ev(`CODE_SAVE_MS`) === 10000);
+  await ev(`CODE_SAVE_MS = 3000`);   // the same timer, without the waiting
   await caret(src.length); await type('print("fine")'); await key('Enter', 'Enter', 13); await key('Tab', 'Tab', 9);
   await sleep(1500); check('not at once', get('prove/hello.py') === src);
   check('saved by itself, exactly as typed', await until(() => get('prove/hello.py') === src + 'print("fine")\n    ', 5000), get('prove/hello.py'));

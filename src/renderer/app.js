@@ -4090,13 +4090,13 @@ async function openNote(node, opts) {
 // hello.py, setup.sh, config.yaml beside the notes (serekkr 30/12/2026). Each has a tab of
 // type 'code' and an editor of its own: nothing here goes through the notes' editor, which
 // adds dates and formats markdown. What is on disk is what you typed, nothing else.
-// Saved 30 seconds after the first change, and at once when you leave it — a click in the
+// Saved 10 seconds after the first change, and at once when you leave it — a click in the
 // terminal included, so what you run is what you see.
 function _isCodeNode(n) {
   return !!(window.inkwell.code && n && (n.type === 'code'
     || (!n.type && n.path && /\.[a-z0-9]+$/i.test(n.path) && !/\.(md|markdown|draw|pdf)$/i.test(n.path))));
 }
-let CODE_SAVE_MS = 30000;   // from the first unsaved change (serekkr 30/12/2026); leaving the file saves at once anyway
+let CODE_SAVE_MS = 10000;   // from the first unsaved change (serekkr 30/12/2026); leaving the file saves at once anyway
 let _codeEd = null, _codeTab = null, _codePath = null, _codeLoading = false;
 
 function openCodeFile(node, activate = true) {
