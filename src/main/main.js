@@ -1410,7 +1410,10 @@ const versions = createVersions({
   decrypt: (text, key) => decryptContent(text, key),
   body: (text, rel) => (rel.endsWith('.md') ? stripNoteFrontmatter(text) : text),
   enabled: () => readAppConfig().versions !== false,
+  days: () => versionDays(),
 });
+const VERSION_DAYS = [7, 30, 90, 365];   // offered in Settings → Vault
+function versionDays() { const d = readAppConfig().versionsDays; return VERSION_DAYS.includes(d) ? d : 30; }
 const versioned = (rel) => /\.(md|draw)$/.test(rel) || isCodeName(path.basename(rel));
 // The sync is about to write over this file of the vault.
 function versionBeforeSync(abs) {
@@ -1444,7 +1447,13 @@ ipcMain.handle('versions:restore', async (_, rel, id) => {
   if (syncManager) syncManager.scheduleSync();
   return true;
 });
-ipcMain.handle('versions:info', async () => ({ on: readAppConfig().versions !== false, ...versions.usage() }));
+ipcMain.handle('versions:info', async () => ({ on: readAppConfig().versions !== false, days: versionDays(), ...versions.usage() }));
+ipcMain.handle('versions:keep', async (_, days) => {
+  if (!VERSION_DAYS.includes(days)) throw new Error('Invalid number of days');
+  const c = readAppConfig(); c.versionsDays = days; writeAppConfig(c);
+  versions.tidy();
+  return true;
+});
 ipcMain.handle('versions:enable', async (_, on) => { const c = readAppConfig(); c.versions = !!on; writeAppConfig(c); return true; });
 ipcMain.handle('versions:clear', async () => { versions.clear(); return true; });
 const _versionsTidy = setInterval(() => { if (NOTES_DIR) versions.tidy(); }, 6 * 60 * 60 * 1000); _versionsTidy.unref();

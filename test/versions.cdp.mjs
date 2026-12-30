@@ -113,6 +113,27 @@ try {
   check('decrypted again with it', files().length === enc.length && files().every((f) => f.endsWith('.ver')), files());
 
   check('no path out of the vault', /Invalid path/.test(await ev(`window.inkwell.versions.list('../../x.md').catch((e) => e.message)`)));
+  const cfg = () => JSON.parse(fs.readFileSync(`${HOME}/.local/share/amelie/amelie.json`, 'utf8'));
+  await ev(`refreshVersionsBox()`);
+  const pickDays = (n) => ev(`(() => { const s = document.getElementById('versions-days'); s.value = '${n}'; s.dispatchEvent(new Event('change')); })()`);
+  check('30 days unless changed', await ev(`document.getElementById('versions-days').value`) === '30' && await ev(`document.getElementById('versions-days').selectedOptions[0].textContent`) === '30 days');
+  const want = { it: ['Versioni precedenti', '30 giorni', '1 anno', 'Conserva per'], en: ['Previous versions', '30 days', '1 year', 'Keep for'], de: ['Frühere Versionen', '30 Tage', '1 Jahr', 'Aufbewahren für'], es: ['Versiones anteriores', '30 días', '1 año', 'Conservar durante'],
+    fr: ['Versions précédentes', '30 jours', '1 an', 'Conserver pendant'], pl: ['Poprzednie wersje', '30 dni', '1 rok', 'Przechowuj przez'], ro: ['Versiuni anterioare', '30 de zile', '1 an', 'Păstrează timp de'] };
+  const wrong = [];
+  for (const [l, w] of Object.entries(want)) {
+    await ev(`window.i18n.applyLanguage('${l}')`); await sleep(150);
+    const got = await ev(`(() => { const o = document.getElementById('versions-days').options, q = (k) => document.querySelector('#versions-box [data-i18n="' + k + '"]').textContent; return [document.getElementById('ctx-versions').textContent, o[1].textContent, o[3].textContent, q('versions.keep'), document.getElementById('versions-usage').textContent, o[0].textContent]; })()`);
+    if (w.some((x, i) => x !== got[i]) || /[{}]/.test(got.join()) || (l === 'ro' && got[5] !== '7 zile')) wrong.push([l, got]);
+  }
+  await ev(`window.i18n.applyLanguage('en')`); await sleep(150);
+  check('right in all 7 languages, as soon as you switch', wrong.length === 0, wrong);
+  await pickDays(90); check('longer: no question', await until(() => cfg().versionsDays === 90), cfg());
+  await sleep(200); await pickDays(7); await until(() => ev(`document.getElementById('confirm-modal').style.display === 'flex'`));
+  await ev(`document.getElementById('confirm-modal-cancel').click()`); await sleep(300);
+  check('shorter: asked first, and "no" changes nothing', cfg().versionsDays === 90 && await ev(`document.getElementById('versions-days').value`) === '90', cfg());
+  await pickDays(7); await until(() => ev(`document.getElementById('confirm-modal').style.display === 'flex'`)); await ev(`document.getElementById('confirm-modal-ok').click()`);
+  check('"yes" sets it; the rest of the settings stay', await until(() => cfg().versionsDays === 7) && cfg().vaultPath === VAULT && files().length > 3, cfg());
+  if (process.env.SHOT2) { await ev(`document.querySelector('#btn-settings, #btn-open-settings, [data-i18n-title="toolbar.settings"]')?.click()`); await sleep(500); await ev(`document.querySelector('[data-tab="vault"], [data-tab="tab-vault"]')?.click()`); await sleep(500); await ev(`document.getElementById('versions-box').scrollIntoView({ block: 'center' })`); await sleep(200); fs.writeFileSync(process.env.SHOT2, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64')); }
   await ev(`window.inkwell.versions.enable(false)`); const before = files().length;
   await ev(`window.inkwell.writeNote('nuova.md', 'uno')`); await ev(`window.inkwell.writeNote('nuova.md', 'due')`);
   check('switched off: nothing is kept, the note is saved', files().length === before && get('nuova.md').includes('due'));

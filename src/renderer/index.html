@@ -1609,6 +1609,12 @@
                 <label><span data-i18n="versions.title">Versioni precedenti</span> <small data-i18n="versions.desc">(On)</small></label>
                 <label class="toggle"><input type="checkbox" id="cfg-versions" checked /><span class="slider"></span></label>
               </div>
+              <div class="field-group toggle-row" style="margin-top:10px">
+                <label><span data-i18n="versions.keep">Conserva per</span> <small data-i18n="versions.keep_desc">(tutte le ultime 24 ore, poi una al giorno)</small></label>
+                <select id="versions-days" class="export-select">
+                  <option value="7">7</option><option value="30" selected>30</option><option value="90">90</option><option value="365">365</option>
+                </select>
+              </div>
               <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
                 <button type="button" class="btn-test" id="versions-clear" style="margin-top:0" data-i18n="versions.clear">Cancella le versioni</button>
                 <small id="versions-usage"></small>

@@ -6,10 +6,10 @@ const { createVersions } = createRequire(import.meta.url)('../src/main/versions.
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'amelie-ver-')), N = path.join(D, 'notes'), V = path.join(D, '.amelie-versions');
 fs.mkdirSync(N); let bad = 0, n = 0;
 const check = (name, ok, d) => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : ' — ' + JSON.stringify(d)}`); };
-let key = null, locked = false, on = true;
+let key = null, locked = false, on = true, days = 30;
 const enc = (t, k) => k + ':' + Buffer.from(t).toString('base64');
 const dec = (t, k) => { if (!t.startsWith(k + ':')) throw new Error('key'); return Buffer.from(t.slice(k.length + 1), 'base64').toString(); };
-const v = createVersions({ root: () => V, diskPath: (r) => path.join(N, r), key: () => key, locked: () => locked, encrypt: enc, decrypt: dec, body: (t) => t.replace(/^---[\s\S]*?---\n/, ''), enabled: () => on });
+const v = createVersions({ root: () => V, diskPath: (r) => path.join(N, r), key: () => key, locked: () => locked, encrypt: enc, decrypt: dec, body: (t) => t.replace(/^---[\s\S]*?---\n/, ''), enabled: () => on, days: () => days });
 const real = Date.now; let clock = real(); Date.now = () => clock; const MIN = 60000, DAY = 1440 * MIN;
 const save = (r, t) => { v.beforeSave(r, t); fs.mkdirSync(path.dirname(path.join(N, r)), { recursive: true }); fs.writeFileSync(path.join(N, r), t); fs.utimesSync(path.join(N, r), clock / 1000, clock / 1000); };
 const texts = (r) => v.list(r).map((x) => v.read(r, x.id));
@@ -40,6 +40,9 @@ v.convert('K1', 'K2'); key = 'K2'; check('key changed', texts('a.md').includes('
 v.convert('K2', null); key = null; check('back in clear', v.usage().count === all && texts('a.md').includes('uno'));
 key = 'K3'; v.tidy(); check('one left in clear in an encrypted vault is closed', fs.readdirSync(V, { recursive: true }).filter((f) => /\.ver$/.test(f)).length === 0); v.convert('K3', null); key = null;
 locked = true; const c0 = v.usage().count; clock += DAY; save('a.md', 'chiuso'); check('locked vault: nothing in clear on disk', v.usage().count === c0); locked = false;
+
+{ v.tidy(); const had = v.list('g.md').length; days = 90; v.tidy(); const same = v.list('g.md').length; days = 7; v.tidy(); const l = texts('g.md');
+  check('kept for 7 days: the older ones go, a longer time takes nothing away', same === had && l.length >= 6 && l.length <= 8 && l.includes('g39b') && !l.some((x) => /^g(3[01]|[12]\d)/.test(x)), l); days = 30; }
 
 clock += 40 * DAY; v.tidy(); check('all old: all gone, folders too', v.usage().count === 0 && !fs.existsSync(V));
 fs.writeFileSync(V, 'not a folder'); let threw = false; try { save('a.md', 'x1'); v.beforeSync('a.md'); v.rename('a.md', 'q.md'); v.tidy(); } catch { threw = true; }
