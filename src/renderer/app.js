@@ -282,6 +282,17 @@ function openTab(node, activate = true) {
   if (activate) return switchTab(tabs.length - 1);
 }
 
+/** A PDF or a recording is no longer shown by any tab: let go of it. */
+function _releaseViewer(tab) {
+  if (tab?.type === 'pdf') _destroyPdfDoc();   // free pdf.js worker memory (reloaded if a PDF tab is reopened)
+  // Closing the player's tab stops it and lets the file go: without clearing `src`
+  // the stream stays open and reopening the same file would resume mid-way.
+  if (tab?.type === 'audio' || tab?.type === 'video') {
+    const el = $(tab.type === 'audio' ? 'audio-view-content' : 'video-view-content');
+    if (el) { try { el.pause(); } catch (_) {} el.removeAttribute('src'); el.dataset.loaded = ''; try { el.load(); } catch (_) {} }
+  }
+}
+
 async function closeTab(idx, e) {
   if (e) e.stopPropagation();
   const tab = tabs[idx];
@@ -296,13 +307,7 @@ async function closeTab(idx, e) {
   idx = tabs.indexOf(tab);   // the question above takes its time
   const wasActive = (idx === activeTabIdx);
   tabs.splice(idx, 1);
-  if (tab?.type === 'pdf') _destroyPdfDoc();   // free pdf.js worker memory (reloaded if a PDF tab is reopened)
-  // Closing the player's tab stops it and lets the file go: without clearing `src`
-  // the stream stays open and reopening the same file would resume mid-way.
-  if (tab?.type === 'audio' || tab?.type === 'video') {
-    const el = $(tab.type === 'audio' ? 'audio-view-content' : 'video-view-content');
-    if (el) { try { el.pause(); } catch (_) {} el.removeAttribute('src'); el.dataset.loaded = ''; try { el.load(); } catch (_) {} }
-  }
+  _releaseViewer(tab);
   if (tabs.length === 0) {
     activeTabIdx = -1;
     state.currentPath = null;
@@ -3141,6 +3146,7 @@ function _tipWhenClipped(row, text, side = 'right') {
 }
 
 function renderTree() {
+  updateViewerNav();
   // NEVER redraw over an inline rename in progress: rebuilding the rows throws
   // away the very input being typed into. Three things can ask for a redraw at
   // that moment — loadTree(), which paints on the NEXT animation frame, so the
@@ -4427,6 +4433,53 @@ async function navigateNote(direction) {
   tabs.splice(tabs.indexOf(tab), 1, now);
   activeTabIdx = tabs.indexOf(now);
   renderTabBar();
+}
+
+// ── The same arrows over PDFs, photos, audio and video ────────────────────────
+// They page through those files, in the order of the list; the notes' arrows stay among notes.
+// Built here and not in index.html: the phone's headers have a back button instead.
+const _VIEWER_OF = { pdf: 'pdf', image: 'img-view', audio: 'media-view', video: 'media-view' };
+if (document.documentElement.dataset.ameliePlatform !== 'android') {
+  for (const v of ['pdf', 'img-view', 'media-view']) {
+    const title = $(v + '-title'), row = document.createElement('div');
+    row.className = 'viewer-top';
+    title.before(row);
+    for (const [dir, points] of [['prev', '15 18 9 12 15 6'], ['next', '9 18 15 12 9 6']]) {
+      const b = document.createElement('button');
+      b.id = `btn-${dir}-${v}`; b.className = 'note-nav-btn'; b.dataset.i18nTitle = 'viewer.' + dir;
+      b.innerHTML = `<svg viewBox="7 0 10 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="${points}"/></svg>`;
+      b.addEventListener('click', () => navigateViewer(dir));
+      row.append(b);
+    }
+    row.append(title, $(v + '-crumb'));
+  }
+}
+const _viewerFiles = () => flattenTree(state.notes).filter(n => _VIEWER_OF[n.type] && n.path);
+function updateViewerNav() {
+  const tab = getActiveTab(), v = _VIEWER_OF[tab?.type], prev = v && $('btn-prev-' + v), next = v && $('btn-next-' + v);
+  if (!prev) return;
+  const list = _viewerFiles(), at = list.findIndex(n => n.path === tab.path);
+  prev.disabled = at <= 0; next.disabled = at < 0 || at >= list.length - 1;
+  for (const b of [prev, next]) { b.title = window.i18n.t(b.dataset.i18nTitle); b.setAttribute('aria-label', b.title); }
+}
+let _viewerPaging = false;
+async function navigateViewer(direction) {
+  const tab = getActiveTab();
+  if (_viewerPaging || !_VIEWER_OF[tab?.type]) return;
+  const list = _viewerFiles(), at = list.findIndex(n => n.path === tab.path), to = at < 0 ? null : list[at + (direction === 'next' ? 1 : -1)];
+  if (!to) return;
+  _viewerPaging = true;
+  try {
+    if (tab.type === 'pdf' && (_pdfDirty || _pdfFormDirty || _pdfPagesDirty) && !await showConfirmModal(window.i18n.t('viewer.unsaved'))) return;
+    if (getActiveTab() !== tab) return;
+    const open = tabs.findIndex(t => t !== tab && t.path === to.path);
+    if (open >= 0) { await switchTab(open); return; }
+    // The tab stays, what it shows changes: paging leaves no trail of tabs.
+    const was = { ...tab };
+    Object.assign(tab, { type: to.type, name: to.name, path: to.path, attachmentName: to.attachmentName || to.path.replace(/^attachments\//, '') });
+    if (was.type !== tab.type || was.type !== 'pdf') _releaseViewer(was);
+    await switchTab(tabs.indexOf(tab));
+  } finally { _viewerPaging = false; }
 }
 
 // ─── Frontmatter (YAML) ───────────────────────────────────────────────────────

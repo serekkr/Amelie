@@ -21,7 +21,7 @@ const { PDFDocument, StandardFonts } = createRequire(import.meta.url)('pdf-lib')
 fs.mkdirSync(`${VAULT}/attachments/pdf`, { recursive: true });
 { const d = await PDFDocument.create(); d.addPage([595, 842]); fs.writeFileSync(`${VAULT}/attachments/pdf/doc.pdf`, await d.save()); }
 fs.mkdirSync(`${VAULT}/attachments/images`, { recursive: true }); fs.mkdirSync(`${VAULT}/attachments/audio`, { recursive: true });
-fs.copyFileSync(`${REPO}/assets/icon.png`, `${VAULT}/attachments/images/foto.png`);
+fs.copyFileSync(`${REPO}/assets/icon.png`, `${VAULT}/attachments/images/foto.png`); fs.copyFileSync(`${REPO}/assets/icon.png`, `${VAULT}/attachments/images/altra.png`); fs.copyFileSync(`${VAULT}/attachments/pdf/doc.pdf`, `${VAULT}/attachments/pdf/zeta.pdf`);
 { const n = 8000, b = Buffer.alloc(44 + n, 128); b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40); fs.writeFileSync(`${VAULT}/attachments/audio/suono.wav`, b); }
 fs.mkdirSync(`${HOME}/.local/share/amelie`, { recursive: true });
 fs.writeFileSync(`${HOME}/.local/share/amelie/amelie.json`, JSON.stringify({ vaultPath: VAULT, encryption: { enabled: false } }));
@@ -70,6 +70,31 @@ try {
   }
   await ev(`openImageFile(${find('foto.png')})`); await sleep(300); await ev(`document.getElementById('img-zoom-in').click()`);
   check('the zoom still works', await ev(`parseInt(document.getElementById('img-zoom-label').textContent) > 100`), await ev(`document.getElementById('img-zoom-label').textContent`));
+  // The arrows
+  await ev(`document.documentElement.style.setProperty('--toolbar-zoom', '1')`);
+  const spots = (a) => ev(`(${JSON.stringify(a)}).map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, q.includes('crumb') ? 0 : r.width, r.height].map(Math.round).join(); })`);
+  await ev(`openNote(${`flattenTree(state.notes).find((x) => x.path === 'nota.md')`})`); await sleep(400); const an = await spots(['#btn-prev-note', '#btn-next-note', '#note-breadcrumb .crumb-note']);
+  const order = await ev(`_viewerFiles().map((n) => n.name)`), at = () => ev(`(() => { const t = getActiveTab(), v = _VIEWER_OF[t.type]; return { name: t.name, type: t.type, shown: getComputedStyle(document.getElementById({ pdf: 'pdf-overlay' }[t.type] || v + '-overlay')).display !== 'none', crumb: document.getElementById(v + '-crumb').textContent, tabs: tabs.length, off: ['prev', 'next'].map((d) => document.getElementById('btn-' + d + '-' + v).disabled).join() }; })()`);
+  while (await ev(`tabs.some((t) => _VIEWER_OF[t.type])`)) await ev(`closeTab(tabs.findIndex((t) => _VIEWER_OF[t.type]))`);
+  await ev(`openPdfFile(${find('doc.pdf')})`); await sleep(600); const base = await at();
+  const ap = await spots(['#btn-prev-pdf', '#btn-next-pdf', '#pdf-crumb .crumb-note']);
+  check('arrows and name sit where the notes have them', JSON.stringify(an) === JSON.stringify(ap), [an, ap]);
+  const go = async (dir) => { const v = await ev(`_VIEWER_OF[getActiveTab().type]`); await ev(`document.getElementById('btn-${dir}-${v}').click()`); await sleep(700); return at(); };
+  while ((await at()).off.startsWith('false')) await go('prev');
+  const seen = [await at()]; for (let i = 1; i < order.length; i++) seen.push(await go('next'));
+  check('forward through every file, in the order of the list', order.length === 5 && seen.map((x) => x.name).join() === order.join() && seen.every((x) => x.shown && x.crumb.endsWith(x.name)), [order, seen]);
+  check('always in the same tab', seen.every((x) => x.tabs === base.tabs), seen.map((x) => x.tabs));
+  check('off at the two ends', seen[0].off === 'true,false' && seen.at(-1).off === 'false,true' && seen.slice(1, -1).every((x) => x.off === 'false,false'), seen.map((x) => x.off));
+  const back = []; for (let i = 1; i < order.length; i++) back.push((await go('prev')).name);
+  check('and back', back.join() === [...order].reverse().slice(1).join(), back);
+  await ev(`openPdfFile(${find('doc.pdf')})`); await sleep(500); await ev(`_markPdfDirty()`);
+  const dir = (await at()).off.endsWith('false') ? 'next' : 'prev'; await go(dir);
+  const asked = await ev(`document.getElementById('confirm-modal').textContent`);
+  check('a PDF with unsaved changes: asks before leaving', /unsaved changes/.test(asked) && (await at()).name.startsWith('doc'), [asked, await at()]);
+  await ev(`[...document.querySelectorAll('#confirm-modal button')].find((b) => /cancel/i.test(b.id + b.textContent)).click()`); await sleep(300);
+  check('"no" stays, with the changes', (await at()).name.startsWith('doc') && await ev(`_pdfDirty`), await at());
+  await ev(`_pdfDirty = false; openMediaFile(${find('suono.wav')})`); await sleep(400); await ev(`navigateViewer(document.getElementById('btn-prev-media-view').disabled ? 'next' : 'prev')`); await sleep(400);
+  check('leaving a recording stops it', await ev(`getActiveTab().type === 'audio' || !document.getElementById('audio-view-content').getAttribute('src')`));
   check('no errors in the page', errors.length === 0, errors);
 } catch (e) { check('run', false, e.stack); } finally { stop(); await sleep(300); fs.rmSync(HOME, { recursive: true, force: true }); }
 console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);

@@ -1264,7 +1264,7 @@ kbd {
 }
 
 /* Row 1: title + Edit/View pills */
-#note-header-top, #code-header-top {
+#note-header-top, #code-header-top, .viewer-top {
   display: flex; align-items: center; gap: 10px;
 }
 #note-title {
@@ -4625,6 +4625,8 @@ body.split-open .pane-flash::after {
   padding: 4px calc(13px / var(--toolbar-zoom, 1)); box-sizing: content-box;
   min-height: 24px; border-top: 1px solid var(--border);
 }
+/* The name as far from the arrows as in the notes. */
+.viewer-top > .viewer-crumb, .viewer-top > span { margin-left: 10px; }
 /* Photos, audio and video: the PDF view's header, row by row (serekkr, 30/12/2026). Path and dates as in
    the notes, then the zoom in the tools row; audio and video have no tools, so no third row. Not on the
    phone, whose header is one row with a back button. */
