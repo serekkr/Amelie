@@ -31,6 +31,7 @@
     "test:versionsload": "node test/versions-load.cdp.mjs",
     "test:encryptioncrash": "node test/encryption-crash.cdp.mjs",
     "test:pdfsearch": "node test/pdf-search.cdp.mjs",
+    "test:viewerheaders": "node test/viewer-headers.cdp.mjs",
     "test:pdfocr": "node test/pdf-ocr.cdp.mjs",
     "test:terminal": "node test/terminal-panel.cdp.mjs",
     "test:syncnumbers": "node test/sync-numbers-in-bell.mjs",

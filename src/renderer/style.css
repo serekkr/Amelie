@@ -4625,6 +4625,22 @@ body.split-open .pane-flash::after {
   padding: 4px calc(13px / var(--toolbar-zoom, 1)); box-sizing: content-box;
   min-height: 24px; border-top: 1px solid var(--border);
 }
+/* Photos, audio and video: the PDF view's header, row by row (serekkr, 30/12/2026). Path and dates as in
+   the notes, then the zoom in the tools row; audio and video have no tools, so no third row. Not on the
+   phone, whose header is one row with a back button. */
+html:not([data-amelie-platform="android"]) :is(#img-view-header, #media-view-header) {
+  flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 10px 20px 0;
+}
+html:not([data-amelie-platform="android"]) #media-view-header { padding-bottom: 8px; }
+html:not([data-amelie-platform="android"]) .viewer-headinfo { flex: none; gap: 0; }
+html:not([data-amelie-platform="android"]) :is(#img-view-title, #img-view-crumb, #media-view-title, #media-view-crumb) { min-height: calc(30px * var(--toolbar-zoom, 1)); align-items: center; }
+html:not([data-amelie-platform="android"]) :is(#img-view-meta, #media-view-meta) { margin-top: 14px; }
+html:not([data-amelie-platform="android"]) #img-view-tools {
+  zoom: var(--toolbar-zoom, 1); min-height: 24px; box-sizing: content-box; border-top: 1px solid var(--border);
+  margin: calc(8px / var(--toolbar-zoom, 1)) calc(-20px / var(--toolbar-zoom, 1)) 0;
+  padding: 4px calc(13px / var(--toolbar-zoom, 1));
+}
+html:not([data-amelie-platform="android"]) :is(#img-view-embed, #media-view-embed) { padding: 20px; }
 /* Search matches: painted over the page's text layer, nothing is added to the PDF */
 ::highlight(pdf-find) { background-color: rgba(255, 205, 0, .42); }
 ::highlight(pdf-find-current) { background-color: rgba(255, 115, 0, .6); }
