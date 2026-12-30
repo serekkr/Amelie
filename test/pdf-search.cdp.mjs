@@ -99,6 +99,7 @@ try {
   check('Shift+Enter goes back, and round to the last', await until(async () => (await inView()) === '33') && (await count()) === '4 / 4', [await inView(), await count()]);
   await ev(`setPdfZoom(1.5)`); await key('Enter', 'Enter', 13);
   check('still marked after a zoom', await until(async () => (await inView()) === '3'), [await inView(), await marks()]);
+  await ev(`setPdfZoom(0.8)`); check('a zoom alone stays on the match', await until(async () => (await inView()) === '3' && (await ev(`_pdfZoom`)) === 0.8), await inView());
   await search('dati personali'); check('across two lines', await until(async () => (await count()) === '1 / 4' && (await marks())[1][0]?.replace(/\s+/g, ' ').startsWith('dati')), [await count(), await marks()]);
   await search('(art. 13)'); check('signs are just signs', await until(async () => (await marks())[1][0] === '(art. 13)'), await marks());
   await search('zzz'); check('nothing found: 0 / 0, no marks', await until(async () => (await count()) === '0 / 0') && (await marks()).flat().length === 0, await count());

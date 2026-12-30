@@ -19271,6 +19271,7 @@ async function _renderPdfDoc() {
       container.innerHTML = '';
       container.appendChild(inner);
       firstSwapped = true;
+      if (_pdfFind.at >= 0) _pdfFindShow();   // a zoom lays the pages out again from the top: back to the match being read
     }
     _pdfPageIO.observe(wrap);
   }
