@@ -92,7 +92,7 @@ if (_isTop) contextBridge.exposeInMainWorld('inkwell', {
     restore: (rel, id) => invoke('versions:restore', rel, id),
     info:    ()        => invoke('versions:info'),
     enable:  (on)      => invoke('versions:enable', on),
-    keep:    (days)    => invoke('versions:keep', days),
+    keep:    (max)     => invoke('versions:keep', max),
     clear:   ()        => invoke('versions:clear'),
   },
   // Code and text files beside the notes (src/main/codeFiles.js)

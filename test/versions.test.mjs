@@ -6,10 +6,10 @@ const { createVersions } = createRequire(import.meta.url)('../src/main/versions.
 const D = fs.mkdtempSync(path.join(os.tmpdir(), 'amelie-ver-')), N = path.join(D, 'notes'), V = path.join(D, '.amelie-versions');
 fs.mkdirSync(N); let bad = 0, n = 0;
 const check = (name, ok, d) => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : ' — ' + JSON.stringify(d)}`); };
-let key = null, locked = false, on = true, days = 30;
+let key = null, locked = false, on = true, max = 50;
 const enc = (t, k) => k + ':' + Buffer.from(t).toString('base64');
 const dec = (t, k) => { if (!t.startsWith(k + ':')) throw new Error('key'); return Buffer.from(t.slice(k.length + 1), 'base64').toString(); };
-const v = createVersions({ root: () => V, diskPath: (r) => path.join(N, r), key: () => key, locked: () => locked, encrypt: enc, decrypt: dec, body: (t) => t.replace(/^---[\s\S]*?---\n/, ''), enabled: () => on, days: () => days });
+const v = createVersions({ root: () => V, diskPath: (r) => path.join(N, r), key: () => key, locked: () => locked, encrypt: enc, decrypt: dec, body: (t) => t.replace(/^---[\s\S]*?---\n/, ''), enabled: () => on, max: () => max });
 const real = Date.now; let clock = real(); Date.now = () => clock; const MIN = 60000, DAY = 1440 * MIN;
 const save = (r, t) => { v.beforeSave(r, t); fs.mkdirSync(path.dirname(path.join(N, r)), { recursive: true }); fs.writeFileSync(path.join(N, r), t); fs.utimesSync(path.join(N, r), clock / 1000, clock / 1000); };
 const texts = (r) => v.list(r).map((x) => v.read(r, x.id));
@@ -28,7 +28,7 @@ fs.utimesSync(path.join(N, 'a.md'), 1.7e9, 1.7e9); clock += 11 * MIN; save('a.md
 check('a note not touched for years: its version is not thrown away as old', v.list('a.md').length === 3 && v.list('a.md')[0].time === 1.7e12, v.list('a.md'));
 
 const t0 = clock; for (let i = 0; i < 40; i++) { clock = t0 + i * DAY; save('g.md', 'g' + i + 'a'); clock += 20 * MIN; save('g.md', 'g' + i + 'b'); clock += 20 * MIN; save('g.md', 'g' + i + 'c'); }
-{ const l = texts('g.md'); check('a month of days, one each, and all of the last day', l.length >= 30 && l.length <= 34 && l.includes('g39b') && l.includes('g39a') && !l.some((x) => /^g[0-8][abc]$/.test(x)), [l.length, l]); }
+{ const l = texts('g.md'); check('the newest 50 of 119 stay, whatever their age', l.length === 50 && l[0] === 'g39b' && l[1] === 'g39a', [l.length, l]); }
 
 save('dir/c.md', 'c1'); save('dir/c.md', 'c2'); v.rename('dir', 'altra/dir'); fs.renameSync(path.join(N, 'dir'), path.join(N, 'dir2'));
 check('a folder moved: they follow', texts('altra/dir/c.md').join() === 'c1' && !v.list('dir/c.md').length);
@@ -41,10 +41,11 @@ v.convert('K2', null); key = null; check('back in clear', v.usage().count === al
 key = 'K3'; v.tidy(); check('one left in clear in an encrypted vault is closed', fs.readdirSync(V, { recursive: true }).filter((f) => /\.ver$/.test(f)).length === 0); v.convert('K3', null); key = null;
 locked = true; const c0 = v.usage().count; clock += DAY; save('a.md', 'chiuso'); check('locked vault: nothing in clear on disk', v.usage().count === c0); locked = false;
 
-{ v.tidy(); const had = v.list('g.md').length; days = 90; v.tidy(); const same = v.list('g.md').length; days = 7; v.tidy(); const l = texts('g.md');
-  check('kept for 7 days: the older ones go, a longer time takes nothing away', same === had && l.length >= 6 && l.length <= 8 && l.includes('g39b') && !l.some((x) => /^g(3[01]|[12]\d)/.test(x)), l); days = 30; }
+{ const l0 = texts('g.md'), a0 = texts('a.md'); max = 100; v.tidy(); const same = texts('g.md').join() === l0.join(); max = 5; v.tidy();
+  check('5 per file: the newest 5 stay, a higher number takes nothing away', same && texts('g.md').join() === l0.slice(0, 5).join() && texts('a.md').join() === a0.slice(0, 5).join(), [texts('g.md'), texts('a.md')]);
+  const oldest = v.list('g.md')[4], text = v.read('g.md', oldest.id); clock += MIN; v.beforeRestore('g.md'); check('restoring at the limit: the current text is kept too', texts('g.md').length === 5 && texts('g.md')[0] === 'g39c' && text === l0[4], texts('g.md')); max = 50; }
 
-clock += 40 * DAY; v.tidy(); check('all old: all gone, folders too', v.usage().count === 0 && !fs.existsSync(V));
+{ const c = v.usage().count; clock += 400 * DAY; v.tidy(); check('they do not expire with time', c > 0 && v.usage().count === c); v.clear(); check('cleared: folders too', !fs.existsSync(V)); }
 fs.writeFileSync(V, 'not a folder'); let threw = false; try { save('a.md', 'x1'); v.beforeSync('a.md'); v.rename('a.md', 'q.md'); v.tidy(); } catch { threw = true; }
 check('a fault in here never reaches the save', !threw && fs.readFileSync(path.join(N, 'a.md'), 'utf8') === 'x1');
 let stop = false; try { v.beforeRestore('a.md'); } catch { stop = true; } check('but a restore stops if the current text cannot be kept', stop);

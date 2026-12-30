@@ -4164,32 +4164,29 @@ async function openVersions(node) {
   list.focus();
 }
 
-document.addEventListener('amelie:lang-changed', () => { if ($('versions-box')?.style.display !== 'none') refreshVersionsBox().catch(() => {}); });
 async function refreshVersionsBox() {
   const api = window.inkwell.versions, box = $('versions-box');
   if (!api || !box) return;
-  const lang = window.i18n.getCurrentLang();
-  const count = (n) => (lang === 'ro' && n >= 20 ? `${n} de` : n);   // Romanian: 7 zile, 30 de zile
+  const T = window.i18n.t, max = $('versions-max');
   box.style.display = '';
   const show = async () => {
     const i = await api.info();
     $('cfg-versions').checked = i.on;
-    const days = $('versions-days');
-    for (const o of days.options) o.textContent = +o.value === 365 ? window.i18n.t('versions.year') : window.i18n.t('versions.days', { n: count(+o.value) });
-    days.value = String(i.days); days.dataset.now = i.days;
-    $('versions-usage').textContent = window.i18n.t('versions.usage', { n: i.count,
-      mb: (i.bytes && i.bytes < 104858 ? '< ' : '') + Math.max(i.bytes ? 0.1 : 0, i.bytes / 1048576).toLocaleString(lang, { maximumFractionDigits: 1 }) });
-    $('versions-clear').disabled = !i.count;
+    $('versions-max-row').style.display = i.on ? '' : 'none';
+    max.value = String(i.max); max.dataset.now = i.max;
   };
-  $('cfg-versions').onchange = (e) => api.enable(e.target.checked);
-  $('versions-days').onchange = async (e) => {
-    const n = +e.target.value;
-    // A shorter time deletes what is older than it, at once: said first.
-    if (n > +e.target.dataset.now || await showConfirmModal(window.i18n.t('versions.shorter_ask', { n: count(n) }))) await api.keep(n);
+  $('cfg-versions').onchange = async (e) => {
+    const on = e.target.checked;
+    await api.enable(on);
     await show();
+    // Turned off: the ones already kept stay, unless you say otherwise.
+    if (!on && (await api.info()).count && await showConfirmModal(T('versions.off_ask'))) await api.clear();
   };
-  $('versions-clear').onclick = async () => {
-    if (await showConfirmModal(window.i18n.t('versions.clear_ask'))) { await api.clear(); await show(); }
+  max.onchange = async () => {
+    const n = +max.value;
+    // Fewer deletes the ones in excess, at once: said first.
+    if (n > +max.dataset.now || await showConfirmModal(T('versions.fewer_ask', { n }))) await api.keep(n);
+    await show();
   };
   await show();
 }

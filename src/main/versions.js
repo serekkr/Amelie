@@ -2,22 +2,22 @@
 //
 // Before a save (or the sync) replaces a file, the text it held is put aside in
 // <vault>/.amelie-versions/<path of the file>/<captured>-<text saved at>.ver — a dotfolder
-// beside notes/, never listed and never synced. At most one every 10 minutes per file; all of
-// the last 24 hours, then the last of each day for as long as chosen (30 days unless changed).
+// beside notes/, never listed and never synced. At most one every 10 minutes per file; the
+// newest ones stay, as many per file as chosen in Settings (50 unless changed).
 //
 // It is a net under the notes, so it must never be what makes them fall: nothing in here
 // throws towards a save, it only logs.
 const fs = require('fs');
 const path = require('path');
 
-const GAP = 10 * 60 * 1000, DAY = 24 * 60 * 60 * 1000;
+const GAP = 10 * 60 * 1000;
 const MAX_ONE = 5 * 1024 * 1024, MAX_ALL = 50 * 1024 * 1024;   // drawings can carry pictures
 const NAME = /^(\d{13})-(\d{12,13})\.ver(\.enc)?$/;
 
 /**
  * deps: root() → the versions folder; diskPath(rel) → the real file; key() → data key or null;
  * locked() → encrypted vault with no key yet; encrypt/decrypt(text, key); body(text, rel) →
- * the text without the dates block; enabled(); days() → how long they are kept.
+ * the text without the dates block; enabled(); max() → how many are kept per file.
  */
 function createVersions(deps) {
   const last = new Map();      // rel → when a version was last taken
@@ -43,15 +43,13 @@ function createVersions(deps) {
     fs.renameSync(file + '.tmp', file);
   }
 
-  function prune(dir, now = Date.now()) {
-    const days = new Set(), keepFor = deps.days() * DAY; let total = 0, i = 0;
+  function prune(dir) {
+    const max = deps.max(); let total = 0, i = 0;
     for (const e of entries(dir)) {
-      const file = path.join(dir, e.name), age = now - e.at, day = new Date(e.at).toDateString();
+      const file = path.join(dir, e.name);
       const size = quiet('size', () => fs.statSync(file).size, 0);
-      let keep = age < DAY || (age < keepFor && !days.has(day));
-      if (keep && i++ && total + size > MAX_ALL) keep = false;
-      if (!keep) { fs.unlinkSync(file); continue; }
-      days.add(day); total += size;
+      if (i >= max || (i && total + size > MAX_ALL)) { fs.unlinkSync(file); continue; }
+      i++; total += size;
     }
   }
 
@@ -72,7 +70,7 @@ function createVersions(deps) {
     if (!same) {
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
       put(path.join(dir, `${now}-${Math.round(st.mtimeMs)}.ver${key ? '.enc' : ''}`), key ? deps.encrypt(text, key) : text);
-      quiet('prune', () => prune(dir, now));
+      quiet('prune', () => prune(dir));
     }
     last.set(rel, now); mine.delete(rel);
     return true;

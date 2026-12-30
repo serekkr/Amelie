@@ -115,24 +115,29 @@ try {
   check('no path out of the vault', /Invalid path/.test(await ev(`window.inkwell.versions.list('../../x.md').catch((e) => e.message)`)));
   const cfg = () => JSON.parse(fs.readFileSync(`${HOME}/.local/share/amelie/amelie.json`, 'utf8'));
   await ev(`refreshVersionsBox()`);
-  const pickDays = (n) => ev(`(() => { const s = document.getElementById('versions-days'); s.value = '${n}'; s.dispatchEvent(new Event('change')); })()`);
-  check('30 days unless changed', await ev(`document.getElementById('versions-days').value`) === '30' && await ev(`document.getElementById('versions-days').selectedOptions[0].textContent`) === '30 days');
-  const want = { it: ['Versioni precedenti', '30 giorni', '1 anno', 'Conserva per'], en: ['Previous versions', '30 days', '1 year', 'Keep for'], de: ['Frühere Versionen', '30 Tage', '1 Jahr', 'Aufbewahren für'], es: ['Versiones anteriores', '30 días', '1 año', 'Conservar durante'],
-    fr: ['Versions précédentes', '30 jours', '1 an', 'Conserver pendant'], pl: ['Poprzednie wersje', '30 dni', '1 rok', 'Przechowuj przez'], ro: ['Versiuni anterioare', '30 de zile', '1 an', 'Păstrează timp de'] };
+  const pick = (n) => ev(`(() => { const s = document.getElementById('versions-max'); s.value = '${n}'; s.dispatchEvent(new Event('change')); })()`);
+  const asked = () => until(() => ev(`document.getElementById('confirm-modal').style.display === 'flex'`));
+  const answer = async (yes) => { await asked(); await ev(`document.getElementById('confirm-modal-${yes ? 'ok' : 'cancel'}').click()`); await sleep(300); };
+  check('50 unless changed; no button, no count', await ev(`document.getElementById('versions-max').value === '50' && !document.querySelector('#versions-box button, #versions-box small')`));
+  const want = { it: ['Attiva versioning', 'Numero di versioni da tenere per ogni nota'], en: ['Enable versioning', 'Number of versions to keep for each note'], de: ['Versionierung aktivieren', 'Anzahl der Versionen pro Notiz'], es: ['Activar el versionado', 'Número de versiones que conservar por nota'],
+    fr: ['Activer le versionnage', 'Nombre de versions à conserver par note'], pl: ['Włącz wersjonowanie', 'Liczba wersji przechowywanych dla każdej notatki'], ro: ['Activează versionarea', 'Numărul de versiuni păstrate pentru fiecare notă'] };
   const wrong = [];
   for (const [l, w] of Object.entries(want)) {
     await ev(`window.i18n.applyLanguage('${l}')`); await sleep(150);
-    const got = await ev(`(() => { const o = document.getElementById('versions-days').options, q = (k) => document.querySelector('#versions-box [data-i18n="' + k + '"]').textContent; return [document.getElementById('ctx-versions').textContent, o[1].textContent, o[3].textContent, q('versions.keep'), document.getElementById('versions-usage').textContent, o[0].textContent]; })()`);
-    if (w.some((x, i) => x !== got[i]) || /[{}]/.test(got.join()) || (l === 'ro' && got[5] !== '7 zile')) wrong.push([l, got]);
+    const got = await ev(`[...document.querySelectorAll('#versions-box [data-i18n]')].map((x) => x.textContent).concat(window.i18n.t('versions.fewer_ask', { n: 5 }), window.i18n.t('versions.off_ask'))`);
+    if (w.some((x, i) => x !== got[i]) || /[{}]|versions\./.test(got.join()) || !got[2].includes('5')) wrong.push([l, got]);
   }
   await ev(`window.i18n.applyLanguage('en')`); await sleep(150);
   check('right in all 7 languages, as soon as you switch', wrong.length === 0, wrong);
-  await pickDays(90); check('longer: no question', await until(() => cfg().versionsDays === 90), cfg());
-  await sleep(200); await pickDays(7); await until(() => ev(`document.getElementById('confirm-modal').style.display === 'flex'`));
-  await ev(`document.getElementById('confirm-modal-cancel').click()`); await sleep(300);
-  check('shorter: asked first, and "no" changes nothing', cfg().versionsDays === 90 && await ev(`document.getElementById('versions-days').value`) === '90', cfg());
-  await pickDays(7); await until(() => ev(`document.getElementById('confirm-modal').style.display === 'flex'`)); await ev(`document.getElementById('confirm-modal-ok').click()`);
-  check('"yes" sets it; the rest of the settings stay', await until(() => cfg().versionsDays === 7) && cfg().vaultPath === VAULT && files().length > 3, cfg());
+  await pick(100); check('more: no question', await until(() => cfg().versionsMax === 100), cfg());
+  await sleep(200); await pick(5); await answer(false);
+  check('fewer: asked first, and "no" changes nothing', cfg().versionsMax === 100 && await ev(`document.getElementById('versions-max').value`) === '100', cfg());
+  await pick(5); await answer(true);
+  check('"yes" sets it; the rest of the settings stay', await until(() => cfg().versionsMax === 5) && cfg().vaultPath === VAULT && files().length > 3, cfg());
+  const toggle = () => ev(`document.getElementById('cfg-versions').click()`), kept = files().length;
+  await toggle(); await answer(false);
+  check('off: asks about the saved ones, "no" keeps them; the number goes away', cfg().versions === false && files().length === kept && await ev(`document.getElementById('versions-max-row').style.display`) === 'none');
+  await toggle(); check('on again, without questions', await until(() => cfg().versions === true) && await ev(`document.getElementById('confirm-modal').style.display`) === 'none');
   if (process.env.SHOT2) { await ev(`document.querySelector('#btn-settings, #btn-open-settings, [data-i18n-title="toolbar.settings"]')?.click()`); await sleep(500); await ev(`document.querySelector('[data-tab="vault"], [data-tab="tab-vault"]')?.click()`); await sleep(500); await ev(`document.getElementById('versions-box').scrollIntoView({ block: 'center' })`); await sleep(200); fs.writeFileSync(process.env.SHOT2, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64')); }
   await ev(`window.inkwell.versions.enable(false)`); const before = files().length;
   await ev(`window.inkwell.writeNote('nuova.md', 'uno')`); await ev(`window.inkwell.writeNote('nuova.md', 'due')`);
@@ -140,8 +145,8 @@ try {
   await ev(`window.inkwell.versions.enable(true)`);
   fs.chmodSync(VD, 0o500); await ev(`window.inkwell.writeNote('nuova.md', 'tre')`); fs.chmodSync(VD, 0o700);
   check('versions that cannot be written do not stop a save', get('nuova.md').includes('tre'));
-  await ev(`window.inkwell.versions.clear()`);
-  check('cleared: no versions, notes untouched', files().length === 0 && get('lavoro/diario.md').includes('Una nota.'));
+  await sleep(200); await toggle(); await answer(true); await until(() => files().length === 0);
+  check('off and "yes": no versions left, notes untouched', files().length === 0 && get('lavoro/diario.md').includes('Una nota.'));
   check('no errors in the page', errors.length === 0, errors);
 } catch (e) { check('run', false, e.stack); } finally { stop(); await sleep(300); fs.rmSync(HOME, { recursive: true, force: true }); }
 console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
