@@ -4180,10 +4180,13 @@ async function refreshVersionsBox() {
   };
   $('cfg-versions').onchange = async (e) => {
     const on = e.target.checked;
-    await api.enable(on);
+    // Off removes the versions kept so far: said first, and "Cancel" leaves it on.
+    const any = !on && (await api.info()).count > 0;
+    if (!any || await showConfirmModal(T('versions.off_ask'))) {
+      await api.enable(on);
+      if (any) await api.clear();
+    }
     await show();
-    // Turned off: the ones already kept stay, unless you say otherwise.
-    if (!on && (await api.info()).count && await showConfirmModal(T('versions.off_ask'))) await api.clear();
   };
   max.onchange = async () => {
     const n = +max.value;

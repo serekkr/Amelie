@@ -135,9 +135,8 @@ try {
   await pick(5); await answer(true);
   check('"yes" sets it; the rest of the settings stay', await until(() => cfg().versionsMax === 5) && cfg().vaultPath === VAULT && files().length > 3, cfg());
   const toggle = () => ev(`document.getElementById('cfg-versions').click()`), kept = files().length;
-  await toggle(); await answer(false);
-  check('off: asks about the saved ones, "no" keeps them; the number goes away', cfg().versions === false && files().length === kept && await ev(`document.getElementById('versions-max').style.display`) === 'none' && await ev(`document.getElementById('versions-status').textContent + '|' + document.getElementById('versions-label').textContent`) === 'Disabled|Enable versioning');
-  await toggle(); check('on again, without questions', await until(() => cfg().versions === true) && await ev(`document.getElementById('confirm-modal').style.display`) === 'none');
+  await toggle(); await asked(); const said = await ev(`document.getElementById('confirm-modal-msg').textContent`); await answer(false);
+  check('off: warns that the versions go; "no" leaves it on, with all of them', /^Disabling versioning will remove all the versions/.test(said) && cfg().versions !== false && files().length === kept && await ev(`document.getElementById('cfg-versions').checked && document.getElementById('versions-max').style.display !== 'none'`), said);
   await ev(`document.querySelector('#btn-settings, #btn-open-settings, [data-i18n-title="toolbar.settings"]').click()`); await sleep(500);
   await ev(`document.querySelector('[data-tab="vault"], [data-tab="tab-vault"]').click()`); await sleep(400);
   const tall = [];
@@ -156,6 +155,8 @@ try {
   fs.chmodSync(VD, 0o500); await ev(`window.inkwell.writeNote('nuova.md', 'tre')`); fs.chmodSync(VD, 0o700);
   check('versions that cannot be written do not stop a save', get('nuova.md').includes('tre'));
   await sleep(200); await toggle(); await answer(true); await until(() => files().length === 0);
+  check('off and "yes": switched off, and the box says so', cfg().versions === false && await until(() => ev(`document.getElementById('versions-max').style.display === 'none' && document.getElementById('versions-status').textContent + '|' + document.getElementById('versions-label').textContent === 'Disabled|Enable versioning'`)));
+  await toggle(); check('on again, without questions', await until(() => cfg().versions === true) && await ev(`document.getElementById('confirm-modal').style.display`) === 'none');
   check('off and "yes": no versions left, notes untouched', files().length === 0 && get('lavoro/diario.md').includes('Una nota.'));
   check('no errors in the page', errors.length === 0, errors);
 } catch (e) { check('run', false, e.stack); } finally { stop(); await sleep(300); fs.rmSync(HOME, { recursive: true, force: true }); }
