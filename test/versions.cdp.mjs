@@ -158,6 +158,8 @@ try {
   await press(await at('.dark-select[data-for="versions-max"] .kc-sel-btn')); const it20 = await at(POP + ' [data-v="20"]'); await mouse('mouseMoved', it20); await sleep(250);
   const hov = await ev(`(() => { const e = document.querySelector('${POP} [data-v="20"]'), d = document.createElement('i'); d.style.background = 'var(--bg-4)'; document.body.append(d); const w = getComputedStyle(d).backgroundColor; d.remove(); return [e.matches(':hover'), getComputedStyle(e).backgroundColor, w]; })()`);
   if (process.env.SHOT3) fs.writeFileSync(process.env.SHOT3, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64'));
+  const col = await ev(`(() => { const R = (e) => { const r = document.createRange(); r.selectNodeContents(e); return Math.round(r.getBoundingClientRect().right * 10) / 10; }, s = document.querySelector('.dark-select[data-for="versions-max"] .kc-sel-txt'), it = [...document.querySelectorAll('${POP} .kc-sel-item')]; return { shown: R(s), list: it.map(R), size: [s, ...it].map((e) => getComputedStyle(e).fontSize) }; })()`);
+  check('the numbers of the list are in one column with the one shown, same size', col.list.length === 5 && col.list.every((x) => Math.abs(x - col.shown) <= 0.6) && new Set(col.size).size === 1, col);
   await press(it20);
   check("the list is Amelie's, its hover too, and a click saves", hov[0] && hov[1] === hov[2] && await until(() => cfg().versionsMax === 20) && await ev(`document.querySelector('.dark-select[data-for="versions-max"] .kc-sel-txt').textContent`) === '20', [hov, cfg()]);
   if (process.env.SHOT2) fs.writeFileSync(process.env.SHOT2, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64'));
