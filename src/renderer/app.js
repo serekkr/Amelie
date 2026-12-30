@@ -4174,7 +4174,6 @@ async function refreshVersionsBox() {
     const i = await api.info();
     $('cfg-versions').checked = i.on;
     (document.querySelector('.dark-select[data-for="versions-max"]') || max).style.display = i.on ? '' : 'none';
-    $('versions-status').textContent = T(i.on ? 'versions.on' : 'versions.off');
     $('versions-label').textContent = T(i.on ? 'versions.max' : 'versions.enable');
     max.value = String(i.max); max.dataset.now = i.max; max._darkSync?.();
   };
@@ -19679,7 +19678,6 @@ async function openSecurityTab() {
 
   const vaultPathEl  = document.getElementById('sec-vault-path');
   const encIconEl    = document.getElementById('sec-enc-icon');
-  const encStatusEl  = document.getElementById('sec-enc-status');
   const noteCountEl  = document.getElementById('sec-note-count');
 
   if (vaultPathEl) vaultPathEl.textContent = info.vaultPath || '—';
@@ -19692,9 +19690,6 @@ async function openSecurityTab() {
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.83-1.2"/></svg>';
     encIconEl.classList.toggle('enc-on', !!info.encryptionEnabled);
   }
-  if (encStatusEl) encStatusEl.textContent = info.encryptionEnabled
-    ? window.i18n.t('vault_settings.enc_on')
-    : window.i18n.t('vault_settings.enc_off');
   if (noteCountEl) noteCountEl.textContent = window.i18n.t('vault_settings.note_count', { n: (info.noteCount ?? '—') });
   // Single "Contenuto" block: notes + every attachment type, one per row.
   refreshVersionsBox().catch(() => {});

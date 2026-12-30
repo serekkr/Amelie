@@ -4097,7 +4097,8 @@ body.split-open .pane-flash::after {
 /* Versioning: as tall as the Encryption box, so the whole tab fits without scrolling (serekkr 30/12/2026). */
 #settings-modal .dark-select[data-for="versions-max"] { flex: none; width: 62px; margin: -4px 48px -4px auto; }
 #settings-modal .dark-select[data-for="versions-max"] .kc-sel-btn { padding: 2px 8px; line-height: 1.4; }
-.enc-box-status { margin-left: auto; font-size: 12px; color: var(--text-1); }
+/* No Enabled/Disabled text: the switch says it, and sits halfway up the box (serekkr 30/12/2026). */
+#settings-modal .enc-box-mid, #settings-modal .dark-select[data-for="versions-max"] { position: relative; top: -11px; }
 /* Controls inside the box: separate them from the header / each other */
 /* `:not(.test-result)`: the result divs (e.g. #sec-restmode-result) are empty but
    were picking up the border-top → they showed as a "bar/strip" below the
@@ -5857,7 +5858,6 @@ html[data-amelie-platform="android"] #app-tooltip.in-panel {
 #settings-modal .sec-card-head,
 #settings-modal .sec-card-mono,
 #settings-modal .enc-box-title,
-#settings-modal .enc-box-status,
 #settings-modal .enc-rest-name,
 #settings-modal .enc-rest-opt small,
 #settings-modal .proto-name,

@@ -124,8 +124,8 @@ try {
   const wrong = [];
   for (const [l, w] of Object.entries(want)) {
     await ev(`window.i18n.applyLanguage('${l}')`); await sleep(150);
-    const got = await ev(`[window.i18n.t('versions.enable'), document.getElementById('versions-label').textContent].concat(window.i18n.t('versions.fewer_ask', { n: 5 }), window.i18n.t('versions.off_ask'), document.querySelector('#versions-box .enc-box-title').textContent, document.getElementById('versions-status').textContent)`);
-    if (w.some((x, i) => x !== got[i]) || /[{}]|versions\./.test(got.join()) || !got[2].includes('5') || !got[4] || !got[5]) wrong.push([l, got]);
+    const got = await ev(`[window.i18n.t('versions.enable'), document.getElementById('versions-label').textContent].concat(window.i18n.t('versions.fewer_ask', { n: 5 }), window.i18n.t('versions.off_ask'), document.querySelector('#versions-box .enc-box-title').textContent)`);
+    if (w.some((x, i) => x !== got[i]) || /[{}]|versions\./.test(got.join()) || !got[2].includes('5') || !got[4]) wrong.push([l, got]);
   }
   await ev(`window.i18n.applyLanguage('en')`); await sleep(150);
   check('right in all 7 languages, as soon as you switch', wrong.length === 0, wrong);
@@ -144,10 +144,12 @@ try {
   const tall = [];
   for (const l of [...Object.keys(want), 'en']) {
     await ev(`window.i18n.applyLanguage('${l}')`); await sleep(150);
-    const m = await ev(`(() => { let e = document.getElementById('versions-box'); while (e && !/auto|scroll/.test(getComputedStyle(e).overflowY)) e = e.parentElement; const h = (x) => x.getBoundingClientRect().height, enc = document.getElementById('sec-enc-status').closest('.enc-box'); return { lang: '${l}', need: e.scrollHeight, have: e.clientHeight, versions: h(document.getElementById('versions-box')), encryption: h(enc) }; })()`);
+    const m = await ev(`(() => { let e = document.getElementById('versions-box'); while (e && !/auto|scroll/.test(getComputedStyle(e).overflowY)) e = e.parentElement; const h = (x) => x.getBoundingClientRect().height, enc = document.getElementById('sec-enc-icon').closest('.enc-box'); return { lang: '${l}', need: e.scrollHeight, have: e.clientHeight, versions: h(document.getElementById('versions-box')), encryption: h(enc) }; })()`);
     if (m.need > m.have || Math.abs(m.versions - m.encryption) > 1.5) tall.push(m);
   }
   check('Settings → Vault: all in the window without scrolling, the box as tall as Encryption, in 7 languages', tall.length === 0, tall);
+  const mid = await ev(`['cfg-versions', 'cfg-encryption-toggle'].map((id) => { const t = document.getElementById(id).closest('.toggle').getBoundingClientRect(), b = document.getElementById(id).closest('.enc-box').getBoundingClientRect(); return Math.abs(t.y + t.height / 2 - b.y - b.height / 2); })`);
+  check('no Enabled/Disabled text; both switches halfway up their box', mid.every((d) => d <= 2) && await ev(`!document.querySelector('.enc-box-status')`), mid);
   // The list is Amelie's own, not the system's blue one: opened and used with the real mouse.
   const at = (q) => ev(`(() => { const r = document.querySelector('${q}').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
   const mouse = async (type, p) => { await send('Input.dispatchMouseEvent', { type, ...p, ...(type === 'mouseMoved' ? {} : { button: 'left', clickCount: 1 }) }); };
@@ -167,7 +169,7 @@ try {
   fs.chmodSync(VD, 0o500); await ev(`window.inkwell.writeNote('nuova.md', 'tre')`); fs.chmodSync(VD, 0o700);
   check('versions that cannot be written do not stop a save', get('nuova.md').includes('tre'));
   await sleep(200); await toggle(); await answer(true); await until(() => files().length === 0);
-  check('off and "yes": switched off, and the box says so', cfg().versions === false && await until(() => ev(`document.querySelector('.dark-select[data-for="versions-max"]').style.display === 'none' && document.getElementById('versions-status').textContent + '|' + document.getElementById('versions-label').textContent === 'Disabled|Enable versioning'`)));
+  check('off and "yes": switched off, and the box says so', cfg().versions === false && await until(() => ev(`document.querySelector('.dark-select[data-for="versions-max"]').style.display === 'none' && document.getElementById('versions-label').textContent === 'Enable versioning'`)));
   await toggle(); check('on again, without questions', await until(() => cfg().versions === true) && await ev(`document.getElementById('confirm-modal').style.display`) === 'none');
   check('off and "yes": no versions left, notes untouched', files().length === 0 && get('lavoro/diario.md').includes('Una nota.'));
   check('no errors in the page', errors.length === 0, errors);
