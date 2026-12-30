@@ -24,6 +24,7 @@ const tp = f => read(path.join(TP, f));
 const dirs = new Set();
 const bundles = [
   ['build/cm-entry.js', {}],
+  ['build/terminal-entry.js', {}],
   ['build/excalidraw-entry.js', { conditions: ['production'], define: { 'process.env.NODE_ENV': '"production"' },
     loader: { '.woff2': 'empty', '.png': 'empty', '.svg': 'empty' } }],
 ];
@@ -178,6 +179,12 @@ ${fence(tp('x-crypto.txt'))}
 | \`src/renderer/purify.min.js\` | DOMPurify 3.5.1 — © Cure53 and other contributors | Apache-2.0 or MPL-2.0 (text in npm packages) |
 | \`src/renderer/highlight.min.js\` | highlight.js 11.9.0 | BSD-3-Clause |
 | \`src/renderer/pdfjs/\` | pdf.js 6.5.438 — © Mozilla Foundation | Apache-2.0 |
+| \`resources/node-pty/\` | node-pty 1.1.0 — © Christopher Jeffrey, Daniel Imms, Microsoft Corporation | MIT |
+
+<details><summary>node-pty</summary>
+
+${fence(read(path.join(ROOT, 'vendor/node-pty/LICENSE')))}
+</details>
 
 <details><summary>highlight.js</summary>
 

@@ -2584,6 +2584,67 @@ function paintAllThemePreviews() {
   });
 }
 
+// ── Terminal panel (serekkr 30/12/2026: "come VSCodium, un terminale nella cartella della
+// nota"). The terminal lives in its own frame, terminal.html: from here one can only ask for
+// a folder and pass the colours. What is typed and printed never goes through this page,
+// where note text is shown.
+let _termFrame = null, _termReady = false, _termQueue = [];
+function _terminalLook() {
+  const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const probe = document.createElement('i'); probe.style.display = 'none'; document.body.append(probe);
+  const rgb = (name) => {
+    probe.style.color = `var(${name})`;
+    ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = getComputedStyle(probe).color; ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  };
+  const css = (c) => '#' + c.map(n => n.toString(16).padStart(2, '0')).join('');
+  const bg = rgb('--bg-0');
+  const look = { bg: css(bg), fg: css(rgb('--text-0')), bar: css(rgb('--bg-1')), accent: css(rgb('--accent')),
+    light: (bg[0] * 299 + bg[1] * 587 + bg[2] * 114) / 1000 > 128 };
+  probe.remove();
+  return { look, labels: { close: window.i18n.t('terminal.close'), closeAll: window.i18n.t('terminal.close_all') } };
+}
+const _terminalPost = (m) => _termFrame?.contentWindow?.postMessage(m, 'amelie-term://app');
+function openTerminalAt(path) {
+  if (!window.inkwell.hasTerminal) return;
+  const panel = $('terminal-panel');
+  panel.style.display = '';
+  if (_termReady) { _terminalPost(_terminalLook()); _terminalPost({ open: path }); _termFrame.focus(); return; }
+  _termQueue.push(path);
+  if (_termFrame) return;
+  const h = parseInt(localStorage.getItem('amelie-terminal-height'), 10);
+  if (h > 0) panel.style.height = h + 'px';
+  _termFrame = document.createElement('iframe');
+  _termFrame.id = 'terminal-frame';
+  // An address of its own, so this page cannot reach into the frame (src/main/terminal.js).
+  _termFrame.src = 'amelie-term://app/terminal.html';
+  panel.append(_termFrame);
+  window.addEventListener('message', (e) => {
+    if (!_termFrame || e.source !== _termFrame.contentWindow || !e.data) return;
+    if (e.data.amelieTerminal === 'ready') {
+      _termReady = true;
+      _terminalPost(_terminalLook());
+      for (const p of _termQueue.splice(0)) _terminalPost({ open: p });
+      _termFrame.focus();
+    } else if (e.data.amelieTerminal === 'empty') panel.style.display = 'none';
+  });
+  new MutationObserver(() => { if (_termReady) _terminalPost(_terminalLook()); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+  const grip = $('terminal-resizer');
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId); grip.classList.add('dragging');
+    const y0 = e.clientY, h0 = panel.offsetHeight;
+    const move = (ev) => { panel.style.height = Math.max(110, h0 + y0 - ev.clientY) + 'px'; };
+    const up = () => {
+      grip.classList.remove('dragging'); grip.removeEventListener('pointermove', move);
+      panel.style.height = panel.offsetHeight + 'px';   // as limited by the window
+      try { localStorage.setItem('amelie-terminal-height', panel.offsetHeight); } catch (_) {}
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('lostpointercapture', up, { once: true });
+  });
+}
+
 function applyTheme(key, opts = {}) {
   state.theme = key;
   const attr = THEMES[key]?.attr ?? '';
@@ -10683,6 +10744,11 @@ function setupContextMenu() {
     menu.style.display = 'none';
   });
 
+  $('ctx-open-terminal').addEventListener('click', () => {
+    if (state.contextTarget?.path) openTerminalAt(state.contextTarget.path);
+    menu.style.display = 'none';
+  });
+
   $('ctx-open-external').addEventListener('click', () => {
     const n = state.contextTarget;
     // Decrypt to a temp file in main and open it with the OS default app — the
@@ -10806,6 +10872,7 @@ function showContextMenu(e, node) {
   }
   const ctxEmoji = $('ctx-emoji'); if (ctxEmoji) ctxEmoji.style.display = (hasTarget && !isAttachNode(node)) ? '' : 'none';
   $('ctx-open-location').style.display= hasTarget ? '' : 'none';
+  $('ctx-open-terminal').style.display = (hasTarget && window.inkwell.hasTerminal) ? '' : 'none';
   // PDFs/images are encrypted at rest — they can't be opened straight from the
   // vault folder. This decrypts to a temp file and opens it in the default app.
   const ctxExt = $('ctx-open-external');
@@ -10843,7 +10910,7 @@ function showContextMenu(e, node) {
   // are bound per id, so moving the nodes keeps them working.
   {
     const GROUPS = [
-      ['ctx-open-new-tab', 'ctx-open-external', 'ctx-open-location'],
+      ['ctx-open-new-tab', 'ctx-open-external', 'ctx-open-location', 'ctx-open-terminal'],
       ['ctx-new-note', 'ctx-new-folder-here', 'ctx-undo-delete'],
       ['ctx-duplicate', 'ctx-copy-to', 'ctx-move', 'ctx-bookmark', 'ctx-export-with-files'],
       ['ctx-emoji', 'ctx-color'],
@@ -10870,7 +10937,7 @@ function showContextMenu(e, node) {
     const lang = (window.i18n && window.i18n.getCurrentLang && window.i18n.getCurrentLang()) || '';
     const btns = Array.from(menu.querySelectorAll('button'));
     const saved = btns.map(b => b.style.display);
-    btns.forEach(b => { b.style.display = b.id === 'ctx-used-by' ? 'none' : ''; });   // used-by is never offered
+    btns.forEach(b => { b.style.display = (b.id === 'ctx-used-by' || (b.id === 'ctx-open-terminal' && !window.inkwell.hasTerminal)) ? 'none' : ''; });   // used-by is never offered
     menu.style.visibility = 'hidden'; menu.style.display = 'block'; menu.style.width = 'max-content';
     const w = Math.ceil(menu.offsetWidth) + 2;
     btns.forEach((b, k) => { b.style.display = saved[k]; });

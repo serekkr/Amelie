@@ -9,6 +9,7 @@
     "build:notices": "node build/gen-third-party.mjs",
     "build:cm": "esbuild build/cm-entry.js --bundle --format=iife --outfile=src/renderer/vendor/cm.bundle.js --legal-comments=none",
     "prebuild": "node build/gen-third-party.mjs",
+    "build:terminal": "esbuild build/terminal-entry.js --bundle --format=iife --outfile=src/renderer/vendor/xterm.bundle.js --minify --legal-comments=none",
     "build": "electron-builder --linux AppImage --x64",
     "build:linux": "electron-builder --linux AppImage --x64",
     "build:mac": "electron-builder --mac",
@@ -25,6 +26,7 @@
     "test:newnoteedit": "node test/new-note-opens-edit.cdp.mjs",
     "test:treesel": "node test/folder-selection-single-row.cdp.mjs",
     "test:syncquiet": "node test/sync-progress-quiet.cdp.mjs",
+    "test:terminal": "node test/terminal-panel.cdp.mjs",
     "test:syncnumbers": "node test/sync-numbers-in-bell.mjs",
     "test:syncreport": "node test/sync-report.cdp.mjs",
     "test:pdfdragpages": "node test/pdf-drag-across-pages.cdp.mjs",
@@ -124,6 +126,10 @@
         "to": "rsync"
       },
       {
+        "from": "vendor/node-pty",
+        "to": "node-pty"
+      },
+      {
         "from": "smb-helper/amelie-smb",
         "to": "amelie-smb"
       }
@@ -136,6 +142,8 @@
     "@codemirror/state": "^6.7.1",
     "@codemirror/view": "^6.43.6",
     "@excalidraw/excalidraw": "^0.18.1",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "electron": "^45.6.1",
     "electron-builder": "^26.15.3",
     "esbuild": "^0.28.1",

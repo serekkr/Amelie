@@ -14,7 +14,26 @@ function _fixErr(v) {
 }
 const invoke = (...a) => ipcRenderer.invoke(...a).then(_fixErr);
 
-contextBridge.exposeInMainWorld('inkwell', {
+// This preload also runs in the frames of the main window (nodeIntegrationInSubFrames), for
+// one of them only: terminal.html gets the shell's channel and nothing else. Every other
+// frame gets nothing, and the notes page never gets the shell's channel. Its
+// address (amelie-term://) keeps the notes page out of the frame.
+const _isTop = window.top === window;
+if (!_isTop && location.origin === 'amelie-term://app') {
+  contextBridge.exposeInMainWorld('amelieTerminal', {
+    open:   (o)            => ipcRenderer.invoke('term:open', o),
+    write:  (id, data)     => ipcRenderer.send('term:write', id, data),
+    drawn:  (id, n)        => ipcRenderer.send('term:drawn', id, n),
+    resize: (id, c, r)     => ipcRenderer.send('term:resize', id, c, r),
+    kill:   (id)           => ipcRenderer.send('term:kill', id),
+    copy:   (text)         => ipcRenderer.send('term:copy', text),
+    paste:  ()             => ipcRenderer.invoke('term:paste'),
+    onData: (cb)           => ipcRenderer.on('term:data', (_, id, d) => cb(id, d)),
+    onExit: (cb)           => ipcRenderer.on('term:exit', (_, id) => cb(id)),
+  });
+}
+
+if (_isTop) contextBridge.exposeInMainWorld('inkwell', {
   // The page hands us its translator for the core's messages (many are written in Italian
   // in main/sync): every `error` coming back is shown in the UI language (serekkr 08/12/2026).
   setErrorTranslator: (fn) => { _trErr = typeof fn === 'function' ? fn : null; },
@@ -170,6 +189,9 @@ contextBridge.exposeInMainWorld('inkwell', {
   // Localized labels for the native context menu (built in main, which has no i18n).
   // Pushed by the renderer on startup and on every language change.
   setMenuLabels: (labels) => ipcRenderer.send('menu:labels', labels),
+
+  // The terminal panel exists here (Linux x64 only: that is the one pty module shipped).
+  hasTerminal: process.platform === 'linux' && process.arch === 'x64',
 
   // Platform info
   platform: process.platform,

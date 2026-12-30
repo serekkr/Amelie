@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
+    frame-src 'self' amelie-term:;
     script-src 'self' 'unsafe-inline';
     style-src 'self' 'unsafe-inline';
     font-src 'self' data:;
@@ -611,6 +612,8 @@
           </div>
         </div>
 
+        <!-- Terminal panel (src/renderer/terminal.html, its own isolated frame), Linux only -->
+        <div id="terminal-panel" style="display:none"><div id="terminal-resizer"></div></div>
       </main>
     </div>
 
@@ -2024,6 +2027,7 @@
       <button id="ctx-color" data-i18n="ctx.color_set">Imposta colore ›</button>
       <button id="ctx-emoji" data-i18n="ctx.add_emoji">Aggiungi emoji</button>
       <button id="ctx-open-location" data-i18n="ctx.open_location">Apri posizione file</button>
+      <button id="ctx-open-terminal" style="display:none" data-i18n="ctx.open_terminal">Apri nel terminale</button>
       <button id="ctx-open-external" style="display:none" data-i18n="ctx.open_external">Apri con app esterna</button>
       <button id="ctx-used-by" style="display:none" data-i18n="ctx.used_by">Vai alla nota che lo usa</button>
       <button id="ctx-bookmark" data-i18n="ctx.bookmark">Aggiungi ai bookmark</button>

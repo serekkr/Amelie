@@ -5,6 +5,7 @@ const { pathToFileURL } = require('url');
 // Range requests) — must be declared BEFORE app is ready.
 protocol.registerSchemesAsPrivileged([
   { scheme: 'inkwell', privileges: { supportFetchAPI: true, stream: true } },
+  { scheme: 'amelie-term', privileges: { standard: true, secure: true } },   // the terminal's own origin (terminal.js)
 ]);
 const path = require('path');
 const fs = require('fs');
@@ -1530,6 +1531,10 @@ function migrateNotesFrontmatter(key) {
 
 // ─── Windows ──────────────────────────────────────────────────────────────────
 let mainWindow;
+const terminal = require('./terminal').setupTerminal({
+  getWindow: () => mainWindow,
+  resolveDir: (rel) => vaultFolderOf(rel).dir,
+});
 let vaultWindow;
 let syncManager;
 let wgManager = new WireGuardManager();
@@ -1559,6 +1564,8 @@ function createMainWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, nodeIntegration: false, webSecurity: true,
+      // Only for the terminal's own frame: preload.js gives every other frame nothing.
+      nodeIntegrationInSubFrames: true,
       // Enable Chromium's built-in PDF viewer so <embed type="application/pdf">
       // can render inkwell:// PDFs in-place.
       plugins: true,
@@ -1571,6 +1578,7 @@ function createMainWindow() {
   if (require('fs').existsSync(iconPath)) {
     mainWindow.setIcon(nativeImage.createFromPath(iconPath));
   }
+  terminal.watch(mainWindow);
   mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
   if (process.env.NODE_ENV === 'development') mainWindow.webContents.openDevTools({ mode: 'detach' });
   Menu.setApplicationMenu(null);
@@ -1624,6 +1632,8 @@ function createMainWindow() {
   ];
 
   mainWindow.webContents.on('context-menu', (_, params) => {
+    // The terminal is not a note: whatever note was last under a right-click stays out of it.
+    if (terminal.isTerminalUrl(params.frameURL)) _ctxNoteTarget = null;
     const items = [];
     // Localized labels pushed by the renderer; fall back to the Italian defaults
     // until the first push arrives.
@@ -1748,6 +1758,7 @@ app.whenReady().then(async () => {
     webp: 'image/webp', svg: 'image/svg+xml', pdf: 'application/pdf',
   };
   const { Readable } = require('stream');
+  terminal.serve(protocol);
   protocol.handle('inkwell', (request) => {
     try {
     const fileName = decodeURIComponent(request.url.replace('inkwell://attachments/', ''));
@@ -5080,7 +5091,8 @@ ipcMain.handle('sync:triggerBackup', async () => {
   return { success: false, error: 'Sync manager not initialized' };
 });
 
-ipcMain.handle('shell:showItemInFolder', async (_, relPath) => {
+/** The folder of a tree path on disk: the folder itself, or the one that holds the file. */
+function vaultFolderOf(relPath) {
   // Attachments (PDFs/images) live at the VAULT ROOT (<vault>/attachments/…),
   // while notes/draws/folders live under <vault>/notes/. The tree gives an
   // attachment node a vault-root-relative path ("attachments/pdf/foo.pdf"), so
@@ -5100,6 +5112,11 @@ ipcMain.handle('shell:showItemInFolder', async (_, relPath) => {
   let dir = fullPath;
   try { if (!fs.statSync(fullPath).isDirectory()) dir = path.dirname(fullPath); }
   catch (_) { dir = path.dirname(fullPath); }
+  return { dir, fullPath };
+}
+
+ipcMain.handle('shell:showItemInFolder', async (_, relPath) => {
+  const { dir, fullPath } = vaultFolderOf(relPath);
   // Electron's shell.openPath / showItemInFolder silently no-op inside the
   // sandboxed AppImage on KDE/Wayland, so launch the system file manager
   // directly with xdg-open (verified working), falling back to Electron's shell.
