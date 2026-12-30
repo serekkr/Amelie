@@ -134,6 +134,8 @@ try {
   check('fewer: asked first, and "no" changes nothing', cfg().versionsMax === 100 && await ev(`document.getElementById('versions-max').value`) === '100', cfg());
   await pick(5); await answer(true);
   check('"yes" sets it; the rest of the settings stay', await until(() => cfg().versionsMax === 5) && cfg().vaultPath === VAULT && files().length > 3, cfg());
+  await ev(`document.getElementById('versions-max').value = '50'`); await ev(`refreshVersionsBox()`);
+  check('opened again: the number chosen is still there', await ev(`document.getElementById('versions-max').value`) === '5');
   const toggle = () => ev(`document.getElementById('cfg-versions').click()`), kept = files().length;
   await toggle(); await asked(); const said = await ev(`document.getElementById('confirm-modal-msg').textContent`); await answer(false);
   check('off: warns that the versions go; "no" leaves it on, with all of them', /^Disabling versioning will remove all the versions/.test(said) && cfg().versions !== false && files().length === kept && await ev(`document.getElementById('cfg-versions').checked && document.getElementById('versions-max').style.display !== 'none'`), said);
