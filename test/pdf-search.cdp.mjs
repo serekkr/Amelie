@@ -67,7 +67,11 @@ try {
   await click('nota.md');
   const box = (ids) => ev(`(${JSON.stringify(ids)}).map((i) => { const r = document.querySelector(i).getBoundingClientRect(), c = getComputedStyle(document.querySelector(i)); return [Math.round(r.top + r.height / 2), Math.round(r.left), c.fontSize, c.color].join(); })`);
   const N1 = await box(['#note-breadcrumb', '#meta-created-line', '#btn-note-search']);
+  const bar = (hdr, row, btn) => ev(`(() => { const R = (q) => document.querySelector(q).getBoundingClientRect(), h = R('${hdr}'), r = R('${row}'), b = R('${btn}'), i = R('${btn} svg'), c = getComputedStyle(document.querySelector('${btn}')); return [r.bottom, b.top, b.width, b.height, i.width, i.height].map(Math.round).join() + '|' + [c.color, c.backgroundColor, c.borderTopWidth].join(); })()`);
+  await ev(`document.getElementById('editor-toolbar').classList.contains('reading-only') && document.getElementById('btn-mode-toggle').click()`); await sleep(400);
+  const bars = {}; for (const z of ['1', '1.3']) { await ev(`document.documentElement.style.setProperty('--toolbar-zoom', '${z}')`); bars[z] = await bar('#note-header', '#editor-toolbar', '#toolbar-buttons [data-cmd=bullet]'); }
   await openPdf('lungo');
+  for (const z of ['1.3', '1']) { await ev(`document.documentElement.style.setProperty('--toolbar-zoom', '${z}')`); const p = await bar('#pdf-header', '#pdf-header', '#pdf-tool-pen'); check(`the tools row is the notes' one: height, buttons, colours (icons ${z}x)`, p === bars[z], [bars[z], p]); }
   const P1 = await box(['#pdf-crumb', '#pdf-meta-created', '#btn-pdf-search']);
   check('path, dates and lens sit where the notes have them', N1.map((x) => x.split(',')[0]).join() === P1.map((x) => x.split(',')[0]).join() && N1.slice(1).join() === P1.slice(1).join(), [N1, P1]);
 

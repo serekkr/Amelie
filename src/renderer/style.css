@@ -2675,7 +2675,7 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
 
 /* ─── Code files ────────────────────────────────────────────── */
 #code-overlay { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg-0); font-family: var(--ui-font); }
-#code-header-top { min-height: 30px; }   /* the notes' row is as tall as its buttons */
+#code-header-top { min-height: calc(30px * var(--toolbar-zoom, 1)); }   /* the notes' row is as tall as its buttons */
 .code-note { display: flex; align-items: center; gap: 10px; flex: none; padding: 7px 20px; font-size: 13px; color: var(--text-1); background: var(--bg-2); border-bottom: 1px solid var(--border); }
 .code-note button { padding: 3px 10px; font: inherit; color: var(--text-0); background: var(--bg-3); border: 1px solid var(--border-light); border-radius: 5px; cursor: pointer; }
 .code-note button:hover { border-color: var(--accent); }
@@ -4600,7 +4600,7 @@ body.split-open .pane-flash::after {
   /* Centrato (serekkr 13/11/2026): padding-top 10 (abbassato 1px alla volta per allineare). */
   /* 30/12/2026: le prime due righe sono quelle di #note-header (30px + date a 14px), poi la toolbar. */
   gap: 0;
-  padding: 10px 20px 8px; box-sizing: border-box;
+  padding: 10px 20px 0; box-sizing: border-box;
   border-bottom: 1px solid var(--border);
   background: var(--bg-1); flex-shrink: 0;
   -webkit-app-region: no-drag;
@@ -4615,21 +4615,29 @@ body.split-open .pane-flash::after {
 }
 /* Toolbar sulla seconda riga, a tutta larghezza; wrap come rete di sicurezza su finestre
    molto strette (invece di perdere pulsanti). */
-#pdf-title, #pdf-crumb { min-height: 30px; align-items: center; }
-#pdf-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+#pdf-title, #pdf-crumb { min-height: calc(30px * var(--toolbar-zoom, 1)); align-items: center; }
+/* The row of tools is the notes' #editor-toolbar: same rule above it, same height, same flat buttons,
+   same icon-size setting (serekkr, 30/12/2026). Edge to edge; 13px + the button's 7px put the first icon
+   under the dates and the last one under the lens. Side margins undo the header's 20px, not zoomed. */
+#pdf-tools {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; zoom: var(--toolbar-zoom, 1);
+  margin: calc(8px / var(--toolbar-zoom, 1)) calc(-20px / var(--toolbar-zoom, 1)) 0;
+  padding: 4px calc(13px / var(--toolbar-zoom, 1)); box-sizing: content-box;
+  min-height: 24px; border-top: 1px solid var(--border);
+}
 /* Search matches: painted over the page's text layer, nothing is added to the PDF */
 ::highlight(pdf-find) { background-color: rgba(255, 205, 0, .42); }
 ::highlight(pdf-find-current) { background-color: rgba(255, 115, 0, .6); }
 .pdf-tool-btn {
   display: flex; align-items: center; justify-content: center;
-  width: 28px; height: 28px; padding: 0;
-  background: var(--bg-2); border: 1px solid var(--border);
-  border-radius: var(--radius); color: var(--text-1); cursor: pointer;
-  transition: background .12s, border-color .12s, color .12s;
+  width: 28px; height: 22px; padding: 0;
+  background: transparent; border: none;
+  border-radius: var(--radius); color: var(--text-2); cursor: pointer;
+  transition: background .15s, color .15s;
 }
-.pdf-tool-btn svg { width: 15px; height: 15px; }
-.pdf-tool-btn:hover { background: var(--bg-3); border-color: var(--accent-dim); color: var(--accent); }
-.pdf-tool-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.pdf-tool-btn svg { width: 14px; height: 14px; }
+.pdf-tool-btn:hover { background: var(--bg-3); color: var(--text-0); }
+.pdf-tool-btn.active { background: var(--accent-dim); color: var(--accent); }
 .pdf-tool-btn:disabled { opacity: .4; cursor: default; pointer-events: none; }
 .pdf-tool-sep { width: 1px; align-self: stretch; margin: 3px 4px; background: var(--border); }
 /* Il gruppo zoom (− 100% + ↺reimposta) resta a sinistra; TUTTO il blocco di editing
@@ -4642,18 +4650,19 @@ body.split-open .pane-flash::after {
 #pdf-tool-pen { margin-left: auto; }
 /* Text font picker (sits next to the text-box tool) */
 .pdf-font-select {
-  height: 28px; padding: 0 6px; max-width: 110px;
-  background: var(--bg-2); border: 1px solid var(--border);
-  border-radius: var(--radius); color: var(--text-1);
+  height: 22px; padding: 0 6px; max-width: 110px;
+  background: transparent; border: none;
+  border-radius: var(--radius); color: var(--text-2);
   font-size: 13px; cursor: pointer;
   transition: background .12s, border-color .12s, color .12s;
 }
-.pdf-font-select:hover { background: var(--bg-3); border-color: var(--accent-dim); }
-.pdf-font-select:focus { outline: none; border-color: var(--accent); }
+.pdf-font-select:hover { background: var(--bg-3); color: var(--text-0); }
+.pdf-font-select:focus { outline: none; }
+.pdf-font-select option { background: var(--bg-2); color: var(--text-0); }
 .pdf-size-select { max-width: 60px; }
 /* Color picker: swatch button + popover palette (pen & highlighter) */
 .pdf-color-btn .pdf-color-dot {
-  width: 14px; height: 14px; border-radius: 50%;
+  width: 12px; height: 12px; border-radius: 50%;
   background: #e5484d; box-shadow: 0 0 0 1px rgba(0,0,0,.35) inset;
 }
 .pdf-color-pop {
@@ -5115,6 +5124,8 @@ kbd {
 html:not([data-theme]) .sst:hover,
 html[data-theme="serekkr"] .sst:hover,
 html:not([data-theme]) .tool-btn:hover:not(.danger),
+html:not([data-theme]) .pdf-tool-btn:hover,
+html[data-theme="serekkr"] .pdf-tool-btn:hover,
 html[data-theme="serekkr"] .tool-btn:hover:not(.danger),
 html:not([data-theme]) #tab-new-btn:hover,
 html[data-theme="serekkr"] #tab-new-btn:hover,
