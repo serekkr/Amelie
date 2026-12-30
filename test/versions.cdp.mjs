@@ -118,7 +118,7 @@ try {
   const pick = (n) => ev(`(() => { const s = document.getElementById('versions-max'); s.value = '${n}'; s.dispatchEvent(new Event('change')); })()`);
   const asked = () => until(() => ev(`document.getElementById('confirm-modal').style.display === 'flex'`));
   const answer = async (yes) => { await asked(); await ev(`document.getElementById('confirm-modal-${yes ? 'ok' : 'cancel'}').click()`); await sleep(300); };
-  check('50 unless changed; no button, no count', await ev(`document.getElementById('versions-max').value === '50' && !document.querySelector('#versions-box button, #versions-box small')`));
+  check('50 unless changed; no button, no count', await ev(`document.getElementById('versions-max').value === '50' && !document.querySelector('#versions-box .btn-test, #versions-box small')`));
   const want = { it: ['Attiva versioning', 'Numero di versioni da tenere per ogni nota'], en: ['Enable versioning', 'Number of versions to keep for each note'], de: ['Versionierung aktivieren', 'Anzahl der Versionen pro Notiz'], es: ['Activar el versionado', 'Número de versiones que conservar por nota'],
     fr: ['Activer le versionnage', 'Nombre de versions à conserver par note'], pl: ['Włącz wersjonowanie', 'Liczba wersji przechowywanych dla każdej notatki'], ro: ['Activează versionarea', 'Numărul de versiuni păstrate pentru fiecare notă'] };
   const wrong = [];
@@ -138,7 +138,7 @@ try {
   check('opened again: the number chosen is still there', await ev(`document.getElementById('versions-max').value`) === '5');
   const toggle = () => ev(`document.getElementById('cfg-versions').click()`), kept = files().length;
   await toggle(); await asked(); const said = await ev(`document.getElementById('confirm-modal-msg').textContent`); await answer(false);
-  check('off: warns that the versions go; "no" leaves it on, with all of them', /^Disabling versioning will remove all the versions/.test(said) && cfg().versions !== false && files().length === kept && await ev(`document.getElementById('cfg-versions').checked && document.getElementById('versions-max').style.display !== 'none'`), said);
+  check('off: warns that the versions go; "no" leaves it on, with all of them', /^Disabling versioning will remove all the versions/.test(said) && cfg().versions !== false && files().length === kept && await ev(`document.getElementById('cfg-versions').checked && document.querySelector('.dark-select[data-for="versions-max"]').style.display !== 'none'`), said);
   await ev(`document.querySelector('#btn-settings, #btn-open-settings, [data-i18n-title="toolbar.settings"]').click()`); await sleep(500);
   await ev(`document.querySelector('[data-tab="vault"], [data-tab="tab-vault"]').click()`); await sleep(400);
   const tall = [];
@@ -148,6 +148,16 @@ try {
     if (m.need > m.have || Math.abs(m.versions - m.encryption) > 1.5) tall.push(m);
   }
   check('Settings → Vault: all in the window without scrolling, the box as tall as Encryption, in 7 languages', tall.length === 0, tall);
+  // The list is Amelie's own, not the system's blue one: opened and used with the real mouse.
+  const at = (q) => ev(`(() => { const r = document.querySelector('${q}').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  const mouse = async (type, p) => { await send('Input.dispatchMouseEvent', { type, ...p, ...(type === 'mouseMoved' ? {} : { button: 'left', clickCount: 1 }) }); };
+  const press = async (p) => { await mouse('mouseMoved', p); await mouse('mousePressed', p); await mouse('mouseReleased', p); await sleep(200); };
+  const POP = '.kc-sel-pop[data-for="versions-max"]';
+  await press(await at('.dark-select[data-for="versions-max"] .kc-sel-btn')); const it20 = await at(POP + ' [data-v="20"]'); await mouse('mouseMoved', it20); await sleep(250);
+  const hov = await ev(`(() => { const e = document.querySelector('${POP} [data-v="20"]'), d = document.createElement('i'); d.style.background = 'var(--bg-4)'; document.body.append(d); const w = getComputedStyle(d).backgroundColor; d.remove(); return [e.matches(':hover'), getComputedStyle(e).backgroundColor, w]; })()`);
+  if (process.env.SHOT3) fs.writeFileSync(process.env.SHOT3, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64'));
+  await press(it20);
+  check("the list is Amelie's, its hover too, and a click saves", hov[0] && hov[1] === hov[2] && await until(() => cfg().versionsMax === 20) && await ev(`document.querySelector('.dark-select[data-for="versions-max"] .kc-sel-txt').textContent`) === '20', [hov, cfg()]);
   if (process.env.SHOT2) fs.writeFileSync(process.env.SHOT2, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64'));
   await ev(`closeSettings()`); await sleep(200);
   await ev(`window.inkwell.versions.enable(false)`); const before = files().length;
@@ -157,7 +167,7 @@ try {
   fs.chmodSync(VD, 0o500); await ev(`window.inkwell.writeNote('nuova.md', 'tre')`); fs.chmodSync(VD, 0o700);
   check('versions that cannot be written do not stop a save', get('nuova.md').includes('tre'));
   await sleep(200); await toggle(); await answer(true); await until(() => files().length === 0);
-  check('off and "yes": switched off, and the box says so', cfg().versions === false && await until(() => ev(`document.getElementById('versions-max').style.display === 'none' && document.getElementById('versions-status').textContent + '|' + document.getElementById('versions-label').textContent === 'Disabled|Enable versioning'`)));
+  check('off and "yes": switched off, and the box says so', cfg().versions === false && await until(() => ev(`document.querySelector('.dark-select[data-for="versions-max"]').style.display === 'none' && document.getElementById('versions-status').textContent + '|' + document.getElementById('versions-label').textContent === 'Disabled|Enable versioning'`)));
   await toggle(); check('on again, without questions', await until(() => cfg().versions === true) && await ev(`document.getElementById('confirm-modal').style.display`) === 'none');
   check('off and "yes": no versions left, notes untouched', files().length === 0 && get('lavoro/diario.md').includes('Una nota.'));
   check('no errors in the page', errors.length === 0, errors);

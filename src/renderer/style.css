@@ -4095,7 +4095,8 @@ body.split-open .pane-flash::after {
   text-transform: none; letter-spacing: 0; color: var(--text-0);
 }
 /* Versioning: as tall as the Encryption box, so the whole tab fits without scrolling (serekkr 30/12/2026). */
-#settings-modal .field-group #versions-max { width: auto; margin: -4px 48px -4px auto; padding: 2px 6px; line-height: 1.4; }
+#settings-modal .dark-select[data-for="versions-max"] { flex: none; width: 62px; margin: -4px 48px -4px auto; }
+#settings-modal .dark-select[data-for="versions-max"] .kc-sel-btn { padding: 2px 8px; line-height: 1.4; }
 .enc-box-status { margin-left: auto; font-size: 12px; color: var(--text-1); }
 /* Controls inside the box: separate them from the header / each other */
 /* `:not(.test-result)`: the result divs (e.g. #sec-restmode-result) are empty but

@@ -4173,10 +4173,10 @@ async function refreshVersionsBox() {
   const show = async () => {
     const i = await api.info();
     $('cfg-versions').checked = i.on;
-    max.style.display = i.on ? '' : 'none';
+    (document.querySelector('.dark-select[data-for="versions-max"]') || max).style.display = i.on ? '' : 'none';
     $('versions-status').textContent = T(i.on ? 'versions.on' : 'versions.off');
     $('versions-label').textContent = T(i.on ? 'versions.max' : 'versions.enable');
-    max.value = String(i.max); max.dataset.now = i.max;
+    max.value = String(i.max); max.dataset.now = i.max; max._darkSync?.();
   };
   $('cfg-versions').onchange = async (e) => {
     const on = e.target.checked;
@@ -13618,6 +13618,7 @@ function setupSettings() {
   attachDarkSelect('cfg-twoway-interval');
   attachDarkSelect('cfg-local-interval');
   attachDarkSelect('cfg-backup-keep');
+  attachDarkSelect('versions-max');
 
 
   // One editor at a time: clicking anywhere OUTSIDE an open ToDo editor — another
