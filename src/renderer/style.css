@@ -4529,7 +4529,7 @@ body.split-open .pane-flash::after {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 #img-view-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-#img-zoom-label { font-size: 13px; color: var(--text-1); min-width: 42px; text-align: center; }
+#img-zoom-label { font-size: 13px; color: var(--text-2); min-width: 42px; text-align: center; }
 #img-view-embed {
   flex: 1; width: 100%; overflow: auto; background: #1a1a1a;
   /* `safe center`, not plain `center`: a centred flex item that overflows its scroll

@@ -58,7 +58,7 @@ try {
   const look = (v) => ev(`(() => { const R = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return r; }, C = (q) => getComputedStyle(document.querySelector(q)), n = (x) => Math.round(x);
     const t = '#${v}-crumb', d = '#${v}-meta-created', h = '#${v}-header', bar = '#${v}-tools', b = { pdf: '#pdf-zoom-in', 'img-view': '#img-zoom-in' }['${v}'];
     const top = R(h).top, mid = (q) => n(R(q).top + R(q).height / 2 - top);
-    return { path: [mid(t), n(R(t).left), C(t).fontSize], dates: [mid(d), n(R(d).left), C(d).fontSize, C(d).color], tools: b ? [n(R(h).height), n(R(bar).height), n(R(bar).left), n(R(bar).width), n(R(b).width), n(R(b).height), n(R(b + ' svg').width), C(b).backgroundColor, n(R('#' + '${v}'.replace('-view', '') + '-zoom-out').left)] : [n(R(h).height)] }; })()`);
+    return { path: [mid(t), n(R(t).left), C(t).fontSize], dates: [mid(d), n(R(d).left), C(d).fontSize, C(d).color], tools: b ? [n(R(h).height), n(R(bar).height), n(R(bar).left), n(R(bar).width), n(R(b).width), n(R(b).height), n(R(b + ' svg').width), C(b).backgroundColor, C('#' + '${v}'.replace('-view', '') + '-zoom-label').color, C('#' + '${v}'.replace('-view', '') + '-zoom-label').fontSize, n(R('#' + '${v}'.replace('-view', '') + '-zoom-out').left)] : [n(R(h).height)] }; })()`);
   const shot = async (n) => { if (process.env.SHOTS) fs.writeFileSync(`${process.env.SHOTS}/${n}.png`, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64')); };
   for (const z of ['1', '1.3']) {
     await ev(`document.documentElement.style.setProperty('--toolbar-zoom', '${z}')`);
