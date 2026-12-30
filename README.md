@@ -33,7 +33,10 @@ And on Android:
 
 - **Notes** — plain Markdown files in a folder you choose; no account, no telemetry
 - **ToDo** — board and list view, due dates, reminders
-- **PDF** — viewer and editor
+- **Versioning** — go back to an earlier version of a note: preview it, then restore it. You choose how many to keep per note; they stay on that device
+- **Terminal** (Linux) — right-click a note or folder to open a terminal right there, inside Amelie
+- **Code files** (Linux) — scripts and text files next to your notes, with syntax colors
+- **PDF** — viewer, editor and text search
 - **Draw** — sketches and diagrams (Excalidraw)
 - **Media** — audio and video player
 - **Sync & backup** to your own remote shares — **Samba**, Samba over **VPN** (WireGuard / OpenVPN) or **WebDAV** (Nextcloud…)
@@ -60,6 +63,7 @@ Uninstall with `amelie --uninstall` — your notes are never touched.
 | Editor | CodeMirror |
 | Markdown | marked, DOMPurify, highlight.js |
 | PDF | pdf.js, pdf-lib |
+| Terminal | xterm.js, node-pty |
 | Draw | Excalidraw |
 | Sync | webdav, bundled SMB helper, WireGuard / OpenVPN |
 | Encryption | Node crypto (AES-256-GCM), hash-wasm (Argon2id) |
