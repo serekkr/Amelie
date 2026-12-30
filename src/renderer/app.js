@@ -4191,7 +4191,7 @@ async function refreshVersionsBox() {
   max.onchange = async () => {
     const n = +max.value;
     // Fewer deletes the ones in excess, at once: said first.
-    if (n > +max.dataset.now || await showConfirmModal(T('versions.fewer_ask', { n }))) await api.keep(n);
+    if (n >= +max.dataset.now || await showConfirmModal(T('versions.fewer_ask', { n }))) await api.keep(n);
     await show();
   };
   await show();

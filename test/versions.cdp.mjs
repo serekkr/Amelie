@@ -130,6 +130,7 @@ try {
   await ev(`window.i18n.applyLanguage('en')`); await sleep(150);
   check('right in all 7 languages, as soon as you switch', wrong.length === 0, wrong);
   await pick(100); check('more: no question', await until(() => cfg().versionsMax === 100), cfg());
+  await sleep(200); await pick(100); await sleep(400); check('the same number again: no question', await ev(`getComputedStyle(document.getElementById('confirm-modal')).display === 'none'`));
   await sleep(200); await pick(5); await answer(false);
   check('fewer: asked first, and "no" changes nothing', cfg().versionsMax === 100 && await ev(`document.getElementById('versions-max').value`) === '100', cfg());
   await pick(5); await answer(true);
