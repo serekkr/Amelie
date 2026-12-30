@@ -4090,12 +4090,13 @@ async function openNote(node, opts) {
 // hello.py, setup.sh, config.yaml beside the notes (serekkr 30/12/2026). Each has a tab of
 // type 'code' and an editor of its own: nothing here goes through the notes' editor, which
 // adds dates and formats markdown. What is on disk is what you typed, nothing else.
-// Saved a second after you stop typing, and at once when you leave it — a click in the
+// Saved a few seconds after you stop typing, and at once when you leave it — a click in the
 // terminal included, so what you run is what you see.
 function _isCodeNode(n) {
   return !!(window.inkwell.code && n && (n.type === 'code'
     || (!n.type && n.path && /\.[a-z0-9]+$/i.test(n.path) && !/\.(md|markdown|draw|pdf)$/i.test(n.path))));
 }
+const CODE_SAVE_MS = 5000;   // a pause in the typing, not every word: leaving the file saves at once anyway
 let _codeEd = null, _codeTab = null, _codePath = null, _codeLoading = false;
 
 function openCodeFile(node, activate = true) {
@@ -4119,7 +4120,7 @@ function _codeEditor() {
       tab.edits++;
       if (!tab.isDirty) { tab.isDirty = true; renderTabBar(); }
       clearTimeout(tab.timer);
-      tab.timer = setTimeout(() => saveCodeTab(tab), 1000);
+      tab.timer = setTimeout(() => saveCodeTab(tab), CODE_SAVE_MS);
     },
   });
   window.inkwell.code.onChanged((rel) => { if (_codeTab && _codeTab.path === rel) _codeFromDisk(_codeTab); });
@@ -4155,7 +4156,7 @@ function saveCodeTab(tab) {
     tab.rev = r.rev; tab.created = r.created; tab.modified = r.modified;
     _codeBars(tab);
     if (tab.edits === edits) { tab.isDirty = false; renderTabBar(); }
-    else { clearTimeout(tab.timer); tab.timer = setTimeout(() => saveCodeTab(tab), 1000); }
+    else { clearTimeout(tab.timer); tab.timer = setTimeout(() => saveCodeTab(tab), CODE_SAVE_MS); }
   };
   return (tab.saving = (tab.saving || Promise.resolve()).then(run));
 }

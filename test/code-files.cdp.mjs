@@ -65,7 +65,8 @@ try {
   check('opening writes nothing', get('prove/hello.py') === src);
 
   await caret(src.length); await type('print("fine")'); await key('Enter', 'Enter', 13); await key('Tab', 'Tab', 9);
-  check('saved by itself, exactly as typed', await until(() => get('prove/hello.py') === src + 'print("fine")\n    ', 4000), get('prove/hello.py'));
+  await sleep(2500); check('not while you are still at it', get('prove/hello.py') === src);
+  check('saved by itself, exactly as typed', await until(() => get('prove/hello.py') === src + 'print("fine")\n    ', 5000), get('prove/hello.py'));
   check('last edited moves with the save, and the dates stay out of the file', (await until(async () => (await dates())[1] === fmt(fs.statSync(`${N}/prove/hello.py`).mtime))) && !/created/.test(get('prove/hello.py')), await dates());
   await key('z', 'KeyZ', 90, 2); await key('z', 'KeyZ', 90, 2); await key('z', 'KeyZ', 90, 2); await key('z', 'KeyZ', 90, 2);
   check('Ctrl+Z goes back to the file as opened, no further', await doc() === src, await doc());
@@ -90,7 +91,7 @@ try {
   const rename = (p, to) => ev(`(async () => { await _applyRename(_findNode(${JSON.stringify(p)}), ${JSON.stringify(to)}); })()`);
   await caret(0); await type('Z'); await rename('prove/hello.py', 'saluti.py');
   check('rename keeps the extension and what you had just typed', get('prove/saluti.py') === 'Zmio # dal terminale\n' && get('prove/hello.py') === null && get('prove/saluti.py.md') === null, fs.readdirSync(`${N}/prove`));
-  await caret(0); await type('Y'); await sleep(1400);
+  await caret(0); await type('Y'); await sleep(5600);
   check('and the next save goes to the new name', get('prove/saluti.py')?.startsWith('YZ') && get('prove/hello.py') === null);
   await rename('prove/saluti.py', 'saluti'); check('a name without extension keeps the old one', get('prove/saluti.py') !== null, fs.readdirSync(`${N}/prove`));
   await rename('schizzo.draw', 'bozza'); check('a renamed drawing is still a drawing', get('bozza.draw') !== null && get('bozza.md') === null, fs.readdirSync(N));
@@ -103,7 +104,7 @@ try {
   await click('prove/altro.sh'); await key('f', 'KeyF', 70, 2); await sleep(150);
   check('Ctrl+F searches in the file', await ev(`document.activeElement.closest('.code-search') !== null`));
   await ev(`document.querySelector('.code-search button:last-child').click()`);
-  await caret(0); await type('Q'); await ev(`deleteNote(_findNode('prove/altro.sh'))`); await sleep(1500);
+  await caret(0); await type('Q'); await ev(`deleteNote(_findNode('prove/altro.sh'))`); await sleep(5600);
   check('deleted stays deleted, even with a save pending', get('prove/altro.sh') === null);
   await ev(`restoreLastDeletedNote()`); check('undo brings it back with what you typed', await until(() => get('prove/altro.sh') === 'Qecho hi\n'), get('prove/altro.sh'));
   check('no path out of the notes', /Invalid path/.test(await ev(`window.inkwell.code.read('../../fuori.py').catch((e) => e.message)`)));
