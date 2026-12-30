@@ -2653,6 +2653,26 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
 }
 .btn-save:hover { background: var(--bg-3); border-color: var(--border-light); }
 
+/* ─── Previous versions ─────────────────────────────────────── */
+#ctx-versions { --ctx-ico: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/%3E%3C/svg%3E'); }
+#versions-modal { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.55); align-items: center; justify-content: center; font-family: var(--ui-font); }
+.versions-card { display: flex; flex-direction: column; width: min(980px, calc(100vw - 40px)); height: min(680px, calc(100vh - 60px)); background: var(--bg-1); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,.5); }
+.versions-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+#versions-title { font-size: 16px; color: var(--text-0); }
+#versions-name { margin-top: 3px; font-size: 13px; color: var(--text-2); }
+#versions-close { width: 28px; height: 28px; color: var(--text-2); background: none; border: 0; border-radius: 5px; cursor: pointer; }
+#versions-close:hover { color: var(--text-0); background: var(--bg-3); }
+.versions-body { display: flex; flex: 1; min-height: 0; }
+#versions-list { width: 210px; flex: none; overflow: auto; padding: 8px; border-right: 1px solid var(--border); outline: none; }
+.versions-row { padding: 7px 10px; font-size: 13px; color: var(--text-1); border-radius: 5px; cursor: pointer; }
+.versions-row:hover { background: var(--bg-3); }
+.versions-row.active { color: var(--text-0); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+#versions-text { flex: 1; min-width: 0; margin: 0; padding: 14px 20px; overflow: auto; font-family: var(--code-font); font-size: 13px; line-height: 1.55; color: var(--text-0); background: var(--bg-0); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+#versions-text.empty { font-family: var(--ui-font); color: var(--text-2); }
+.versions-foot { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--border); }
+.versions-foot small { flex: 1; color: var(--text-2); }
+.versions-foot .btn-test:disabled { opacity: .45; pointer-events: none; }
+
 /* ─── Code files ────────────────────────────────────────────── */
 #code-overlay { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg-0); font-family: var(--ui-font); }
 #code-header { display: flex; align-items: center; min-height: 50px; padding: 8px 20px; border-bottom: 1px solid var(--border); flex: none; }
@@ -6139,7 +6159,7 @@ input, textarea, [contenteditable="true"] {
 /* Move to / Copy to picker: the folder list is focused on open (arrow keys work at once),
    which lit the amber keyboard ring around the whole list — no ring there; the highlighted
    row already shows where the keyboard is (serekkr 08/12/2026). */
-#move-modal-list:focus, #move-modal-list:focus-visible { outline: none !important; }
+#versions-list:focus, #versions-list:focus-visible, #move-modal-list:focus, #move-modal-list:focus-visible { outline: none !important; }
 
 /* Settings: ONE text size for every option (serekkr 08/12/2026, "per simmetria") — the
    UI dropdown values, the Backup destination buttons, the shortcut keys and the About

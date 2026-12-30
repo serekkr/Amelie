@@ -85,6 +85,15 @@ if (_isTop) contextBridge.exposeInMainWorld('inkwell', {
   },
 
   showItemInFolder: (relPath) => invoke('shell:showItemInFolder', relPath),
+  // Previous versions of a note (src/main/versions.js)
+  versions: {
+    list:    (rel)     => invoke('versions:list', rel),
+    read:    (rel, id) => invoke('versions:read', rel, id),
+    restore: (rel, id) => invoke('versions:restore', rel, id),
+    info:    ()        => invoke('versions:info'),
+    enable:  (on)      => invoke('versions:enable', on),
+    clear:   ()        => invoke('versions:clear'),
+  },
   // Code and text files beside the notes (src/main/codeFiles.js)
   code: {
     read:   (rel)            => invoke('code:read', rel),

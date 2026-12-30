@@ -4086,6 +4086,100 @@ async function openNote(node, opts) {
   openTab(node);
 }
 
+// ─── Previous versions ───────────────────────────────────────────────────────
+// Right-click a note → its earlier texts, kept by main (versions.js). Restoring puts the
+// current text among them first, so it can be undone the same way.
+const _hasVersions = (node) => !!(window.inkwell.versions && node && node.type !== 'folder' && node.path
+  && (/\.(md|draw)$/i.test(node.path) || _isCodeNode(node)));
+
+async function openVersions(node) {
+  const path = node.path, isDraw = /\.draw$/i.test(path), t = window.i18n.t.bind(window.i18n), api = window.inkwell.versions;
+  const saveOpen = async () => {
+    await _flushBeforePathChange(path);
+    for (const tab of tabs) if (tab.type === 'canvas' && tab.path === path) await _saveDraw(tab);
+  };
+  await saveOpen();
+  const modal = $('versions-modal'), list = $('versions-list'), text = $('versions-text');
+  const copy = $('versions-copy'), restore = $('versions-restore');
+  let rows = [], cur = null, shown = null;
+  const say = (msg) => { text.textContent = msg; text.classList.add('empty'); };
+  const pick = async (i) => {
+    if (!rows[i]) return;
+    cur = rows[i]; shown = null; copy.disabled = restore.disabled = true;
+    [...list.children].forEach((el, k) => { el.classList.toggle('active', k === i); el.setAttribute('aria-selected', k === i); });
+    list.children[i].scrollIntoView({ block: 'nearest' });
+    const mineNow = cur;
+    let body; try { body = await api.read(path, mineNow.id); } catch (_) { body = null; }
+    if (cur !== mineNow) return;                 // another row meanwhile
+    if (body === null) return say(t('versions.unreadable'));
+    shown = body; restore.disabled = false; copy.disabled = isDraw;
+    if (isDraw) return say(t('versions.draw'));
+    text.classList.remove('empty'); text.textContent = body; text.scrollTop = 0;
+  };
+  const load = async () => {
+    rows = await api.list(path).catch(() => []);
+    list.innerHTML = '';
+    rows.forEach((v, i) => {
+      const el = document.createElement('div');
+      el.className = 'versions-row'; el.setAttribute('role', 'option');
+      el.textContent = _fmtDateTimeDMY(v.time);
+      el.addEventListener('click', () => pick(i));
+      list.appendChild(el);
+    });
+    cur = null; copy.disabled = restore.disabled = true;
+    if (rows.length) await pick(0); else say(t('versions.none'));
+  };
+  const close = () => { modal.style.display = 'none'; document.removeEventListener('keydown', onKey, true); };
+  const onKey = (e) => {
+    e.stopPropagation();                         // nothing typed here reaches the note behind
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); pick(rows.indexOf(cur) + (e.key === 'ArrowDown' ? 1 : -1)); }
+  };
+  $('versions-name').textContent = path;
+  $('versions-close').onclick = close;
+  modal.onclick = (e) => { if (e.target === modal) close(); };
+  copy.onclick = async () => { if (shown !== null) { await navigator.clipboard.writeText(shown); showToast(t('versions.copied')); } };
+  restore.onclick = async () => {
+    if (!cur) return;
+    restore.disabled = true;
+    try {
+      await saveOpen();
+      await api.restore(path, cur.id);
+    } catch (e) { showToast(t('versions.failed'), 5000); restore.disabled = false; return; }
+    for (const tab of tabs) {
+      if (tab.path !== path) continue;
+      if (tab.type === 'code') await _codeFromDisk(tab);
+      else if (tab.type === 'canvas' && tab === getActiveTab()) await _sendDrawToIframe(tab);
+    }
+    await refreshOpenNotesFromDisk([path]);
+    await loadTree();
+    close();
+    showToast(t('versions.done'));
+  };
+  document.addEventListener('keydown', onKey, true);
+  modal.style.display = 'flex';
+  document.activeElement?.blur?.();
+  await load();
+  list.focus();
+}
+
+async function refreshVersionsBox() {
+  const api = window.inkwell.versions, box = $('versions-box');
+  if (!api || !box) return;
+  box.style.display = '';
+  const show = async () => {
+    const i = await api.info();
+    $('cfg-versions').checked = i.on;
+    $('versions-usage').textContent = window.i18n.t('versions.usage', { n: i.count, mb: (i.bytes / 1048576).toFixed(1) });
+    $('versions-clear').disabled = !i.count;
+  };
+  $('cfg-versions').onchange = (e) => api.enable(e.target.checked);
+  $('versions-clear').onclick = async () => {
+    if (await showConfirmModal(window.i18n.t('versions.clear_ask'))) { await api.clear(); await show(); }
+  };
+  await show();
+}
+
 // ─── Code files ──────────────────────────────────────────────────────────────
 // hello.py, setup.sh, config.yaml beside the notes (serekkr 30/12/2026). Each has a tab of
 // type 'code' and an editor of its own: nothing here goes through the notes' editor, which
@@ -10917,6 +11011,11 @@ function setupContextMenu() {
     menu.style.display = 'none';
   });
 
+  $('ctx-versions').addEventListener('click', () => {
+    menu.style.display = 'none';
+    if (_hasVersions(state.contextTarget)) openVersions(state.contextTarget);
+  });
+
   $('ctx-open-terminal').addEventListener('click', () => {
     if (state.contextTarget?.path) openTerminalAt(state.contextTarget.path);
     menu.style.display = 'none';
@@ -11045,6 +11144,7 @@ function showContextMenu(e, node) {
   }
   const ctxEmoji = $('ctx-emoji'); if (ctxEmoji) ctxEmoji.style.display = (hasTarget && !isAttachNode(node)) ? '' : 'none';
   $('ctx-open-location').style.display= hasTarget ? '' : 'none';
+  $('ctx-versions').style.display = _hasVersions(node) ? '' : 'none';
   $('ctx-open-terminal').style.display = (hasTarget && window.inkwell.hasTerminal) ? '' : 'none';
   // PDFs/images are encrypted at rest — they can't be opened straight from the
   // vault folder. This decrypts to a temp file and opens it in the default app.
@@ -11085,7 +11185,7 @@ function showContextMenu(e, node) {
     const GROUPS = [
       ['ctx-open-new-tab', 'ctx-open-external', 'ctx-open-location', 'ctx-open-terminal'],
       ['ctx-new-note', 'ctx-new-folder-here', 'ctx-undo-delete'],
-      ['ctx-duplicate', 'ctx-copy-to', 'ctx-move', 'ctx-bookmark', 'ctx-export-with-files'],
+      ['ctx-duplicate', 'ctx-copy-to', 'ctx-move', 'ctx-bookmark', 'ctx-versions', 'ctx-export-with-files'],
       ['ctx-emoji', 'ctx-color'],
       ['ctx-sort-name', 'ctx-sort-date'],
       ['ctx-rename', 'ctx-delete'],
@@ -11110,7 +11210,7 @@ function showContextMenu(e, node) {
     const lang = (window.i18n && window.i18n.getCurrentLang && window.i18n.getCurrentLang()) || '';
     const btns = Array.from(menu.querySelectorAll('button'));
     const saved = btns.map(b => b.style.display);
-    btns.forEach(b => { b.style.display = (b.id === 'ctx-used-by' || (b.id === 'ctx-open-terminal' && !window.inkwell.hasTerminal)) ? 'none' : ''; });   // used-by is never offered
+    btns.forEach(b => { b.style.display = (b.id === 'ctx-used-by' || (b.id === 'ctx-versions' && !window.inkwell.versions) || (b.id === 'ctx-open-terminal' && !window.inkwell.hasTerminal)) ? 'none' : ''; });   // used-by is never offered
     menu.style.visibility = 'hidden'; menu.style.display = 'block'; menu.style.width = 'max-content';
     const w = Math.ceil(menu.offsetWidth) + 2;
     btns.forEach((b, k) => { b.style.display = saved[k]; });
@@ -19391,6 +19491,7 @@ async function openSecurityTab() {
     : window.i18n.t('vault_settings.enc_off');
   if (noteCountEl) noteCountEl.textContent = window.i18n.t('vault_settings.note_count', { n: (info.noteCount ?? '—') });
   // Single "Contenuto" block: notes + every attachment type, one per row.
+  refreshVersionsBox().catch(() => {});
   const contentEl = document.getElementById('sec-content-stats');
   if (contentEl) {
     const a = info.attachments || {};

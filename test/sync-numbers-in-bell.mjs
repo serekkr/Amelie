@@ -94,6 +94,12 @@ try {
   r = await sync();
   check('nothing moved: no numbers', r.nums == null, JSON.stringify(r));
   check('.amelie-order.json still travels', has('.amelie-order.json'));
+  files.set('/amelie/sync/notes/b.md', { b: Buffer.from('# from the phone\n'), t: Date.now() + 5000 });
+  await sync();
+  const vd = path.join(HOME, 'vault/.amelie-versions/b.md'), kept = fs.existsSync(vd) ? fs.readdirSync(vd).map(f => fs.readFileSync(path.join(vd, f), 'utf8')) : [];
+  check('a note the sync replaced: the text it had here is kept as a version', /from the phone/.test(fs.readFileSync(path.join(NOTES, 'b.md'), 'utf8')) && kept.length === 1 && /# b\b/.test(kept[0]), JSON.stringify(kept));
+  await sync();
+  check('versions never go to the server', ![...files.keys(), ...dirs].some(k => /amelie-versions|\.ver/.test(k)));
 } finally { cleanup(); }
 for (const r of results) console.log(`${r.pass ? 'ok  ' : 'FAIL'}  ${r.name}${r.pass ? '' : '  — ' + r.detail}`);
 process.exit(results.some(r => !r.pass) ? 1 : 0);

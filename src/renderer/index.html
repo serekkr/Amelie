@@ -1580,6 +1580,18 @@
               </div>
             </div>
 
+            <!-- Previous versions of the notes (src/main/versions.js) -->
+            <div class="enc-box" id="versions-box" style="margin-top:14px;display:none">
+              <div class="field-group toggle-row">
+                <label><span data-i18n="versions.title">Versioni precedenti</span> <small data-i18n="versions.desc">(On)</small></label>
+                <label class="toggle"><input type="checkbox" id="cfg-versions" checked /><span class="slider"></span></label>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+                <button type="button" class="btn-test" id="versions-clear" style="margin-top:0" data-i18n="versions.clear">Cancella le versioni</button>
+                <small id="versions-usage"></small>
+              </div>
+            </div>
+
             <!-- Encryption: status + passphrase controls grouped in ONE box -->
             <div class="enc-box" style="margin-top:14px">
               <div class="enc-box-head">
@@ -2052,6 +2064,7 @@
       <button id="ctx-emoji" data-i18n="ctx.add_emoji">Aggiungi emoji</button>
       <button id="ctx-open-location" data-i18n="ctx.open_location">Apri posizione file</button>
       <button id="ctx-open-terminal" style="display:none" data-i18n="ctx.open_terminal">Apri nel terminale</button>
+      <button id="ctx-versions" style="display:none" data-i18n="versions.title">Versioni precedenti</button>
       <button id="ctx-open-external" style="display:none" data-i18n="ctx.open_external">Apri con app esterna</button>
       <button id="ctx-used-by" style="display:none" data-i18n="ctx.used_by">Vai alla nota che lo usa</button>
       <button id="ctx-bookmark" data-i18n="ctx.bookmark">Aggiungi ai bookmark</button>
@@ -2176,6 +2189,24 @@
              config): sfondo --bg-4, testo --text-0, e in hover scuriscono a --bg-3 (serekkr
              12/11/2026, "fai l'hover come su test connection / clear config"). Niente verde. -->
         <button id="confirm-modal-ok" data-i18n="common.confirm" style="background:var(--bg-4);border:1px solid var(--border);border-radius:6px;color:var(--text-0);font-family:var(--ui-font);font-size:14px;padding:7px 20px;cursor:pointer">Conferma</button>
+      </div>
+    </div>
+  </div>
+  <!-- Previous versions: the list on the left, the text on the right -->
+  <div id="versions-modal" style="display:none">
+    <div class="versions-card" role="dialog" aria-modal="true" aria-labelledby="versions-title">
+      <div class="versions-head">
+        <div><div id="versions-title" data-i18n="versions.title">Versioni precedenti</div><div id="versions-name"></div></div>
+        <button type="button" id="versions-close" aria-label="Close">✕</button>
+      </div>
+      <div class="versions-body">
+        <div id="versions-list" role="listbox" tabindex="0"></div>
+        <pre id="versions-text"></pre>
+      </div>
+      <div class="versions-foot">
+        <small data-i18n="versions.safe">La versione attuale viene conservata.</small>
+        <button type="button" class="btn-test" id="versions-copy" data-i18n="versions.copy">Copia il testo</button>
+        <button type="button" class="btn-test" id="versions-restore" data-i18n="versions.restore">Ripristina</button>
       </div>
     </div>
   </div>

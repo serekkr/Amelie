@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, dialog, Menu, shell, protocol, clipboard, net } = require('electron');
+const { createVersions } = require('./versions');
 const { pathToFileURL } = require('url');
 
 // The inkwell:// scheme streams attachments (audio seeking needs working
@@ -1398,6 +1399,57 @@ function _backupBeforeShrink(filePath, relPath, oldBody, newBody) {
   } catch (_) {}
 }
 
+// Previous versions of the notes (versions.js). Encrypted whenever the vault is, also while
+// it is open in clear.
+const versions = createVersions({
+  root: () => path.join(VAULT_DIR || path.dirname(NOTES_DIR), '.amelie-versions'),
+  diskPath: (rel) => noteFilePath(rel),
+  key: () => ENCRYPTION_KEY || _REENCRYPT_KEY,
+  locked: () => !ENCRYPTION_KEY && !_REENCRYPT_KEY && !!readAppConfig().encryption?.enabled,
+  encrypt: (text, key) => encryptContent(text, key),
+  decrypt: (text, key) => decryptContent(text, key),
+  body: (text, rel) => (rel.endsWith('.md') ? stripNoteFrontmatter(text) : text),
+  enabled: () => readAppConfig().versions !== false,
+});
+const versioned = (rel) => /\.(md|draw)$/.test(rel) || isCodeName(path.basename(rel));
+// The sync is about to write over this file of the vault.
+function versionBeforeSync(abs) {
+  try {
+    let rel = path.relative(NOTES_DIR, abs).split(path.sep).join('/');
+    if (!rel || rel.startsWith('..')) return;
+    if (ENCRYPTION_KEY && rel.endsWith(ENC_EXT)) { rel = rel.slice(0, -ENC_EXT.length); if (!rel.endsWith('.draw')) rel += '.md'; }
+    if (versioned(rel)) versions.beforeSync(rel);
+  } catch (e) { console.warn('[versions] sync', e && e.message); }
+}
+function versionPath(rel) {
+  rel = String(rel || '');
+  const abs = noteFilePath(rel);
+  if (!path.resolve(abs).startsWith(path.resolve(NOTES_DIR) + path.sep) || !versioned(rel)) throw new Error('Invalid path');
+  return rel;
+}
+ipcMain.handle('versions:list', async (_, rel) => versions.list(versionPath(rel)));
+ipcMain.handle('versions:read', async (_, rel, id) => versions.read(versionPath(rel), String(id)));
+ipcMain.handle('versions:restore', async (_, rel, id) => {
+  rel = versionPath(rel);
+  const text = versions.read(rel, String(id));
+  versions.beforeRestore(rel);   // what is there now becomes a version too: this can be undone
+  if (/\.(md|draw)$/.test(rel)) writeNoteContent(rel, text);
+  else {
+    const abs = codePath(rel), now = readCode(abs);
+    if (now.error) throw new Error(now.error);
+    _ownWrite(abs);
+    const r = writeCode(abs, text.replace(/^\ufeff/, ''), now.rev);
+    if (!r.rev || r.conflict) throw new Error('changed meanwhile');
+  }
+  if (syncManager) syncManager.scheduleSync();
+  return true;
+});
+ipcMain.handle('versions:info', async () => ({ on: readAppConfig().versions !== false, ...versions.usage() }));
+ipcMain.handle('versions:enable', async (_, on) => { const c = readAppConfig(); c.versions = !!on; writeAppConfig(c); return true; });
+ipcMain.handle('versions:clear', async () => { versions.clear(); return true; });
+const _versionsTidy = setInterval(() => { if (NOTES_DIR) versions.tidy(); }, 6 * 60 * 60 * 1000); _versionsTidy.unref();
+setTimeout(() => { if (NOTES_DIR) versions.tidy(); }, 60 * 1000).unref();
+
 function writeNoteContent(relPath, content, keepModified, dates) {
   // BACKSTOP against the note/attachment cross-write (serekkr, 04/11/2026): a note is
   // always written under notes/, never into the attachments tree. noteFilePath() joins
@@ -1477,6 +1529,7 @@ function writeNoteContent(relPath, content, keepModified, dates) {
   // truncate the existing note — a half-written encrypted blob is undecryptable,
   // i.e. a lost note. The original stays intact until the atomic rename. Matches
   // the attachment/frontmatter write paths.
+  versions.beforeSave(relPath, toWrite);   // the text about to be replaced; never throws
   const out = ENCRYPTION_KEY ? encryptContent(toWrite, ENCRYPTION_KEY) : toWrite;
   const tmp = filePath + '.amelie-tmp';
   const fd = fs.openSync(tmp, 'w');
@@ -1918,7 +1971,7 @@ async function startMainApp() {
   try {
     if (!readAppConfig().encryption?.enabled) migrateImagesToImagesFolder(null);
   } catch (e) { console.error('[images] startup migration failed:', e.message); }
-  syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE);
+  syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE); syncManager.beforeOverwrite = versionBeforeSync;
   syncManager.init();
   refreshSyncPlaintextFlag();
   createMainWindow();
@@ -2175,7 +2228,7 @@ ipcMain.handle('vault:changePath', async (_, rawPath) => {
   reconcileEncryptionFromHeader();
   try {
     const { SyncManager } = require('../sync/syncManager');
-    syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE);
+    syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE); syncManager.beforeOverwrite = versionBeforeSync;
     syncManager.init();
   refreshSyncPlaintextFlag();
   } catch (_) {}
@@ -2259,7 +2312,7 @@ async function _finalizeRestore(srcDir, passphrase, { move = false, cleanup = nu
     }
     try {
       const { SyncManager } = require('../sync/syncManager');
-      syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE);
+      syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE); syncManager.beforeOverwrite = versionBeforeSync;
       syncManager.init();
       refreshSyncPlaintextFlag();
     } catch (_) {}
@@ -3060,6 +3113,7 @@ ipcMain.handle('vault:changePassphrase', async (_, oldPass, newPass) => {
       if (ATTACHMENTS_DIR && fs.existsSync(ATTACHMENTS_DIR)) rekeyDir(ATTACHMENTS_DIR);
     } catch (e) { console.error('[enc] attachment rekey failed:', e.message); }
     if (ENCRYPTION_KEY) ENCRYPTION_KEY = newKey; else _REENCRYPT_KEY = newKey;
+    versions.convert(oldKey, newKey);
     writeVerifyToken(newKey);
   }
   // Keep a remembered passphrase in sync with the new one (else auto-unlock
@@ -3103,6 +3157,7 @@ ipcMain.handle('vault:enableEncryption', async (_, passphrase, algo, openPlainte
     var encReport = encryptVaultToDisk(key);   // encrypt everything at rest + write verify token
     ENCRYPTION_KEY = key;
   }
+  versions.convert(null, key);
   return { ok: true, converted: encReport?.converted ?? 0, failed: encReport?.failed?.length ?? 0 };
 });
 
@@ -3151,6 +3206,7 @@ ipcMain.handle('vault:disableEncryption', async (_, passphrase) => {
     try { encryptVaultToDisk(dek); } catch (_) {}
     return { ok: false, error: 'Decifratura incompleta', code: 'DEC_INCOMPLETE', failed: left.length };
   }
+  versions.convert(dek, null);   // while its key is still known
   ENCRYPTION_KEY = null;
   _REENCRYPT_KEY = null;   // stop the re-encrypt-on-quit
   // No more vault to unlock → remembered passphrase, verify token + envelope header are moot.
@@ -3731,7 +3787,7 @@ ipcMain.handle('code:write', async (_, rel, text, rev) => {
   if (typeof text !== 'string') throw new Error('Invalid text');
   const abs = codePath(rel);
   _ownWrite(abs);
-  const r = writeCode(abs, text, String(rev || ''), (a, b) => _backupBeforeShrink(abs, rel, a, b));
+  const r = writeCode(abs, text, String(rev || ''), (a, b) => { _backupBeforeShrink(abs, rel, a, b); versions.beforeSave(rel, b); });
   if (r.rev && !r.conflict && syncManager) syncManager.scheduleSync();
   return { ...r, ...codeDates(abs) };
 });
@@ -3951,6 +4007,7 @@ ipcMain.handle('fs:renameNote', async (_, oldPath, newPath) => {
   const dir = path.dirname(fullNew);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.renameSync(fullOld, fullNew);
+  versions.rename(oldPath, newPath);
   if (syncManager) syncManager.scheduleSync();
   return true;
 });

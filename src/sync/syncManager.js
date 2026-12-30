@@ -2913,6 +2913,7 @@ class SyncManager {
     const downloadRel = async (rel, destAbs) => {
       const abs = destAbs || absOf(rel);
       fs.mkdirSync(path.dirname(abs), { recursive: true });
+      if (!destAbs && this.beforeOverwrite) this.beforeOverwrite(abs);   // keeps the text it replaces (versions.js)
       try { await this._smb(cfg, ['get', base + '/' + rel, abs], { timeout: 600000 }); return true; }
       catch (e) { xferFail.n++; if (!xferFail.first) xferFail.first = e.message; return false; }
     };
@@ -3294,6 +3295,7 @@ class SyncManager {
         const abs = destAbs || absOf(rel);
         fs.mkdirSync(path.dirname(abs), { recursive: true });
         const buf = await client.getFileContents(remoteOf(rel), { format: 'binary' });
+        if (!destAbs && this.beforeOverwrite) this.beforeOverwrite(abs);   // keeps the text it replaces (versions.js)
         fs.writeFileSync(abs, Buffer.from(buf));
         return true;
       } catch (e) { console.warn('[Two-way WebDAV] download failed', rel, e.message); xferFail.n++; if (!xferFail.first) xferFail.first = SyncManager._webdavFailureText(e); return false; }
