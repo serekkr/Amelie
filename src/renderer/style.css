@@ -1231,7 +1231,7 @@ html[data-booting] #empty-state { display: none !important; }
 .tab-bottom-logo + .tab-bottom-version { margin-top: 0; }
 /* Vault: logo alone, but in the SAME place as the About logo (which has the version under
    it): the bottom margin stands in for that line (8 + 14 gap + 17 line + 26). */
-.vault-logo { margin-bottom: 36px; }
+.vault-logo { margin-bottom: 22px; }   /* was 36: the Versioning box needs the room, no scrolling (serekkr 30/12/2026) */
 .tab-bottom-version {
   margin-top: auto; margin-bottom: 26px;   /* logo stays put, version moved up next to it (serekkr 08/12/2026) */ align-self: center;
   font-family: var(--ui-font); font-size: 14px; color: var(--text-1);
@@ -4094,6 +4094,8 @@ body.split-open .pane-flash::after {
   font-family: var(--ui-font); font-size: 12px;
   text-transform: none; letter-spacing: 0; color: var(--text-0);
 }
+/* Versioning: as tall as the Encryption box, so the whole tab fits without scrolling (serekkr 30/12/2026). */
+#settings-modal .field-group #versions-max { width: auto; margin: -4px 14px -4px auto; padding: 2px 6px; line-height: 1.4; }
 .enc-box-status { margin-left: auto; font-size: 12px; color: var(--text-1); }
 /* Controls inside the box: separate them from the header / each other */
 /* `:not(.test-result)`: the result divs (e.g. #sec-restmode-result) are empty but

@@ -4164,6 +4164,7 @@ async function openVersions(node) {
   list.focus();
 }
 
+document.addEventListener('amelie:lang-changed', () => { if ($('versions-box')?.style.display !== 'none') refreshVersionsBox().catch(() => {}); });
 async function refreshVersionsBox() {
   const api = window.inkwell.versions, box = $('versions-box');
   if (!api || !box) return;
@@ -4172,7 +4173,9 @@ async function refreshVersionsBox() {
   const show = async () => {
     const i = await api.info();
     $('cfg-versions').checked = i.on;
-    $('versions-max-row').style.display = i.on ? '' : 'none';
+    max.style.display = i.on ? '' : 'none';
+    $('versions-status').textContent = T(i.on ? 'versions.on' : 'versions.off');
+    $('versions-label').textContent = T(i.on ? 'versions.max' : 'versions.enable');
     max.value = String(i.max); max.dataset.now = i.max;
   };
   $('cfg-versions').onchange = async (e) => {

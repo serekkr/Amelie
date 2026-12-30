@@ -124,8 +124,8 @@ try {
   const wrong = [];
   for (const [l, w] of Object.entries(want)) {
     await ev(`window.i18n.applyLanguage('${l}')`); await sleep(150);
-    const got = await ev(`[...document.querySelectorAll('#versions-box [data-i18n]')].map((x) => x.textContent).concat(window.i18n.t('versions.fewer_ask', { n: 5 }), window.i18n.t('versions.off_ask'))`);
-    if (w.some((x, i) => x !== got[i]) || /[{}]|versions\./.test(got.join()) || !got[2].includes('5')) wrong.push([l, got]);
+    const got = await ev(`[window.i18n.t('versions.enable'), document.getElementById('versions-label').textContent].concat(window.i18n.t('versions.fewer_ask', { n: 5 }), window.i18n.t('versions.off_ask'), document.querySelector('#versions-box .enc-box-title').textContent, document.getElementById('versions-status').textContent)`);
+    if (w.some((x, i) => x !== got[i]) || /[{}]|versions\./.test(got.join()) || !got[2].includes('5') || !got[4] || !got[5]) wrong.push([l, got]);
   }
   await ev(`window.i18n.applyLanguage('en')`); await sleep(150);
   check('right in all 7 languages, as soon as you switch', wrong.length === 0, wrong);
@@ -136,9 +136,19 @@ try {
   check('"yes" sets it; the rest of the settings stay', await until(() => cfg().versionsMax === 5) && cfg().vaultPath === VAULT && files().length > 3, cfg());
   const toggle = () => ev(`document.getElementById('cfg-versions').click()`), kept = files().length;
   await toggle(); await answer(false);
-  check('off: asks about the saved ones, "no" keeps them; the number goes away', cfg().versions === false && files().length === kept && await ev(`document.getElementById('versions-max-row').style.display`) === 'none');
+  check('off: asks about the saved ones, "no" keeps them; the number goes away', cfg().versions === false && files().length === kept && await ev(`document.getElementById('versions-max').style.display`) === 'none' && await ev(`document.getElementById('versions-status').textContent + '|' + document.getElementById('versions-label').textContent`) === 'Disabled|Enable versioning');
   await toggle(); check('on again, without questions', await until(() => cfg().versions === true) && await ev(`document.getElementById('confirm-modal').style.display`) === 'none');
-  if (process.env.SHOT2) { await ev(`document.querySelector('#btn-settings, #btn-open-settings, [data-i18n-title="toolbar.settings"]')?.click()`); await sleep(500); await ev(`document.querySelector('[data-tab="vault"], [data-tab="tab-vault"]')?.click()`); await sleep(500); await ev(`document.getElementById('versions-box').scrollIntoView({ block: 'center' })`); await sleep(200); fs.writeFileSync(process.env.SHOT2, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64')); }
+  await ev(`document.querySelector('#btn-settings, #btn-open-settings, [data-i18n-title="toolbar.settings"]').click()`); await sleep(500);
+  await ev(`document.querySelector('[data-tab="vault"], [data-tab="tab-vault"]').click()`); await sleep(400);
+  const tall = [];
+  for (const l of [...Object.keys(want), 'en']) {
+    await ev(`window.i18n.applyLanguage('${l}')`); await sleep(150);
+    const m = await ev(`(() => { let e = document.getElementById('versions-box'); while (e && !/auto|scroll/.test(getComputedStyle(e).overflowY)) e = e.parentElement; const h = (x) => x.getBoundingClientRect().height, enc = document.getElementById('sec-enc-status').closest('.enc-box'); return { lang: '${l}', need: e.scrollHeight, have: e.clientHeight, versions: h(document.getElementById('versions-box')), encryption: h(enc) }; })()`);
+    if (m.need > m.have || Math.abs(m.versions - m.encryption) > 1.5) tall.push(m);
+  }
+  check('Settings → Vault: all in the window without scrolling, the box as tall as Encryption, in 7 languages', tall.length === 0, tall);
+  if (process.env.SHOT2) fs.writeFileSync(process.env.SHOT2, Buffer.from((await send('Page.captureScreenshot')).result.data, 'base64'));
+  await ev(`closeSettings()`); await sleep(200);
   await ev(`window.inkwell.versions.enable(false)`); const before = files().length;
   await ev(`window.inkwell.writeNote('nuova.md', 'uno')`); await ev(`window.inkwell.writeNote('nuova.md', 'due')`);
   check('switched off: nothing is kept, the note is saved', files().length === before && get('nuova.md').includes('due'));

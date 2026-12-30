@@ -1605,15 +1605,17 @@
 
             <!-- Previous versions of the notes (src/main/versions.js) -->
             <div class="enc-box" id="versions-box" style="margin-top:14px;display:none">
-              <div class="field-group toggle-row">
-                <label data-i18n="versions.enable">Attiva versioning</label>
-                <label class="toggle"><input type="checkbox" id="cfg-versions" checked /><span class="slider"></span></label>
+              <div class="enc-box-head">
+                <span class="sec-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg></span>
+                <span class="enc-box-title" data-i18n="versions.box">Versioning</span>
+                <span class="enc-box-status" id="versions-status"></span>
               </div>
-              <div class="field-group toggle-row" id="versions-max-row" style="margin-top:10px">
-                <label data-i18n="versions.max">Numero di versioni da tenere per ogni nota</label>
+              <div class="field-group toggle-row" style="margin-top:6px">
+                <label id="versions-label"></label>
                 <select id="versions-max" class="export-select">
                   <option>5</option><option>10</option><option>20</option><option selected>50</option><option>100</option>
                 </select>
+                <label class="toggle"><input type="checkbox" id="cfg-versions" checked /><span class="slider"></span></label>
               </div>
             </div>
 
@@ -1681,7 +1683,7 @@
               </div>
               <!-- Takes dead links out of the notes; never deletes a file (serekkr 27/12/2026). -->
               <div class="field-group toggle-row" style="margin-top:6px">
-                <label data-i18n="vault_settings.clean_links_desc">Remove from the notes the links to photos, videos, audio or PDFs that no longer exist. No file is deleted.</label>
+                <label data-i18n="vault_settings.clean_links_desc">Remove from the notes the links to photos, videos, audio or PDFs that no longer exist.</label>
                 <button class="btn-test" id="btn-clean-links" data-i18n="vault_settings.clean_links_btn">Clean up</button>
               </div>
             </div>
