@@ -3229,6 +3229,9 @@ async function loadTree() {
   if (_treeOrderGrew && !_syncEngineBusy) saveTreeOrder();
   pruneSidebarOrphans();
   requestAnimationFrame(() => renderTree());
+  // A file just imported opens before the tree knows it: its dates stayed "—".
+  const at = tabs[activeTabIdx], v = at && _VIEWER_OF[at.type];
+  if (v && v !== 'code') updateViewerMeta(`${v}-meta`, `${v}-meta-created`, `${v}-meta-edited`, at);
 }
 
 // Remove Bookmark entries whose note no longer exists in the tree (deleted /
