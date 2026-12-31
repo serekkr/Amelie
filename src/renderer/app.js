@@ -12473,6 +12473,9 @@ function setupSettings() {
   $('settings-backdrop').addEventListener('click', closeSettings);
   window.inkwell.updates?.onProgress?.((p) => { if (_updating) { _updating = p; _showUpdating(); } });
   setTimeout(() => announceUpdateOutcome().catch(() => {}), 1500);
+  for (const a of document.querySelectorAll('[data-about-link]')) a.addEventListener('click', (e) => {
+    e.preventDefault(); window.inkwell.openExternal('https://github.com/serekkr/Amelie' + a.dataset.aboutLink).catch(() => {});
+  });
   // About: check for new releases.
   // "Check for updates" used to BE a link: it opened the releases page in a browser
   // and left you to compare version numbers yourself. It asks and answers now — the

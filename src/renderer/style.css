@@ -1166,28 +1166,24 @@ html.is-mac #titlebar { padding-left: 72px; }
    saved tabs are being restored, then revealed — with a soft fade — only if there really
    are no tabs (serekkr, 05/11/2026). The [data-booting] attribute is set in <head> and
    removed at the end of init(). */
-/* About tab cluster: logo, then the version under it, right under the green typewriter line
-   (no longer pinned to the bottom, 07/12/2026). margin-bottom tuned so the LOGO itself lands at the same level as the
-   Vault tab's logo (which sits 56px off the bottom). */
-.about-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 0; }
-#tab-about .about-foot + .tab-bottom-logo { margin-top: 2px; margin-bottom: -2px; }   /* "Made by" up close to the logo */   /* version close to the logo (serekkr 08/12/2026) */
-/* Check for updates / Download from GitHub: same width, side by side (serekkr 08/12/2026). */
-#tab-about .about-update-btns { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; justify-content: center; }
-#tab-about .about-update-btns > .btn-test { width: 100%; justify-content: center; }
-#tab-about .about-update #about-update-result:empty { display: none; }
-#tab-about .about-tagline + .about-update { margin-top: 28px; }
-/* About layout (serekkr 07/12/2026): the green name line floats in the page (auto margin
-   above it AND above the foot), logo + version + "Check for updates" sit at the bottom just
-   above "Made by", which is pinned to the very bottom. padding-bottom = room for Made by. */
-#tab-about > div { position: relative; padding-bottom: 0 !important; }   /* logo + version at the same place as the Vault tab (serekkr 08/12/2026) */
-#tab-about .mr-robot-type { margin-top: 8px; }   /* "Hello friend" + description + Check for updates higher up (serekkr 08/12/2026); logo stays put (margin-top:auto) */
-/* Static line under the green typewriter, same face/colour as "Made by". */
-#tab-about .about-tagline { font-family: var(--ui-font); font-size: 14px; line-height: 1.6; color: var(--text-1); margin-top: 36px; max-width: 800px; }
-#tab-about .about-madeby { margin-bottom: 12.34px; }   /* under the logo, same spot as the Vault (serekkr 08/12/2026) */
-.about-foot-logo { width: 100px; height: 100px; object-fit: contain; margin-bottom: 20px; }   /* solo il logo alzato (serekkr 08/12/2026) */
-.about-madeby { font-family: var(--ui-font); font-size: 14px; color: var(--text-1); }
-.about-version-line { font-family: var(--ui-font); font-size: 14px; color: var(--text-1); }   /* = .about-madeby (serekkr 07/12/2026) */
-.about-update { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 2px; }
+/* About (serekkr 31/12/2026): logo, green line and description together at the top, then the two
+   cards as wide as the Vault's, the signature at the very bottom. */
+.about-page { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 0 0; }
+.about-logo { width: 84px; height: 84px; object-fit: contain; margin-bottom: 16px; }
+#tab-about .about-tagline { font-family: var(--ui-font); line-height: 1.6; color: var(--text-1); margin: 22px 0 38px; }
+.about-card { width: 100%; text-align: left; }
+.about-card + .about-card { margin-top: 28px; }
+.about-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 36px; }
+.about-row > div:first-child { min-width: 0; }
+.about-update-btns { display: flex; gap: 8px; flex-shrink: 0; }
+#settings-modal .about-update-btns .btn-test { margin-top: 0; }
+#tab-about #about-update-result { margin: 6px 0 0; }
+#tab-about #about-update-result:empty { display: none; }
+#about-update-url { font-family: var(--ui-font); font-size: var(--settings-fs); color: var(--link); cursor: pointer; margin-top: 4px; overflow-wrap: anywhere; }
+.about-links { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 8px; }
+.about-links a { font-family: var(--ui-font); font-size: var(--settings-fs); color: var(--link); text-decoration: none; }
+.about-links a:hover, #about-update-url:hover { text-decoration: underline; }
+.about-madeby { font-family: var(--ui-font); color: var(--text-2); margin-top: auto; padding: 24px 0 12px; }
 
 html[data-booting] #empty-state { display: none !important; }
 
@@ -6222,8 +6218,6 @@ input, textarea, [contenteditable="true"] {
 #settings-modal .vpn-type-btn,
 #settings-modal #tab-shortcuts .sc-badge,
 #settings-modal #tab-about .about-tagline,
-#settings-modal #tab-about .about-foot,
-#settings-modal #tab-about .about-foot span,
 #settings-modal #tab-about .about-madeby { font-size: var(--settings-fs); }
 
 /* ─── ToDo: List / Kanban switch + the board (serekkr 08/12/2026) ─────────────────── */
