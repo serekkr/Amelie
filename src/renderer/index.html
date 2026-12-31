@@ -73,6 +73,8 @@
         <!-- Same short hairline as the one on the + button's other side: the two sides of
              the button match instead of one being a full-height rule. -->
         <span class="titlebar-sep" aria-hidden="true"></span>
+        <!-- All the open tabs by full name; only there when the strip cannot show them all. -->
+        <button id="tab-more-btn" data-i18n-title="tab.list" style="display:none"><span class="tab-more-caret">▾</span><span id="tab-more-n"></span></button>
         <button id="tab-new-btn" title="Nuova tab" data-i18n-title="tab.new">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v16m8-8H4"/></svg>
         </button>
@@ -2148,6 +2150,12 @@
       <button id="tctx-detach" data-i18n="tab.detach">Apri in nuova finestra</button>
       <button id="tctx-bookmark" data-i18n="ctx.bookmark">Aggiungi ai bookmark</button>
       <button id="tctx-close" data-i18n="tab.close">Chiudi</button>
+      <button id="tctx-close-others" data-i18n="tab.close_others">Chiudi le altre</button>
+    </div>
+    <div id="tab-list-pop" style="display:none">
+      <input type="text" id="tab-list-q" autocomplete="off" spellcheck="false" data-i18n-placeholder="tab.search" />
+      <div id="tab-list-rows"></div>
+      <button id="tab-list-others" data-i18n="tab.close_others">Chiudi le altre</button>
     </div>
 
     <!-- Context menu for bookmark rows in the left sidebar -->

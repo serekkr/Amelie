@@ -79,6 +79,7 @@
     "test:newfolder": "node test/new-folder-rename.cdp.mjs",
     "test:drawsave": "node test/draw-save-own-file.cdp.mjs",
     "test:drawcpu": "node test/draw-idle-cpu.cdp.mjs",
+    "test:tablist": "node test/tab-list.cdp.mjs",
     "test:tabs": "node test/tab-width.cdp.mjs",
     "test:align": "node test/strip-align.cdp.mjs",
     "test:syncsamba": "node test/sync-samba-no-vpn.cdp.mjs",

@@ -306,8 +306,9 @@ async function closeTab(idx, e) {
   }
   idx = tabs.indexOf(tab);   // the question above takes its time
   const wasActive = (idx === activeTabIdx);
+  const shares = !wasActive && tabs[activeTabIdx]?.type === tab?.type;   // one viewer per type: the tab on screen is using it
   tabs.splice(idx, 1);
-  _releaseViewer(tab);
+  if (!shares) _releaseViewer(tab);
   if (tabs.length === 0) {
     activeTabIdx = -1;
     state.currentPath = null;
@@ -690,6 +691,95 @@ function _applyTabSplit(tab) {
   }
 }
 
+// ── The list of the open tabs (▾ 23), for when the strip cannot show them all ──────────
+let _tabShown = null;   // the tab the strip was last scrolled to
+let _tabPopSel = 0;
+function updateTabMore() {
+  const list = $('tab-list'), btn = $('tab-more-btn');
+  if (!list || !btn) return;
+  btn.style.display = 'none';   // measured without the button, or it would flicker on the edge
+  if (list.scrollWidth <= list.clientWidth + 1) { hideTabPop(); return; }
+  btn.style.display = ''; $('tab-more-n').textContent = tabs.length;
+}
+/** Full name, type and folder of a tab, as the list shows them. */
+function _tabInfo(tab) {
+  const viewer = ATTACH_NODE_TYPES.has(tab.type);
+  const p = String((viewer ? _viewerCrumbPath(tab) : tab.path) || '');
+  const ext = tab.type === 'canvas' ? 'DRAW' : viewer ? ((tab.attachmentName || tab.name || '').match(/\.([A-Za-z0-9]+)$/) || [, tab.type])[1].toUpperCase() : '';
+  const name = viewer ? (tab.name || '').replace(/\.[A-Za-z0-9]+$/, '') : tab.name || '';
+  return { name, ext, folder: p.split('/').slice(0, -1).join(' / ') };
+}
+function _tabPopMatches() {
+  const q = $('tab-list-q').value.trim().toLowerCase();
+  return tabs.filter((t) => { const i = _tabInfo(t); return !q || `${i.name} ${i.ext} ${i.folder}`.toLowerCase().includes(q); });
+}
+function _renderTabPop() {
+  const box = $('tab-list-rows'), found = _tabPopMatches(), at = box.scrollTop;
+  _tabPopSel = Math.max(0, Math.min(_tabPopSel, found.length - 1));
+  box.textContent = '';
+  found.forEach((tab, k) => {
+    const i = _tabInfo(tab), row = document.createElement('div');
+    row.className = 'tab-row' + (tab === tabs[activeTabIdx] ? ' active' : '') + (k === _tabPopSel ? ' sel' : '') + (tab.isDirty ? ' unsaved' : '');
+    const txt = document.createElement('div'); txt.className = 'tab-row-txt';
+    const nm = document.createElement('div'); nm.className = 'tab-row-name'; nm.textContent = i.name; nm.title = i.name; txt.append(nm);
+    if (i.folder) { const f = document.createElement('div'); f.className = 'tab-row-folder'; f.textContent = i.folder; txt.append(f); }
+    row.append(txt);
+    if (i.ext) { const b = document.createElement('span'); b.className = 'tree-ext tab-ext'; b.textContent = i.ext; row.append(b); }
+    const x = document.createElement('button'); x.className = 'tab-close'; x.textContent = '✕'; x.title = window.i18n.t('toolbar.close_tab');
+    x.addEventListener('click', async (e) => { e.stopPropagation(); await closeTab(tabs.indexOf(tab)); $('tab-list-q').focus(); });
+    row.append(x);
+    row.addEventListener('click', () => { hideTabPop(); switchTab(tabs.indexOf(tab)); });
+    box.append(row);
+  });
+  if (!found.length) { const n = document.createElement('div'); n.className = 'tab-row-none'; n.textContent = window.i18n.t('tab.none'); box.append(n); }
+  box.scrollTop = at;
+}
+function hideTabPop() { const p = $('tab-list-pop'); if (p) p.style.display = 'none'; }
+function showTabPop() {
+  const p = $('tab-list-pop'), r = $('tab-more-btn').getBoundingClientRect();
+  $('tab-list-q').value = ''; _tabPopSel = Math.max(0, activeTabIdx);
+  p.style.display = 'flex'; p.style.top = (r.bottom + 6) + 'px'; p.style.right = Math.max(8, window.innerWidth - r.right - 40) + 'px';
+  _renderTabPop();
+  $('tab-list-rows').querySelector('.sel')?.scrollIntoView({ block: 'center' });
+  $('tab-list-q').focus();
+}
+/** Close every tab but this one. Anything unsaved goes through closeTab, which saves or asks. */
+async function closeOtherTabs(keep) {
+  if (!keep || !tabs.includes(keep)) return;
+  if (tabs[activeTabIdx] !== keep) await switchTab(tabs.indexOf(keep));
+  try { await saveCurrentNote(); } catch (_) {}
+  for (const t of tabs.filter((t) => t !== keep && t.isDirty)) if (tabs.includes(t)) await closeTab(tabs.indexOf(t));
+  for (const t of tabs.filter((t) => t !== keep && !t.isDirty)) {
+    tabs.splice(tabs.indexOf(t), 1);
+    if (t.type !== keep.type) _releaseViewer(t);   // one viewer per type: the kept tab may be using it
+  }
+  activeTabIdx = tabs.indexOf(keep);
+  _tabMRU = _tabMRU.filter((t) => tabs.includes(t));
+  renderTabBar();
+}
+function setupTabPop() {
+  const btn = $('tab-more-btn'), pop = $('tab-list-pop'), q = $('tab-list-q'), list = $('tab-list');
+  if (!btn || !pop) return;
+  btn.addEventListener('click', () => { if (pop.style.display === 'flex') hideTabPop(); else showTabPop(); });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#tab-list-pop, #tab-more-btn, #confirm-modal')) hideTabPop(); }, true);
+  window.addEventListener('blur', hideTabPop);
+  q.addEventListener('input', () => { _tabPopSel = 0; _renderTabPop(); });
+  pop.addEventListener('keydown', (e) => {
+    const found = _tabPopMatches();
+    if (e.key === 'Escape') hideTabPop();
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      _tabPopSel = (_tabPopSel + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % Math.max(1, found.length);
+      _renderTabPop(); $('tab-list-rows').querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && e.target === q) { const t = found[_tabPopSel]; if (t) { hideTabPop(); switchTab(tabs.indexOf(t)); } }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+  $('tab-list-others').addEventListener('click', () => { hideTabPop(); closeOtherTabs(tabs[activeTabIdx]); });
+  // The wheel over the strip runs along it.
+  list.addEventListener('wheel', (e) => { if (e.deltaY && !e.shiftKey && !e.ctrlKey && list.scrollWidth > list.clientWidth) { list.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => requestAnimationFrame(updateTabMore)).observe($('tab-bar'));
+}
+
 function renderTabBar() {
   saveSession();
   const list = $('tab-list');
@@ -714,6 +804,7 @@ function renderTabBar() {
   const STRIPLESS_VIEWS = ['todo'];
   const bar = $('tab-bar');
   if (bar) bar.classList.toggle('on-todo', !!(tabs[activeTabIdx] && STRIPLESS_VIEWS.includes(tabs[activeTabIdx].type)));
+  const _at = list.scrollLeft;   // rebuilding must not throw away where the strip was scrolled to
   list.innerHTML = '';
   tabs.forEach((tab, i) => {
     const el = document.createElement('div');
@@ -797,9 +888,14 @@ function renderTabBar() {
 
     list.appendChild(el);
   });
-  // Scroll active tab into view
+  updateTabMore();
+  list.scrollLeft = _at;
+  // Scroll the active tab into view when it CHANGED: an autosave must not pull back a strip
+  // you are scrolling through.
   const activeEl = list.children[activeTabIdx];
-  if (activeEl) activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (activeEl && _tabShown !== tabs[activeTabIdx]) activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  _tabShown = tabs[activeTabIdx];
+  if ($('tab-list-pop')?.style.display === 'flex') _renderTabPop();
   // Split-focused label survives tab-bar re-renders.
   try { _mirrorActiveTabLabel(); } catch (_) {}
 }
@@ -3021,6 +3117,7 @@ async function init() {
   setupColorPalette();
   setupTooltips();
   setupTabContextMenu();
+  setupTabPop();
   setupBookmarkContextMenu();
   setupCrumbContextMenu();
   setupSplitView();
@@ -11559,6 +11656,7 @@ function showTabContextMenu(e, idx) {
         ? window.i18n.t('ctx.unbookmark') : window.i18n.t('ctx.bookmark');
     }
   }
+  if ($('tctx-close-others')) $('tctx-close-others').style.display = tabs.length > 1 ? '' : 'none';
   _placeMenuInViewport(menu, e.clientX, e.clientY);
 }
 
@@ -11617,6 +11715,7 @@ function setupTabContextMenu() {
     menu.style.display = 'none';
     if (_tabCtxIdx >= 0) closeTab(_tabCtxIdx);
   });
+  $('tctx-close-others')?.addEventListener('click', () => { menu.style.display = 'none'; closeOtherTabs(tabs[_tabCtxIdx]); });
 }
 
 // ─── Note-link back history ───────────────────────────────────────────────────

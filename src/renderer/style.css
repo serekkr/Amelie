@@ -3386,12 +3386,11 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
      what a tab strip is expected to do, and what this did not do (every tab came
      out the width of its own title, whatever the room beside it).
      max-width 200px so a single tab becomes a usable label, not a banner across
-     the window; min-width 58px is kept SMALL on purpose: the close ✕ must stay
-     visible even with lots of tabs (seeing just the ✕ beats seeing neither), and
-     a small min lets more tabs fit before the strip has to scroll, which would
-     clip the last tab's ✕. 58px = padding+gap+✕(16) + a couple of title chars.
+     the window; min-width 120px so a name can still be told from the next one (it was
+     58px: one letter each past fifteen tabs, serekkr 31/12/2026). What no longer fits
+     is reached with the wheel or from the list behind #tab-more-btn.
      The name truncates with an ellipsis; the ✕ never shrinks (flex-shrink:0). */
-  flex: 1 1 0; min-width: 58px; max-width: 200px;
+  flex: 1 1 0; min-width: 120px; max-width: 200px;
   border-right: 1px solid var(--border);
   cursor: pointer; user-select: none;
   /* 13px, the size the sidebar tree uses — the two strips frame the same note
@@ -3449,6 +3448,40 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
   padding: 0;
 }
 .tab-close:hover { background: var(--bg-4); color: var(--red); }
+
+#tab-more-btn {
+  flex-shrink: 0; padding: 0 9px; background: transparent; border: none; cursor: pointer;
+  color: var(--text-1); font-family: var(--ui-font); font-size: 13px;
+  display: flex; align-items: center; gap: 5px; -webkit-app-region: no-drag;
+}
+#tab-more-btn:hover { color: var(--text-0); }
+.tab-more-caret { font-size: 11px; }
+#tab-bar.on-todo #tab-more-btn, html[data-amelie-platform="android"] #tab-more-btn { display: none !important; }
+#tab-list-pop {
+  position: fixed; z-index: 2000; width: 340px; max-height: min(70vh, 560px); flex-direction: column;
+  background: var(--bg-3); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.5); font-family: var(--ui-font); -webkit-app-region: no-drag;
+}
+#tab-list-q {
+  background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-0);
+  font-family: var(--ui-font); font-size: 13px; padding: 7px 10px; outline: none; margin-bottom: 6px;
+}
+#tab-list-q:focus { border-color: var(--border-light); }
+#tab-list-rows { overflow-y: auto; min-height: 0; }
+.tab-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 10px; border-radius: 4px; cursor: pointer; border-left: 2px solid transparent; }
+.tab-row:hover, .tab-row.sel { background: var(--bg-4); }
+.tab-row.active { border-left-color: var(--accent); }
+.tab-row-txt { flex: 1; min-width: 0; }
+.tab-row-name { font-size: 13px; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab-row.active .tab-row-name, .tab-row:hover .tab-row-name { color: var(--text-0); }
+.tab-row.unsaved .tab-row-name::after { content: '●'; margin-left: 5px; color: var(--yellow); font-size: 11px; }
+.tab-row-folder { font-size: 11px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab-row-none { padding: 10px; font-size: 13px; color: var(--text-2); }
+#tab-list-others {
+  flex-shrink: 0; margin-top: 6px; padding: 8px 10px 4px; background: none; border: none; border-top: 1px solid var(--border);
+  color: var(--text-1); font-family: var(--ui-font); font-size: 13px; text-align: left; cursor: pointer;
+}
+#tab-list-others:hover { color: var(--text-0); }
 
 #tab-new-btn {
   width: 38px; flex-shrink: 0;

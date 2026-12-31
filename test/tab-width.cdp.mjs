@@ -7,12 +7,13 @@
 // wide as its tabs asked to be, and the tabs had nothing to grow into.
 //
 // Now the strip claims the width available to it and each tab is `flex: 1 1 0`
-// between 58 px and 200 px: full width while they fit, then narrowing.
+// between 120 px and 200 px: full width while they fit, then narrowing, then scrolling
+// (test/tab-list.cdp.mjs has the list behind ▾).
 // #tab-drag-space no longer competes for that width either — splitting the bar
 // with it squeezed three tabs to 206 px while 280 px sat empty beside them. The
 // window still drags by the empty stretch after the last tab, which belongs to
-// #tab-list and is a drag region. The 58 px floor is what keeps the close ✕
-// reachable when the strip is crammed.
+// #tab-list and is a drag region. The 120 px floor keeps a name readable
+// (58 px until 31/12/2026: one letter each).
 //
 //   run: npm run test:tabs      (needs a display; uses xvfb-run when present)
 import fs from 'node:fs';
@@ -94,11 +95,10 @@ check(`two tabs are still wide (${w[2]}px, was 135px)`, w[2] >= 180, `${w[2]}px`
 // Up to four they all fit at full width; after that every new tab
 // makes them all narrower — the half the old strip never did.
 check(`four tabs still fit at full width (${w[4]}px)`, w[4] >= 180, `${w[4]}px`);
-const shrinks = [5, 6, 7, 8, 9, 10].every(n => w[n] < w[n - 1]);
+const shrinks = [5, 6, 7].every(n => w[n] < w[n - 1]);
 check('once they no longer fit, each further tab makes them all narrower', shrinks,
   sample.map(s => `${s.n}:${s.w}`).join(' '));
-check(`ten tabs are much narrower than two (${w[10]}px vs ${w[2]}px)`,
-  w[10] < w[2] * 0.5, `${w[10]} vs ${w[2]}`);
+check(`but never below 120px, where a name can still be read (${w[8]}, ${w[10]})`, w[8] === 120 && w[10] === 120, `${w[8]} ${w[10]}`);
 
 // The floor exists so the ✕ survives a crammed strip.
 check(`the close ✕ is still reachable on the last tab at ten tabs`,
