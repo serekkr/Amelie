@@ -98,7 +98,7 @@ check(`four tabs still fit at full width (${w[4]}px)`, w[4] >= 180, `${w[4]}px`)
 const shrinks = [5, 6, 7].every(n => w[n] < w[n - 1]);
 check('once they no longer fit, each further tab makes them all narrower', shrinks,
   sample.map(s => `${s.n}:${s.w}`).join(' '));
-check(`but never below 120px, where a name can still be read (${w[8]}, ${w[10]})`, w[8] === 120 && w[10] === 120, `${w[8]} ${w[10]}`);
+check(`but never below 120px, where a name can still be read (${w[8]}, ${w[10]})`, w[8] >= 120 && w[10] >= 120 && w[10] < 150, `${w[8]} ${w[10]}`);
 
 // The floor exists so the ✕ survives a crammed strip.
 check(`the close ✕ is still reachable on the last tab at ten tabs`,

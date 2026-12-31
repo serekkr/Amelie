@@ -27,7 +27,7 @@ try {
   await open(4); check('few tabs: no list button', !await shown('tab-more-btn'));
   await open(25); await ev(`openCodeFile(flattenTree(state.notes).find((x) => /hello\\.py$/.test(x.path)))`); await sleep(500); const total = await count();
   check('many tabs: the button is there with their number', await shown('tab-more-btn') && +await ev(q('#tab-more-n') + '.textContent') === total, total);
-  check('names stay readable (120px each)', await ev(`Math.round(${q('.note-tab')}.getBoundingClientRect().width)`) === 120);
+  check('names stay readable (120px or more)', await ev(`Math.round(${q('.note-tab')}.getBoundingClientRect().width)`) >= 120);
   check('the tab you are on is in view', await ev(`(() => { const l = ${q('#tab-list')}.getBoundingClientRect(), a = ${q('.note-tab.active')}.getBoundingClientRect(); return a.left >= l.left - 1 && a.right <= l.right + 1; })()`));
   const p = await at(q('#tab-list')), s0 = await ev(q('#tab-list') + '.scrollLeft'); await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: p[0], y: p[1], deltaX: 0, deltaY: -700 }); await sleep(300); const s1 = await ev(q('#tab-list') + '.scrollLeft');
   check('the wheel runs along the strip', s1 < s0 - 300, [s0, s1]);

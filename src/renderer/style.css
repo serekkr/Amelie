@@ -3372,6 +3372,11 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
   -webkit-app-region: drag;
 }
 #tab-list::-webkit-scrollbar { display: none; }
+/* More tabs than fit: a whole number of them, and the rest of the bar stays free to drag the
+   window by (updateTabMore sets both widths). */
+#tab-bar.tabs-full #tab-list { flex: 0 0 auto; }
+#tab-bar.tabs-full .note-tab { flex: 0 0 var(--tab-w); max-width: none; }
+#tab-bar.tabs-full #tab-drag-space { flex: 1 1 0; }
 /* The ToDo board is itself a tab, so the strip showing it is noise: set by renderTabBar
    from the active tab. The focus toggle and #tab-drag-space stay — the window still has
    to be draggable by its title bar, and the strip is most of that bar's width. */

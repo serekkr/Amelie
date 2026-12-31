@@ -710,12 +710,30 @@ function _applyTabSplit(tab) {
 // ── The list of the open tabs (▾ 23), for when the strip cannot show them all ──────────
 let _tabShown = null;   // the tab the strip was last scrolled to
 let _tabPopSel = 0;
+let _tabFirst = 0;      // the first tab in view, when they do not all fit
+let _tabW = 0;          // width of each tab then, in whole pixels; 0 = they all fit
+const TAB_MIN_W = 120, TAB_GRAB_W = 48;   // min-width of .note-tab; what is left to drag the window by
+/** When the tabs do not all fit, the strip shows WHOLE tabs only (one was cut down to its "…",
+    serekkr 31/12/2026) and keeps TAB_GRAB_W of bar free: tabs are no-drag, so a full strip
+    left nothing to move the window by. */
 function updateTabMore() {
-  const list = $('tab-list'), btn = $('tab-more-btn');
-  if (!list || !btn) return;
+  const list = $('tab-list'), btn = $('tab-more-btn'), bar = $('tab-bar');
+  if (!list || !btn || !bar) return;
   btn.style.display = 'none';   // measured without the button, or it would flicker on the edge
-  if (list.scrollWidth <= list.clientWidth + 1) { hideTabPop(); return; }
+  bar.classList.remove('tabs-full'); list.style.width = '';
+  if (list.scrollWidth <= list.clientWidth + 1) { _tabW = _tabFirst = 0; hideTabPop(); return; }
   btn.style.display = ''; $('tab-more-n').textContent = tabs.length;
+  const room = list.clientWidth - TAB_GRAB_W, k = Math.max(1, Math.floor(room / TAB_MIN_W));
+  _tabW = Math.max(TAB_MIN_W, Math.floor(room / k));
+  list.style.width = `${k * _tabW}px`; list.style.setProperty('--tab-w', `${_tabW}px`);
+  bar.classList.add('tabs-full');
+  _tabScrollTo(_tabFirst);
+}
+/** Puts tab `i` first in the strip, as far as the last tab allows. */
+function _tabScrollTo(i) {
+  const list = $('tab-list'), k = Math.round(list.clientWidth / _tabW);
+  _tabFirst = Math.max(0, Math.min(i, tabs.length - k));
+  list.scrollLeft = _tabFirst * _tabW;
 }
 /** Full name, type and folder of a tab, as the list shows them. */
 function _tabInfo(tab) {
@@ -792,7 +810,15 @@ function setupTabPop() {
   });
   $('tab-list-others').addEventListener('click', () => { hideTabPop(); closeOtherTabs(tabs[activeTabIdx]); });
   // The wheel over the strip runs along it.
-  list.addEventListener('wheel', (e) => { if (e.deltaY && !e.shiftKey && !e.ctrlKey && list.scrollWidth > list.clientWidth) { list.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  // By whole tabs; a touchpad's small steps add up until they make one.
+  let run = 0;
+  list.addEventListener('wheel', (e) => {
+    const d = e.deltaY || e.deltaX; if (!d || e.ctrlKey || !_tabW) return;
+    e.preventDefault(); if (run * d < 0) run = 0;
+    run += d; const by = Math.trunc(run / 60); if (by) { run -= by * 60; _tabScrollTo(_tabFirst + by); }
+  }, { passive: false });
+  // Anything else that scrolls it (dragging a tab to the edge) settles on a whole tab too.
+  list.addEventListener('scrollend', () => { if (_tabW && Math.abs(list.scrollLeft - _tabFirst * _tabW) > 1) _tabScrollTo(Math.round(list.scrollLeft / _tabW)); });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => requestAnimationFrame(updateTabMore)).observe($('tab-bar'));
 }
 
@@ -820,7 +846,6 @@ function renderTabBar() {
   const STRIPLESS_VIEWS = ['todo'];
   const bar = $('tab-bar');
   if (bar) bar.classList.toggle('on-todo', !!(tabs[activeTabIdx] && STRIPLESS_VIEWS.includes(tabs[activeTabIdx].type)));
-  const _at = list.scrollLeft;   // rebuilding must not throw away where the strip was scrolled to
   list.innerHTML = '';
   tabs.forEach((tab, i) => {
     const el = document.createElement('div');
@@ -904,12 +929,13 @@ function renderTabBar() {
 
     list.appendChild(el);
   });
-  updateTabMore();
-  list.scrollLeft = _at;
+  updateTabMore();   // also puts the strip back where it was scrolled to
   // Scroll the active tab into view when it CHANGED: an autosave must not pull back a strip
   // you are scrolling through.
-  const activeEl = list.children[activeTabIdx];
-  if (activeEl && _tabShown !== tabs[activeTabIdx]) activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (_tabW && activeTabIdx >= 0 && _tabShown !== tabs[activeTabIdx]) {
+    const k = Math.round(list.clientWidth / _tabW);
+    if (activeTabIdx < _tabFirst) _tabScrollTo(activeTabIdx); else if (activeTabIdx >= _tabFirst + k) _tabScrollTo(activeTabIdx - k + 1);
+  }
   _tabShown = tabs[activeTabIdx];
   if ($('tab-list-pop')?.style.display === 'flex') _renderTabPop();
   // Split-focused label survives tab-bar re-renders.

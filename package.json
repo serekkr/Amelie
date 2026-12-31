@@ -82,6 +82,7 @@
     "test:closekeeps": "node test/close-keeps-text.cdp.mjs",
     "test:tododesktop": "node test/todo-reaches-desktop.cdp.mjs",
     "test:tabviewer": "node test/tab-close-viewer.cdp.mjs",
+    "test:tabdrag": "node test/tab-drag-window.cdp.mjs",
     "test:tablist": "node test/tab-list.cdp.mjs",
     "test:tabs": "node test/tab-width.cdp.mjs",
     "test:align": "node test/strip-align.cdp.mjs",
