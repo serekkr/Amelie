@@ -5981,9 +5981,17 @@ html[data-amelie-platform="android"] #app-tooltip.in-panel {
    like the safe one. The themes whose accent IS green — Green Dark (:root with no
    data-theme attr), Cyan Dark (serekkr) and Graphite; Graphite was left out, and it
    is the one in use, so the change showed nowhere (2026-09-30). */
-:root:is(:not([data-theme]), [data-theme="serekkr"], [data-theme="graphite"]) #settings-modal
-  :is(.wiz-btn:not(.danger), .btn-test, .btn-test-run, .btn-save, .sc-change-btn, .vpn-type-btn:not(.active)):hover:not(:disabled) {
-  border: 1px solid var(--accent);
+/* ONE hover for every button and drop-down in Settings (serekkr 31/12/2026, "in tutte le opzioni per
+   essere uguale, con gli stessi effetti e colori"): darker than any box it may sit in, and that edge.
+   !important because each kind had its own hover, some from an id. */
+#settings-modal { --btn-hover-bg: var(--bg-1); --btn-hover-edge: var(--border-light); }
+:root[data-theme="light"] #settings-modal { --btn-hover-bg: color-mix(in srgb, var(--bg-4) 88%, #000); }
+:root:is(:not([data-theme]), [data-theme="serekkr"], [data-theme="graphite"]) #settings-modal { --btn-hover-edge: var(--accent); }
+@media (hover: hover) {
+  #settings-modal :is(.wiz-btn:not(.danger), .btn-test, .btn-test-run, .btn-save, .sc-change-btn, .vpn-type-btn:not(.active),
+    .path-browse-btn, .font-dd-btn, .kc-sel-btn, .tp-trigger, .wg-import-btn, .color-reset):hover:not(:disabled) {
+    background: var(--btn-hover-bg) !important; border-color: var(--btn-hover-edge) !important; color: var(--text-0) !important;
+  }
 }
 
 /* ── No selecting/dragging text out of the app ─────────────────────────────
@@ -6114,6 +6122,7 @@ input, textarea, [contenteditable="true"] {
 /* "Back up now" / "Sync now" while Backup / Sync is OFF: shown, greyed, not clickable
    (serekkr 08/12/2026). The block's title says why on hover. */
 #settings-modal .btn-save.now-btn-off { opacity: .4; cursor: not-allowed; }
+#settings-modal .btn-save.now-btn-off:hover { background: var(--bg-4); border-color: var(--border); }   /* off: does not react */
 
 /* "Last backup: …" / "No backups yet" now sits where the "Manual backup" title was, next to the
    button — same size and colour as that title, not the small grey line it used to be. */
