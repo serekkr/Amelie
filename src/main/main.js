@@ -3878,6 +3878,21 @@ ipcMain.handle('fs:writeNote', async (_, filePath, content, opts) => {
   return true;
 });
 
+// A window that is closing cannot wait for a Promise: this one answers once the note is on disk.
+ipcMain.on('fs:writeNoteNow', (e, filePath, content) => {
+  try {
+    if (typeof content !== 'string' || !noteFilePath(filePath).startsWith(NOTES_DIR + path.sep)) throw new Error('Invalid path');
+    writeNoteContent(filePath, content, false);
+    // Quitting had already encrypted the vault again: this note must not stay in clear.
+    if (_REENCRYPT_KEY && _reencryptDone) encryptVaultToDisk(_REENCRYPT_KEY);
+    if (syncManager && !_amelieShuttingDown) syncManager.scheduleSync();
+    e.returnValue = true;
+  } catch (err) { console.error('[Vault] save while closing:', err.message); e.returnValue = false; }
+});
+// The list of open tabs lives in localStorage, which Chromium writes out when it likes: a crash
+// brought back tabs closed long before.
+ipcMain.on('session:flush', () => { try { require('electron').session.defaultSession.flushStorageData(); } catch (_) {} });
+
 // ── Code files (see codeFiles.js) ──
 function codePath(rel) {
   const abs = path.resolve(NOTES_DIR, String(rel || ''));

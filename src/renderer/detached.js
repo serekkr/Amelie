@@ -428,6 +428,8 @@ if (modeBtn) {
   updateModeBtn();
 }
 
+let _pending = null;   // typed and not sent yet: closing the window sends it
+window.addEventListener('beforeunload', () => { if (_pending) window.inkwell.writeNoteNow(_pending.p, _pending.v); });
 // Edits write back to the note (debounced). Capture path AND value at
 // schedule time so a late timer can never cross-write after navigation.
 if (editorEl) {
@@ -435,7 +437,9 @@ if (editorEl) {
     clearTimeout(_saveTimer);
     const p = currentPath;
     const v = editorEl.value;
+    _pending = { p, v };
     _saveTimer = setTimeout(() => {
+      _pending = null;
       window.inkwell.writeNote(p, v).then(() => { if (currentPath === p) _lastRaw = v; }).catch(() => {});
     }, 450);
   });

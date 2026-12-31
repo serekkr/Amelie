@@ -141,6 +141,8 @@ if (_isTop) contextBridge.exposeInMainWorld('inkwell', {
   listNotes: () => invoke('fs:listNotes'),
   searchNotes: (q) => invoke('fs:searchNotes', q),
   readNote: (p) => invoke('fs:readNote', p),
+  writeNoteNow: (p, c) => ipcRenderer.sendSync('fs:writeNoteNow', p, c),   // only while the window closes
+  flushSession: () => ipcRenderer.send('session:flush'),
   writeNote: (p, c, opts) => invoke('fs:writeNote', p, c, opts),   // opts.keepModified: don't bump `modified`
   deleteNote: (p) => invoke('fs:deleteNote', p),
   undoDelete: () => invoke('fs:undoDelete'),   // put the last deleted note back

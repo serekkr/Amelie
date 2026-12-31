@@ -79,6 +79,7 @@
     "test:newfolder": "node test/new-folder-rename.cdp.mjs",
     "test:drawsave": "node test/draw-save-own-file.cdp.mjs",
     "test:drawcpu": "node test/draw-idle-cpu.cdp.mjs",
+    "test:closekeeps": "node test/close-keeps-text.cdp.mjs",
     "test:tododesktop": "node test/todo-reaches-desktop.cdp.mjs",
     "test:tabviewer": "node test/tab-close-viewer.cdp.mjs",
     "test:tablist": "node test/tab-list.cdp.mjs",

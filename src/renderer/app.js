@@ -87,6 +87,22 @@ async function _saveLeftTab(tab) {
   renderTabBar();
 }
 
+// Closing: the words typed since the last autosave are only in memory, and nothing waits for a
+// window that is going away. Until 31/12/2026 the last two seconds of a note were lost.
+function _saveNotesNow() {
+  if (!window.inkwell.writeNoteNow) return;      // Android saves when it goes to the background
+  try { const c = document.activeElement?.closest?.('td, th'); if (c) c.blur(); } catch (_) {}   // a table cell is taken in when it is left
+  const out = new Map();
+  for (const t of tabs) if (!t.type && t.path && t.isDirty && t !== getActiveTab() && t.content) out.set(t.path, t);
+  const on = getActiveTab(); if (on && !on.type && on.path && on.isDirty) out.set(on.path, on);
+  for (const [path, t] of out) {
+    const text = _editorIsOf(t) ? editor.value : t.content;
+    if (typeof text === 'string' && (text || _editorIsOf(t)) && window.inkwell.writeNoteNow(path, text)) t.isDirty = false;
+  }
+  if (_splitPending && !out.has(_splitPending.path) && window.inkwell.writeNoteNow(_splitPending.path, _splitPending.text)) _splitPending = null;
+}
+window.addEventListener('beforeunload', _saveNotesNow);
+
 // Global safety net: surface (instead of silently swallowing) an escaped error
 // or rejected promise — e.g. a failed autosave that would otherwise vanish. Log
 // everything; show the user a toast at most once every 5s so a real problem is
@@ -2890,7 +2906,7 @@ function setupTheme() {
 //  the two-way sync frequency in its own section — see openSettings/saveSettings.)
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
-let _sessionReady = false;
+let _sessionReady = false, _sessionFlush = null;
 function saveSession() {
   if (!_sessionReady) return;
   try {
@@ -2899,12 +2915,16 @@ function saveSession() {
     // land you on the wrong tab. Also record the active tab by PATH and TYPE so
     // restore can find it unambiguously.
     const active = tabs[activeTabIdx];
-    localStorage.setItem('amelie-session', JSON.stringify({
+    const now = JSON.stringify({
       paths: tabs.map(t => t.path).filter(Boolean),
       activeIdx: activeTabIdx,
       activePath: active && active.path ? active.path : null,
       activeType: active && active.type ? active.type : null,
-    }));
+    });
+    if (now === localStorage.getItem('amelie-session')) return;
+    localStorage.setItem('amelie-session', now);
+    clearTimeout(_sessionFlush);
+    _sessionFlush = setTimeout(() => window.inkwell.flushSession?.(), 300);
   } catch(_) {}
 }
 
@@ -4827,6 +4847,7 @@ async function saveCurrentNote() {
   const _saveT0 = (typeof performance !== 'undefined') ? performance.now() : 0;
   const _saveVal = editor.value;
   const _savePath = tab.path;
+  tab.unsavedSince = 0;
   await _writeNoteInOrder(_savePath, _saveVal);
   try { if (_cmActive && window.inkwell.debugLog) window.inkwell.debugLog('SAVE writeNote ' + Math.round(performance.now() - _saveT0) + 'ms len=' + _saveVal.length); } catch (_) {}
   // The write takes a moment, and the editor may hold another note by now: what was
@@ -6988,12 +7009,15 @@ function setupNoteZoom() {
 // Autosave: write to disk a couple of seconds after the last keystroke (debounced).
 // Not instant on purpose — a short delay means a transient bad state (e.g. a reload
 // glitch) is less likely to get persisted before you notice, and leaves room for undo.
-const AUTOSAVE_DELAY_MS = 2000;
+const AUTOSAVE_DELAY_MS = 2000, AUTOSAVE_MAX_MS = 10000;
 function scheduleAutosave() {
   _undoDeleteArmed = false;   // an edit since the delete: Ctrl+Z is the text's again
   if (state.saveTimer) clearTimeout(state.saveTimer);
   const tab = getActiveTab(); if (!tab || !tab.isDirty || !tab.path) return;
-  state.saveTimer = setTimeout(saveCurrentNote, AUTOSAVE_DELAY_MS);
+  // After a pause, but never later than AUTOSAVE_MAX_MS from the first unsaved word: writing
+  // without stopping used to save nothing at all until you stopped.
+  if (!tab.unsavedSince) tab.unsavedSince = Date.now();
+  state.saveTimer = setTimeout(saveCurrentNote, Math.max(0, Math.min(AUTOSAVE_DELAY_MS, tab.unsavedSince + AUTOSAVE_MAX_MS - Date.now())));
 }
 
 // In the reading view the note is not editable, so nothing on the toolbar may write to
@@ -12023,7 +12047,7 @@ async function closeMainPaneInSplit() {
   const path = _splitPath;
   const edB = $('markdown-editor-b');
   // Flush any pending split autosave so the promoted note is fresh on disk.
-  clearTimeout(_splitSaveTimer);
+  clearTimeout(_splitSaveTimer); _splitPending = null;
   if (edB) { try { await window.inkwell.writeNote(path, edB.value); } catch (_) {} }
   const node = _findNode(path) || { type: 'note', path, name: _baseName(path) };
   closeSplitView();
@@ -12272,17 +12296,20 @@ function setupSplitView() {
     clearTimeout(_splitSaveTimer);
     const savePath = _splitPath;
     const saveValue = edB.value;
+    _splitPending = { path: savePath, text: saveValue };
     _splitSaveTimer = setTimeout(() => {
+      const mine = _splitPending;
       window.inkwell.writeNote(savePath, saveValue).then(() => {
         const tt = getTab(savePath);
         if (tt && tt.content === saveValue) tt.isDirty = false;
         if (tt) tt.modified = Date.now();
         noteSaved(tt || { path: savePath, name: _baseName(savePath), modified: Date.now() });
-      }).catch(() => {});
+      }).catch(() => {}).finally(() => { if (_splitPending === mine) _splitPending = null; });
     }, AUTOSAVE_DELAY_MS);
   });
 }
 let _splitSaveTimer = null;
+let _splitPending = null;     // { path, text } typed in pane B and not on disk yet
 let _splitRenderTimer = null;
 let _splitLoading = null;   // path whose content is still being read into pane B (edits/saves blocked until it lands)
 
