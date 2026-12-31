@@ -16,7 +16,7 @@ try {
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => { ws.onopen = r; }); let id = 0; const pend = new Map(); ws.onmessage = (e) => { const m = JSON.parse(e.data); pend.get(m.id)?.(m.result); pend.delete(m.id); };
   const send = (method, params = {}) => new Promise((r) => { pend.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
   const ev = async (x) => { const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result?.value; };
-  for (let i = 0; i < 60; i++) { if (await ev(`!document.documentElement.hasAttribute('data-booting') && flattenTree(state.notes).length >= 24`)) break; await sleep(200); }
+  for (let i = 0; i < 60; i++) { if (await ev(`typeof flattenTree === 'function' && !document.documentElement.hasAttribute('data-booting') && flattenTree(state.notes).length >= 24`)) break; await sleep(200); }
   await ev(`window.__md = 0; window.addEventListener('mousedown', (e) => { window.__md++; e.preventDefault(); e.stopImmediatePropagation(); }, true); 1`);
   // One real press at a point of the page. true = the page got it, false = it drags the window.
   const heard = async (x, y) => {
