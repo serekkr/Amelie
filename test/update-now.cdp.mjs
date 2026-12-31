@@ -67,9 +67,9 @@ try {
   const ask = async (m) => { mode = m; await ev(`resetAboutUpdateLine(); document.getElementById('btn-check-updates').click()`); await until(() => ev(`/^[✓✗↑]/.test(${outText})`)); await sleep(150); };
   const tryIt = async (m) => { await ask(m); await ev(`${btn}.click()`); await until(() => ev(`!_updating`)); await sleep(150); return { out: await ev(outText), btn: await ev(`${btn}.textContent.trim()`), left: fs.existsSync(UPD) ? fs.readdirSync(UPD) : [], modal: await ev(`document.getElementById('confirm-modal').style.display`) }; };
   asked = []; await sleep(300); check('nothing is asked before the button is pressed', asked.length === 0, asked);
-  await ask('same'); check('already the latest: no update button, no link', !/Update now/.test(await ev(`${btn}.textContent`)) && await ev(`document.getElementById('about-update-url').style.display`) === 'none');
+  await ask('same'); check('already the latest: no update button, no link', !/Install update/.test(await ev(`${btn}.textContent`)) && await ev(`document.getElementById('about-update-url').style.display`) === 'none');
   await ask('good');
-  check('a new version: the button says "Update now"', await ev(`${btn}.textContent.trim()`) === 'Update now', await ev(`${btn}.textContent`));
+  check('a new version: the button says "Install update"', await ev(`${btn}.textContent.trim()`) === 'Install update', await ev(`${btn}.textContent`));
   const link = await ev(`(() => { const u = document.getElementById('about-update-url'); return u.style.display !== 'none' && u.getBoundingClientRect().height > 0 && u.textContent; })()`);
   check('with the link to what is new, on GitHub', String(link).includes(`github.com/serekkr/Amelie/releases/tag/v${NEXT}`), link);
   if (process.env.SHOT) fs.writeFileSync(process.env.SHOT, Buffer.from((await ev.send('Page.captureScreenshot')).result.data, 'base64'));
