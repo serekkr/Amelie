@@ -122,7 +122,9 @@ if (_isTop) contextBridge.exposeInMainWorld('inkwell', {
   pickFolder: (title, defaultPath) => invoke('dialog:pickFolder', title, defaultPath),
   // Show a native OS desktop notification (todo reminders) from the main process —
   // more reliable on Linux than the renderer's web Notification (no permission quirks).
-  notifyShow: (title, body) => invoke('notify:show', { title, body }),
+  // todo: the task's file, handed back to onNotifTodoClicked when the notification is clicked.
+  notifyShow: (title, body, todo) => invoke('notify:show', { title, body, todo }),
+  onNotifTodoClicked: (cb) => ipcRenderer.on('notify:todoClicked', (_, file) => cb(file)),
 
   todo: {
     list:   ()                          => invoke('todo:list'),

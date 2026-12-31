@@ -5435,6 +5435,7 @@ html[data-theme="serekkr"] #btn-focus-mode:hover {
 /* Green border (inset, so no layout shift) + soft glow on hover, like the rest of
    the app (serekkr, 28/10/2026: "i bordi verdi nella todo quando faccio hover"). */
 .todo-row:hover { background: color-mix(in srgb, #000 17%, var(--bg-0)); }
+.todo-row.from-notif { background: var(--bg-4); box-shadow: inset 2px 0 0 var(--accent); }
 .todo-check { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; border: 1.6px solid var(--border-light); background: transparent; color: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1; transition: all .15s; }
 .todo-check:hover { border-color: var(--accent); }
 .todo-row.done .todo-check { background: transparent; border-color: var(--border-light); color: var(--green); font-size: 13px; font-weight: 700; }   /* the same thin circle as an open task, with a green ✓ inside (serekkr 10/12/2026) */

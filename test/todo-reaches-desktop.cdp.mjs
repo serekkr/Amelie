@@ -42,6 +42,15 @@ try {
   await sleep(6500); check('one deleted before its time stays quiet', shown('Cancellata').length === 0, shown('Cancellata'));
   await ev('refreshTodoAlerts()'); await sleep(500); check('each rings once', shown('Chiama').length === 1 && shown('Persa').length === 1);
   check('Amelie never takes one off the screen by itself', !seen().some((x) => x.close), seen().filter((x) => x.close));
+  // Clicking them on the desktop, the older one last: with a note on screen, then from the archive.
+  const click = (t) => spawnSync('dbus-send', [`--bus=${ADDR}`, '--dest=org.freedesktop.Notifications', '--type=method_call', '--print-reply', '/org/freedesktop/Notifications', 'test.Fake.Click', `uint32:${shown(t)[0].show}`]).status;
+  const lit = () => ev(`document.querySelector('#todo-view-list .todo-row.from-notif .todo-title')?.textContent || ''`), board = () => ev(`document.getElementById('todo-view').style.display`), badge = async () => +(await ev(`document.getElementById('notif-badge').textContent`)) || 0;
+  await ev(`openNote(flattenTree(state.notes).find((x) => x.path === 'nota.md'))`); await sleep(500); const b0 = await badge(), was = await board();
+  const st = click('Chiama'); await until(lit, 5000); check('a click on the desktop opens the board on that task', st === 0 && was !== 'flex' && await board() === 'flex' && /Chiama il tecnico/.test(await lit()), [st, was, await board(), await lit()]);
+  check('and counts as read in the bell', await badge() === b0 - 1, [b0, await badge()]);
+  await sleep(2700); check('the light goes off by itself', await lit() === '');
+  await ev(`_todoArchiveView = true; renderTodoView()`); await sleep(300); await ev(`typeof gc === 'function' && gc()`); click('Persa'); await until(lit, 5000); check('from the archive too, and for the first one shown', /Persa/.test(await lit()), await lit());
+  check('no more tabs than one for the board', await ev(`tabs.filter((t) => t.type === 'todo').length`) === 1);
   await sleep(1500); await ev('window.close()').catch?.(() => {}); await sleep(1500); kill(); await sleep(500);
   ev = await start(P0 + 1); await sleep(2500); check('nor again after a restart', seen().filter((x) => x.show).length === 2, seen().filter((x) => x.show));
 } catch (e) { check('run', false, e.stack); }

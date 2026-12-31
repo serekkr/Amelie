@@ -17070,6 +17070,7 @@ function setupSync() {
   // A ToDo added, moved or removed on disk from outside (file manager, a sync tool) shows
   // in the open ToDo view without leaving it (serekkr 10/12/2026). Never redrawn under a
   // task being edited or a date picker being used: the user's own save redraws anyway.
+  window.inkwell.onNotifTodoClicked?.((file) => showTodoTask(file));
   window.inkwell.onTodoChangedOnDisk?.(() => {
     try { refreshTodoAlerts(); } catch (_) {}
     try {
@@ -22879,6 +22880,19 @@ function openTodoView() {
   tabs.push({ type: 'todo', name: 'ToDo', path: null, isDirty: false });
   switchTab(tabs.length - 1);
 }
+// The desktop notification of a task was clicked: the board, with that task lit for a moment.
+// (The rows in the bell stay plain messages, see toggleNotifPopup.)
+async function showTodoTask(file) {
+  if (_todoArchiveView) { _todoArchiveView = false; if (_kanbanOpen) renderTodoView(); }
+  openTodoView();
+  const it = TODO_ALERT_BUCKETS.flatMap((b) => _todoCache[b] || []).find((x) => x.file === file);
+  if (it) { _seeNotif(it); updateNotifBell(); }
+  for (let i = 0; i < 30; i++) {   // the board is drawn after reading the files
+    const row = [...document.querySelectorAll('#todo-view-list .todo-row')].find((r) => r.dataset.file === file);
+    if (row) { row.scrollIntoView({ block: 'center' }); row.classList.add('from-notif'); setTimeout(() => row.classList.remove('from-notif'), 2500); return; }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
 // Put the board on screen. Called from switchTab, so every route in (a click on the tab,
 // a notification, the sections bar) goes through the same place.
 function showTodoView() {
@@ -23100,7 +23114,7 @@ function _todoRow(it, colBucket = null) {
   // Asked to open this task in edit (from a click on its pencil/title while another
   // editor was open) → render it AS the editor instead of a row.
   if (_todoOpenEditFor != null && it.file === _todoOpenEditFor) { _todoOpenEditFor = null; return _todoInlineEditor(it.bucket, it); }
-  const row = document.createElement('div'); row.className = 'todo-row' + (it.bucket === 'done' ? ' done' : '');
+  const row = document.createElement('div'); row.className = 'todo-row' + (it.bucket === 'done' ? ' done' : ''); row.dataset.file = it.file;
   row.draggable = true;
   row.addEventListener('dragstart', e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/file', it.file); e.dataTransfer.setData('text/from', it.bucket); _todoDragFrom = it.bucket; _todoDragFile = it.file; row.classList.add('dragging'); });
   row.addEventListener('dragend', () => { row.classList.remove('dragging'); _todoDragFrom = null; _todoDragFile = null; document.querySelectorAll('.todo-section.drop-hover').forEach(s => s.classList.remove('drop-hover')); document.querySelectorAll('.todo-row.drop-before').forEach(r => r.classList.remove('drop-before')); });
@@ -23577,7 +23591,7 @@ function _fireTodoNotif(it) {
   const { title, body } = _todoNotifText(it);
   // Prefer the NATIVE OS notification (main process) — reliable on Linux. Fall back to
   // the web Notification elsewhere (Android's native path is wired in its own overlay).
-  try { if (window.inkwell && window.inkwell.notifyShow) { window.inkwell.notifyShow(title, body); return; } } catch (_) {}
+  try { if (window.inkwell && window.inkwell.notifyShow) { window.inkwell.notifyShow(title, body, it.file); return; } } catch (_) {}
   try { new Notification(title, { body }); } catch(_) {}
 }
 

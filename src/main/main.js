@@ -5376,13 +5376,25 @@ ipcMain.handle('shell:openFolderAbs', async (_, rawPath) => {
 // Native OS desktop notification (todo reminders). Fired from main via Electron's
 // own Notification — reliable on Linux, unlike the renderer web Notification which
 // depends on page permission. No-op where notifications aren't supported.
-ipcMain.handle('notify:show', (_, { title, body } = {}) => {
+const _shownNotifs = new Set();   // held until dismissed: one that is garbage-collected no longer hears its click
+ipcMain.handle('notify:show', (_, { title, body, todo } = {}) => {
   try {
     const { Notification } = require('electron');
     if (!Notification.isSupported || !Notification.isSupported()) return false;
     // urgency 'critical' on Linux: the notification STAYS on screen until the user
     // dismisses it (no auto-timeout) — a deadline reminder shouldn't vanish unseen.
-    new Notification({ title: String(title || 'Amelie'), body: String(body || ''), urgency: 'critical', timeoutType: 'never' }).show();
+    const n = new Notification({ title: String(title || 'Amelie'), body: String(body || ''), urgency: 'critical', timeoutType: 'never' });
+    _shownNotifs.add(n);
+    n.on('close', () => _shownNotifs.delete(n));
+    // A click brings Amelie up on that task (serekkr 31/12/2026).
+    n.on('click', () => {
+      _shownNotifs.delete(n);
+      if (!mainWindow || mainWindow.isDestroyed()) return;
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show(); mainWindow.focus();
+      if (todo) mainWindow.webContents.send('notify:todoClicked', String(todo));
+    });
+    n.show();
     return true;
   } catch (_) { return false; }
 });
