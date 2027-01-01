@@ -76,5 +76,5 @@ if (!REAL) {
   fs.chmodSync(S, 0o000); const e5 = await no(a.sync()); fs.chmodSync(S, 0o755); check('a folder it cannot read stops the pass, no deletion', /access denied/.test(e5) && a.ls().length === full, e5);
 }
 // Samba as it was
-{ const s = new SyncManager('/x', '/x', '/nonexistent/s.json'); s.config = { sync: { sambaLan: { enabled: true, ip: '10.0.0.9', share: 'saturn', kind: '', nfsDir: D } } }; check('a Samba share stays Samba', s._sambaConfig().host === '10.0.0.9' && s._sambaConfig().kind !== 'nfs'); }
+{ const s = new SyncManager('/x', '/x', '/nonexistent/s.json'); s.config = { sync: { sambaLan: { enabled: true, ip: '10.0.0.9', share: 'share', kind: '', nfsDir: D } } }; check('a Samba share stays Samba', s._sambaConfig().host === '10.0.0.9' && s._sambaConfig().kind !== 'nfs'); }
 nfs.close(); srv.close(); fs.rmSync(R, { recursive: true, force: true }); console.log(`\n${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);
