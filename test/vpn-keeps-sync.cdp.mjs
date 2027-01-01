@@ -24,7 +24,7 @@ const shot = async n => { if (process.env.SHOTS) fs.writeFileSync(`${process.env
 let n = 0, bad = 0; const check = (w, ok, d) => { n++; if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${w}${ok ? '' : '  ' + JSON.stringify(d)?.slice(0, 500)}`); };
 const until = async x => { for (let i = 0; i < 40; i++) { if (await ev(x)) return true; await sleep(150); } return false; };
 const click = async sel => { const r = await ev(`const e=document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({block:'nearest'}); const b=e.getBoundingClientRect(); return [b.x+b.width/2,b.y+b.height/2]`); for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: r[0], y: r[1], button: 'left', clickCount: 1 }); await sleep(250); };
-const pick = async v => { await click('.dark-select[data-for="cfg-share-type"] .kc-sel-btn'); await click(`.dark-select-pop[data-for="cfg-share-type"] [data-v="${v}"]`); await sleep(300); };
+const pick = async v => { await click(`#share-type-wrap .seg-toggle [data-v="${v}"]`); await sleep(300); };
 const write = async (i, v) => { await ev(`const e=document.getElementById('${i}'); e.focus(); e.select()`); await send('Input.insertText', { text: v }); await sleep(350); };
 const geo = () => ev(`return ['cfg-backup-folder','btn-sb-test-bottom','btn-save-remote','btn-test-twoway','manual-backup-block'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return [i,Math.round(r.x),Math.round(r.y)].join(' ')})`);
 const vis = i => ev(`const e=document.getElementById('${i}'); return e.checkVisibility({visibilityProperty:true})`), note = () => ev(`return document.getElementById('nfs-note').textContent`), disk = () => JSON.parse(fs.readFileSync(SET, 'utf8')).sync;

@@ -13882,7 +13882,16 @@ function setupSettings() {
   attachDarkSelect('cfg-twoway-interval');
   attachDarkSelect('cfg-local-interval');
   attachDarkSelect('cfg-backup-keep');
-  attachDarkSelect('cfg-share-type');
+  // Samba | NFS: two choices, so a switch with both words in sight rather than a menu.
+  // The <select> stays underneath, hidden: everything else reads and sets that one.
+  { const sel = $('cfg-share-type'); if (sel) {
+    const seg = document.createElement('div'); seg.className = 'seg-toggle'; seg.setAttribute('role', 'radiogroup');
+    const pick = (b, focus) => { if (sel.value !== b.dataset.v) { sel.value = b.dataset.v; sync(); sel.dispatchEvent(new Event('change', { bubbles: true })); } if (focus) b.focus(); };
+    const bs = [...sel.options].map((o) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o.value; b.textContent = o.textContent; b.addEventListener('click', () => pick(b)); seg.append(b); return b; });
+    const sync = () => bs.forEach((b) => { const on = b.dataset.v === sel.value; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+    seg.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); pick(bs[(bs.findIndex((b) => b.dataset.v === sel.value) + d + bs.length) % bs.length], true); });
+    sel.style.display = 'none'; sel.after(seg); sel._darkSync = sync; sync();
+  } }
   attachDarkSelect('versions-max');
 
 

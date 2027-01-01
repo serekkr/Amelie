@@ -3178,12 +3178,15 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
 /* Remote share, Samba or NFS: the fields change, the boxes keep their room, so nothing moves. */
 #remote-samba-block .nfs-only, #remote-samba-block.share-nfs #share-row > .smb-only { display: none; }
 #remote-samba-block.share-nfs .nfs-only { display: flex; }
-#share-row > #share-type-wrap { flex: 0 0 104px; }
+#share-row > #share-type-wrap { flex: 0 0 152px; }
 /* User name and password stand under the server and the share, not under the type. */
-#remote-samba-block.has-share-type #share-login > .two-col::before { content: ''; flex: 0 0 104px; }
-#remote-samba-block.has-share-type :is(#wstep-4, #nfs-note) { margin-left: 116px; }   /* the loaded VPN too: 104 + the 12 px gap */
-#share-type-wrap .dark-select { flex: 1; display: flex; }
-#share-type-wrap .kc-sel-btn { height: auto; align-self: stretch; }
+#remote-samba-block.has-share-type #share-login > .two-col::before { content: ''; flex: 0 0 152px; }
+#remote-samba-block.has-share-type :is(#wstep-4, #nfs-note) { margin-left: 164px; }   /* the loaded VPN too: 152 + the 12 px gap */
+.seg-toggle { display: flex; flex: 1; box-sizing: border-box; min-height: 0; gap: 2px; padding: 3px; background: var(--bg-0); border: 1px solid var(--border); border-radius: 999px; }
+.seg-toggle button { flex: 1; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font-family: inherit; font-size: 13px; cursor: pointer; }
+.seg-toggle button:hover { color: var(--text-0); }
+.seg-toggle button[aria-checked="true"] { background: var(--accent-dim); color: #fff; }
+.seg-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 #share-login { display: grid; }
 #share-login > * { grid-area: 1 / 1; }
 #nfs-note { align-items: center; margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
@@ -3257,6 +3260,9 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
 #tab-ui .ui-top-grid { flex-direction: column; gap: 10px; }
 /* Sliders stay in 2 columns (2×2): full-width slider tracks are too long. */
 #tab-ui .appearance-sliders.cols-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+/* The same 10 px between all three rows of boxes (Android has its own). */
+html:not([data-amelie-platform="android"]) #tab-ui .ui-lang-font + .appearance-sliders { margin-top: -4px !important; }
+#settings-modal #wg-import-title { font-size: 13px; }   /* like the buttons beside it */
 #tab-ui .color-rows { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; gap: 8px; }
 .range-slider {
   -webkit-appearance: none; width: 100%; height: 4px;
