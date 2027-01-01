@@ -716,9 +716,9 @@ let _tabShown = null;   // the tab the strip was last scrolled to
 let _tabPopSel = 0;
 let _tabFirst = 0;      // the first tab in view, when they do not all fit
 let _tabW = 0;          // width of each tab then, in whole pixels; 0 = they all fit
-const TAB_MIN_W = 120, TAB_GRAB_W = 48;   // min-width of .note-tab; what is left to drag the window by
+const TAB_MIN_W = 120;   // min-width of .note-tab
 /** When the tabs do not all fit, the strip shows WHOLE tabs only (one was cut down to its "…",
-    serekkr 31/12/2026) and keeps TAB_GRAB_W of bar free: tabs are no-drag, so a full strip
+    serekkr 31/12/2026) and keeps #tab-drag-space free: tabs are no-drag, so a full strip
     left nothing to move the window by. */
 function updateTabMore() {
   const list = $('tab-list'), btn = $('tab-more-btn'), bar = $('tab-bar');
@@ -727,7 +727,7 @@ function updateTabMore() {
   bar.classList.remove('tabs-full'); list.style.width = '';
   if (list.scrollWidth <= list.clientWidth + 1) { _tabW = _tabFirst = 0; hideTabPop(); return; }
   btn.style.display = ''; $('tab-more-n').textContent = tabs.length;
-  const room = list.clientWidth - TAB_GRAB_W, k = Math.max(1, Math.floor(room / TAB_MIN_W));
+  const room = list.clientWidth, k = Math.max(1, Math.floor(room / TAB_MIN_W));
   _tabW = Math.max(TAB_MIN_W, Math.floor(room / k));
   list.style.width = `${k * _tabW}px`; list.style.setProperty('--tab-w', `${_tabW}px`);
   bar.classList.add('tabs-full');

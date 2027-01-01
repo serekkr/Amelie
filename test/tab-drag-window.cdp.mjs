@@ -53,6 +53,11 @@ xtest.fake_input(d, X.ButtonRelease, 1); d.sync(); time.sleep(.12)`, String(Math
   let g = await geo(); check('after the wheel, still whole tabs', g.cut === 0, g);
   const first = g.vis[0]; await ev(`renderTabBar()`); g = await geo(); check('redrawing does not move them', g.vis[0][0] === first[0] && g.cut === 0, [first, g.vis[0]]);
   if (process.env.SHOTS) fs.writeFileSync(`${process.env.SHOTS}/tabdrag.png`, Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
+  // tabs that fill the strip without overflowing: their edge used to touch the divider before the +
+  const edge = []; for (let k = 12; k > 3; k--) { await ev(`(async () => { while (tabs.length > ${k}) await closeTab(tabs.length - 1); })()`); await sleep(120);
+    edge.push(await ev(`[tabs.length, document.querySelector('#tab-bar .titlebar-sep').getBoundingClientRect().left - Math.min(document.getElementById('tab-list').getBoundingClientRect().right, document.getElementById('tab-list').lastChild.getBoundingClientRect().right)].map(Math.round)`));
+    if (k === 5 && process.env.SHOTS) fs.writeFileSync(`${process.env.SHOTS}/cinque.png`, Buffer.from((await send('Page.captureScreenshot')).data, 'base64')); }
+  check('from 12 tabs down to 4: always free bar between the last tab and the divider', edge.every((e) => e[1] >= 40), edge);
   await ev(`(async () => { while (tabs.length > 3) await closeTab(tabs.length - 1); })()`); await sleep(300);
   g = await ev(`(() => { const l = document.getElementById('tab-list').getBoundingClientRect(), e = document.getElementById('tab-list').lastChild.getBoundingClientRect(); return [e.width, e.right, l.right]; })()`);
   check('few tabs: 200px each again, and the empty stretch drags', Math.round(g[0]) === 200 && await heard((g[1] + g[2]) / 2, 19) === false, g);
