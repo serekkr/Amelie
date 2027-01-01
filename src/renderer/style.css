@@ -3198,6 +3198,11 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
   background: linear-gradient(var(--border), var(--border)) center / 1px 100% no-repeat; }
 #remote-kind-seg .vpn-type-btn[data-remote],
 #btn-restore-vault { width: 160px; min-width: 0; }
+/* "Condivisione remota", "Partajare la distanță": one line, or the row grew taller than Restore.
+   The room for the two dots stays where it is. */
+#remote-kind-seg .vpn-type-btn[data-remote], #btn-restore-vault { white-space: nowrap; }
+#remote-kind-seg .vpn-type-btn[data-remote="samba"] { padding-left: 32px; padding-right: 4px; letter-spacing: -.15px; }
+#btn-restore-vault { padding-left: 4px; padding-right: 4px; }
 
 /* ─── Font dropdown ─────────────────────────────────────────── */
 .font-dd { position: relative; margin-top: 2px; max-width: 240px; }
