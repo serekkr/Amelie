@@ -99,6 +99,9 @@ await session(9471, async (ev) => {
   await ev(clickNote('inizio'));
   await sleep(700);
   const z = await L(ev);
+  const toc = await ev(`(() => { const d = document.createElement('div'); d.className = 'toc-item h2 active'; document.body.append(d); const c = getComputedStyle(d), r = [c.borderLeftColor, c.borderRightColor, c.borderRightWidth]; d.remove(); return r; })()`);
+  check('the Index row too', toc && (toc[2] === '0px' || toc[0] !== toc[1]), JSON.stringify(toc));
+  check('its green strip is on the left only', (await ev(`getComputedStyle(document.querySelector('.tree-note.active')).boxShadow.match(/-?[\\d.]+px [^,]*inset/g)`))?.join('|') === '2px 0px 0px 0px inset');
   check('the open note is the filled row', z.filled.length === 1 && z.filled[0] === 'inizio', JSON.stringify(z));
 
   await selectFolder(ev, 'Lavoro');

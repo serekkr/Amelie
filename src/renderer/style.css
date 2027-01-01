@@ -824,10 +824,10 @@ html:not([data-amelie-platform="android"]) #titlebar-actions { padding-right: 48
      Era color-mix(#000 30%, --bg-0), poi il navy #1b3b72. */
   background: color-mix(in srgb, #174d2a 55%, var(--bg-0)); color: var(--text-0);
   border-radius: 6px;
-  /* Green accent strips on BOTH sides, like the Index's selected row (serekkr,
-     29/10/2026: "mettilo anche sul lato destro"). Inset box-shadow, not borders, so
-     the text doesn't shift and they follow the radius. */
-  box-shadow: inset 2px 0 0 0 var(--accent), inset -2px 0 0 0 var(--accent);
+  /* One green accent strip, on the LEFT only (serekkr, 01/01/2027: the right one, asked for
+     on 29/10/2026, ran into the sidebar's edge). Inset box-shadow, not a border, so the text
+     doesn't shift and it follows the radius. */
+  box-shadow: inset 2px 0 0 0 var(--accent);
 }
 /* La riga su cui il tasto destro sta agendo: un BORDO grigio di 1px a LARGHEZZA PIENA,
    come nel riferimento (serekkr 27/10/2026, "nel riferimento mi sembrano uguali"). Il bordo NON sta
@@ -3823,7 +3823,7 @@ body.split-open .pane-flash::after {
      marks it; the dark pill (same value as the inline-code chip and the sidebar's
      selected note) and the white text do the rest. The weight bump also reflowed the
      row a hair, so it's gone. */
-  color: var(--text-0); border-left-color: var(--accent); border-right-color: var(--accent);
+  color: var(--text-0); border-left-color: var(--accent);
   background: color-mix(in srgb, #000 30%, var(--bg-0)); font-weight: normal;
   border-radius: 6px;
 }
