@@ -3502,11 +3502,12 @@ html:not([data-amelie-platform="android"]) #tab-ui .ui-lang-font + .appearance-s
 .tab-row.unsaved .tab-row-name::after { content: '●'; margin-left: 5px; color: var(--yellow); font-size: 11px; }
 .tab-row-folder { font-size: 11px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab-row-none { padding: 10px; font-size: 13px; color: var(--text-2); }
+/* A real button, white on a filled box: as a line of text it was taken for one more tab (serekkr 01/01/2027). */
 #tab-list-others {
-  flex-shrink: 0; margin-top: 6px; padding: 8px 10px 4px; background: none; border: none; border-top: 1px solid var(--border);
-  color: var(--accent); font-family: var(--ui-font); font-size: 13px; text-align: left; cursor: pointer;   /* an action, not one more tab (serekkr 01/01/2027) */
+  flex-shrink: 0; margin-top: 8px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--bg-4) 65%, var(--text-0)); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg-4) 86%, var(--text-0)); color: var(--text-0); font-family: var(--ui-font); font-size: 13px; font-weight: 500; text-align: center; cursor: pointer;
 }
-#tab-list-others:hover { color: color-mix(in srgb, var(--accent) 70%, var(--text-0)); }
+#tab-list-others:hover, #tab-list-others:focus-visible { background: var(--bg-1); border-color: var(--accent); outline: none; }
 
 #tab-new-btn {
   width: 38px; flex-shrink: 0;

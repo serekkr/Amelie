@@ -54,7 +54,11 @@ try {
     await ev(`closeTab(tabs.findIndex((t) => !t.type && ![${JSON.stringify(A[0])}, ${JSON.stringify(A[1])}].includes(t.path)))`); await sleep(300);
     const gone = await ev(`flattenTree(state.notes).find((x) => /\\.md$/.test(x.path) && !tabs.some((t) => t.path === x.path)).path`); await menu(gone); check('a note not open still gets its own tab', await count() === was && await active() === gone, [was, await count(), gone]);
     await ev(`switchTab(tabs.findIndex((t) => t.path === ${JSON.stringify(A[1])}))`); await sleep(300); }
-  await click(q('#tab-more-btn')); await click(q('#tab-list-others')); await sleep(900);
+  await click(q('#tab-more-btn'));
+  { const lum = (v) => `(() => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = ${v}; c.fillRect(0, 0, 1, 1); const d = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map((x) => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * d[0] + .7152 * d[1] + .0722 * d[2]; })()`, low = [];
+    const was = await ev('state.theme || "serekkr"'), all = await js('Object.keys(THEMES)'); for (const th of all) { await ev(`applyTheme('${th}')`); await sleep(60); const g = `getComputedStyle(${q('#tab-list-others')})`, t = await ev(lum(`${g}.color`)), b = await ev(lum(`${g}.backgroundColor`)), p = await ev(lum(`getComputedStyle(${q('#tab-list-pop')}).backgroundColor`)), c = (x, y) => (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (!(c(t, b) >= 4.5 && c(b, p) >= 1.25)) low.push([th, c(t, b).toFixed(1), c(b, p).toFixed(2)]); if (/onedark|light/.test(th)) await shot('tl-' + th); }
+    await ev(`applyTheme(${JSON.stringify(was)})`); check('"Close the others" is a button you can read in every theme', all.length > 8 && !low.length && await ev(`getComputedStyle(${q('#tab-list-others')}).borderTopWidth === '1px' && ${q('#tab-list-others')}.offsetWidth > 300`), low); await shot('tl-others'); }
+  await click(q('#tab-list-others')); await sleep(900);
   check('Close the others: only the one you are on is left', await count() === 1 && await active() === A[1], [await count(), await active()]);
   check('and nothing written is lost', /UNO/.test(fs.readFileSync(`${V}/${A[0]}`, 'utf8')) && /DUE/.test(fs.readFileSync(`${V}/${A[1]}`, 'utf8')), A.map((x) => fs.readFileSync(`${V}/${x}`, 'utf8')));
   check('the button goes away again', !await shown('tab-more-btn'));
