@@ -89,8 +89,15 @@ say('Local Save writes the path', String(raw2).includes('/tmp/amelie-connsave/bk
 const nowBtn = id => ev(`(() => { const b = document.getElementById('${id}'); const blk = b.closest('#manual-backup-block, #sync-now-block'); return { shown: !!b.offsetParent, disabled: b.disabled, title: blk.title }; })()`);
 await ev(`document.querySelector('#remote-kind-seg .vpn-type-btn[data-remote="webdav"]').click()`); await sleep(500);
 let nb = await nowBtn('btn-test-twoway');
-say('Sync now is shown even with Sync off', nb.shown === true, JSON.stringify(nb));
-say('but greyed out, with no hover text', nb.disabled === true && nb.title === '', JSON.stringify(nb));
+// Off = only the name and the switch (serekkr 01/01/2027); on = the whole card again.
+const cards = () => ev(`['sync','backup'].map(k => { const c = document.getElementById('bksec-' + k); return [[...c.querySelectorAll('input:not([type=checkbox]), select, button, .kc-sel-btn')].filter(x => x.offsetParent).length, !!c.querySelector('.slider').offsetParent, Math.round(c.getBoundingClientRect().height)]; })`);
+const flip = on => ev(`['cfg-sync-on','cfg-backup-remote-on'].forEach(i => document.getElementById(i).checked = ${on}); true`);
+await flip(false); const off = await cards(); await flip(true); const on = await cards();
+say('Sync and Backup off: only the switch is left, in a small card', off.every(c => c[0] === 0 && c[1] && c[2] < 70), JSON.stringify(off));
+say('switched on: folder, frequency and button are back', on.every(c => c[0] >= 3 && c[2] > 150), JSON.stringify(on));
+await ev(`document.getElementById('cfg-sync-on').checked = false; true`); const half = await cards();
+say('one on and one off: the one that is off stays small', half[0][2] < 70 && half[1][2] > 150, JSON.stringify(half)); await flip(true);
+say('Sync now stays grey until the switch is saved, with no hover text', nb.disabled === true && nb.title === '', JSON.stringify(nb));
 // The "Manual backup" title is replaced by the last-backup line (08/12/2026)
 const lb = await ev(`(() => { const r = document.getElementById('backup-last-line'); const n = r.querySelector('.lastbk-none'), h = r.querySelector('.lastbk-has');
   return { inBlock: !!r.closest('#manual-backup-block'), shown: !!r.offsetParent, none: n.offsetParent ? n.textContent : null, has: h.offsetParent ? h.textContent : null }; })()`);
@@ -101,6 +108,7 @@ await ev(`updateBackupDestLines({ lastBackupAt: Date.UTC(2026, 11, 8, 11, 0, 25)
 await ev(`state.config.sync = Object.assign(state.config.sync || {}, { local: { enabled: true, path: '/tmp/x' }, webdav: Object.assign(state.config.sync.webdav || {}, { enabled: false }) }); true`);
 await ev(`document.querySelector('#remote-kind-seg .vpn-type-btn[data-remote="webdav"]').click()`); await sleep(300);
 await ev(`state.config.sync.local = { enabled: true, path: '/tmp/x' }; state.config.sync.webdav.enabled = false; updateActionNowButtons(); updateBackupDestLines({ lastBackupAt: 1, lastBackupAtRemote: Date.UTC(2026, 11, 8, 11, 0, 25) }, null); true`);
+await flip(true);
 say('WebDAV off (Local on): Back up now is grey on the WebDAV view', await ev(`document.getElementById('btn-backup-now-top').disabled`) === true);
 say('and its last-backup date is still shown', await ev(`document.querySelector('#backup-last-line .lastbk-has').offsetParent !== null && /2026/.test(document.querySelector('#backup-last-line .lastbk-when').textContent)`) === true);
 say('no hover text on the backup row', await ev(`document.getElementById('manual-backup-block').title`) === '');

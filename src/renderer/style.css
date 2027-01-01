@@ -2886,6 +2886,14 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
    code in several places (load, destination switch, clear config) and :checked follows
    all of them, the user's click included, with no JS to keep in step. */
 #bksec-sync:not(:has(#cfg-sync-on:checked)) #conflict-copies-row { display: none; }
+/* Sync or Backup switched off: only its name and its switch (serekkr 01/01/2027: "si devono
+   vedere solo i toggle… se non sono attive possono fare confusione"). The card shrinks too,
+   so the one beside it, when on, does not leave an empty box here. */
+#bksec-sync:not(:has(#cfg-sync-on:checked)) :is(#ssb-sync > :not(:first-child), #cfg-sync-folder),
+#bksec-backup:not(:has(#cfg-backup-remote-on:checked)) :is(#ssb-backup > :not(:first-child), #cfg-backup-folder) { display: none !important; }
+#bksec-sync:not(:has(#cfg-sync-on:checked)), #bksec-backup:not(:has(#cfg-backup-remote-on:checked)) { align-self: start; }
+#bksec-sync:not(:has(#cfg-sync-on:checked)) #ssb-sync > :first-child > :first-child,
+#bksec-backup:not(:has(#cfg-backup-remote-on:checked)) #ssb-backup > :first-child > :first-child { margin-bottom: 0 !important; }
 .wstep-title {
   display: flex; align-items: center; gap: 9px;
   font-size: 12px; font-weight: 400; font-style: normal; font-family: var(--ui-font);
