@@ -44,7 +44,7 @@ await new Promise(r => setTimeout(r, 3200));
 a.w('di b.md', 'cambiato da a'); await a.sync(); await b.sync(); check('an edit reaches the other computer', b.r('di b.md') === 'cambiato da a', b.r('di b.md'));
 b.rm('cartella 1/nota 1.md'); await b.sync(); await a.sync(); check('a deletion reaches the other computer and the share', a.r('cartella 1/nota 1.md') === null && !fs.existsSync(S + '/cartella 1/nota 1.md'));
 await new Promise(r => setTimeout(r, 3200));
-a.w('di b.md', 'versione a'); await a.sync(); await new Promise(r => setTimeout(r, 50)); b.w('di b.md', 'versione b'); const c = await b.sync(); await a.sync();
+a.w('di b.md', 'versione a'); await a.sync(); await new Promise(r => setTimeout(r, REAL ? 1200 : 50)); b.w('di b.md', 'versione b'); const c = await b.sync(); await a.sync();
 { const all = a.ls().filter(f => /di b/.test(f)).map(f => a.r(f)).sort(); check('changed on both: both versions are kept', c.conflicts === 1 && JSON.stringify(all) === '["versione a","versione b"]', [c, all]); }
 check('no temporary file is left behind', ![D, a.N, a.A, b.N, b.A].some(d => fs.readdirSync(d, { recursive: true }).some(f => /amelie-tmp|conflict-tmp/.test(f))));
 
