@@ -3502,12 +3502,13 @@ html:not([data-amelie-platform="android"]) #tab-ui .ui-lang-font + .appearance-s
 .tab-row.unsaved .tab-row-name::after { content: '●'; margin-left: 5px; color: var(--yellow); font-size: 11px; }
 .tab-row-folder { font-size: 11px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab-row-none { padding: 10px; font-size: 13px; color: var(--text-2); }
-/* A real button, white on a filled box: as a line of text it was taken for one more tab (serekkr 01/01/2027). */
+/* A light button: a thin edge and a veil of the text colour. The dark box with the accent edge
+   it had under the mouse stood out too much (serekkr 01/01/2027). */
 #tab-list-others {
-  flex-shrink: 0; margin-top: 8px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--bg-4) 65%, var(--text-0)); border-radius: var(--radius);
-  background: color-mix(in srgb, var(--bg-4) 86%, var(--text-0)); color: var(--text-0); font-family: var(--ui-font); font-size: 13px; font-weight: 500; text-align: center; cursor: pointer;
+  flex-shrink: 0; margin-top: 8px; padding: 7px 12px; border: 1px solid color-mix(in srgb, var(--text-0) 18%, transparent); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--text-0) 5%, transparent); color: var(--text-0); font-family: var(--ui-font); font-size: 13px; text-align: center; cursor: pointer;
 }
-#tab-list-others:hover, #tab-list-others:focus-visible { background: var(--bg-1); border-color: var(--accent); outline: none; }
+#tab-list-others:hover, #tab-list-others:focus-visible { background: color-mix(in srgb, var(--text-0) 11%, transparent); border-color: color-mix(in srgb, var(--text-0) 28%, transparent); outline: none; }
 
 #tab-new-btn {
   width: 38px; flex-shrink: 0;
