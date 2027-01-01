@@ -15499,7 +15499,7 @@ function alignSambaButtonsRow() {
     let bottom = 0;
     for (const el of sbk.querySelectorAll('input, button, select, label, span, small, b, strong, .wstep-title, .tc-row')) {
       if (!el.getClientRects().length || !el.offsetHeight) continue;
-      if (getComputedStyle(el).visibility === 'hidden' && !sbk.classList.contains('kind-off')) continue;
+      if (getComputedStyle(el).visibility === 'hidden' && !sbk.matches('.kind-off, .share-nfs')) continue;
       if (!(el.matches('input, button, select') || (el.textContent || '').trim())) continue;
       bottom = Math.max(bottom, el.getBoundingClientRect().bottom);
     }

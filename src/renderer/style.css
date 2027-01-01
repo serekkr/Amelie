@@ -3180,6 +3180,7 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
 #share-row > #share-type-wrap { flex: 0 0 104px; }
 /* User name and password stand under the server and the share, not under the type. */
 #remote-samba-block.has-share-type #share-login > .two-col::before { content: ''; flex: 0 0 104px; }
+#remote-samba-block.has-share-type :is(#wstep-4, #nfs-note) { margin-left: 116px; }   /* the loaded VPN too: 104 + the 12 px gap */
 #share-type-wrap .dark-select { flex: 1; display: flex; }
 #share-type-wrap .kc-sel-btn { height: auto; align-self: stretch; }
 #share-login { display: grid; }
