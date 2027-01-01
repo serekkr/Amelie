@@ -118,6 +118,23 @@ await session(9451, async (ev) => {
     const g = await ev(geom);
     check('and follows it when the panel changes height', !!g && g.overlap === 0 && g.toastBottom <= g.panelTop, JSON.stringify(g));
   }
+  await ev(send({ op: 'twoway', final: true, total: 0 })); await ev(`hideToast()`); await sleep(400);
+
+  // ── Started from the toolbar: never two boxes (serekkr 01/01/2027) ─────────
+  const boxes = `[document.getElementById('amelie-toast').classList.contains('shown') ? document.getElementById('amelie-toast').textContent : '', ${shown} ? ${text} : '']`;
+  const one = (b) => b.filter(Boolean).length === 1;
+  for (const op of ['twoway', 'backup']) {
+    await ev(`(_busyToast('lavoro…'), 1)`); await sleep(300);
+    let b = await ev(boxes); check(`${op}: pressed → one box`, one(b), JSON.stringify(b));
+    await ev(send({ op, phase: 'transfer', done: 1, total: 2, action: 'upload', file: 'notes/a.md', manual: true })); await sleep(300);
+    b = await ev(boxes); check(`${op}: files moving → only the progress line`, one(b) && /1\/2/.test(b[1]), JSON.stringify(b));
+    await ev(send({ op, final: true, total: 2 })); await ev(`(_askedRuns--, showToast('esito'), 1)`); await sleep(300);
+    b = await ev(boxes); check(`${op}: finished → only the result`, one(b) && b[0] === 'esito', JSON.stringify(b));
+    await ev(`hideToast()`); await sleep(300);
+  }
+  await ev(send({ op: 'twoway', phase: 'transfer', done: 1, total: 2, action: 'download', file: 'notes/x.md' })); await ev(`showToast('altro')`);
+  await ev(send({ op: 'twoway', final: true, total: 2 })); await sleep(300);
+  { const b = await ev(boxes); check('an automatic one still says it is done, and another message stays', b[0] === 'altro' && !!b[1], JSON.stringify(b)); }
 });
 
 fs.rmSync(HOME, { recursive: true, force: true });

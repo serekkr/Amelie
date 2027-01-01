@@ -5187,6 +5187,12 @@ function showConfirmModal(message, list = '') {
 // not flash it, so "reading the server" only appears if it takes over a second,
 // and a run that moved nothing ends silently.
 let _syncProgressTimer = null, _syncProgressOp = null;
+// One box at a time for a sync or backup started from the toolbar (serekkr 01/01/2027: "non ha
+// senso averne 2 una sopra l'altra"). "Syncing…" gives way to this line as soon as it shows, and
+// this line leaves without its "done": the toast with the result says it.
+let _askedRuns = 0;
+function _busyToast(msg) { _askedRuns++; showToast(msg); $('amelie-toast').dataset.busy = '1'; }
+function _busyOver() { setTimeout(() => { _askedRuns--; }, 3000); }   // the pass's last event can come after its answer
 function renderSyncProgress(p) {
   const box = $('sync-progress');
   if (!box || !p) return;
@@ -5207,6 +5213,7 @@ function renderSyncProgress(p) {
     $('sync-progress-file').textContent = file ? '\u200E' + file + '\u200E' : '';
     $('sync-progress-fill').style.width = frac == null ? '' : Math.round(frac * 100) + '%';
     box.style.display = 'flex';
+    if ($('amelie-toast')?.dataset.busy) hideToast();
     reflowToast();
   };
   const hide = (afterMs) => {
@@ -5216,7 +5223,7 @@ function renderSyncProgress(p) {
   const head = p.op === 'backup' ? t('sync.progress_backup') : t('sync.progress_sync');
   if (p.final) {
     if (p.op !== _syncProgressOp && box.style.display === 'none') return;   // nothing was shown
-    if (p.error || !p.total) { hide(0); return; }
+    if (p.error || !p.total || _askedRuns) { hide(0); return; }
     show(t(p.op === 'backup' ? 'sync.progress_done_backup' : 'sync.progress_done_sync'), '', 1, 'done');
     hide(2500);
     return;
@@ -17072,8 +17079,8 @@ function setupSync() {
   if (backupBtn) backupBtn.addEventListener('click', async () => {
     const dot = $('backup-status');
     if (dot) dot.className = 'sync-syncing';
-    showToast(window.i18n.t('toast.backup_running'));
-    const result = await window.inkwell.triggerBackup();
+    _busyToast(window.i18n.t('toast.backup_running'));
+    let result; try { result = await window.inkwell.triggerBackup(); } finally { _busyOver(); }
     if (result && result.empty) {
       // Empty vault: nothing was written, and it is not a failure either.
       if (dot) dot.className = 'sync-idle';
@@ -17108,8 +17115,8 @@ function setupSync() {
 
   $('btn-sync').addEventListener('click', async () => {
     syncStatusDot.className = 'sync-syncing';
-    showToast(window.i18n.t('toast.syncing'));
-    const result = await window.inkwell.triggerTwoway();
+    _busyToast(window.i18n.t('toast.syncing'));
+    let result; try { result = await window.inkwell.triggerTwoway(); } finally { _busyOver(); }
     await loadTree(); // Refresh tree after sync
     if (result.empty) {
       syncStatusDot.className = 'sync-idle';
@@ -21376,7 +21383,7 @@ function showToast(msg, duration = 2800) {
     toast.setAttribute('role', 'status');
     document.body.appendChild(toast);
   }
-  toast.textContent = msg;
+  toast.textContent = msg; delete toast.dataset.busy;
   // A hidden toast JUMPS to its starting place (below, in the sidebar) — no
   // transition — and only then rises. Otherwise the move itself was animated and
   // it barely came up from the bottom-centre pose it was left in.
