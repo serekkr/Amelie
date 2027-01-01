@@ -284,6 +284,9 @@ function openTab(node, activate = true) {
   }
   const existing = tabs.findIndex(t => t.path === node.path);
   if (existing !== -1) { if (activate) return switchTab(existing); return; }
+  // A note just made is opened by its path alone: its dates come from the list, or the line
+  // above the text showed the last save as "created" (31/12/2026).
+  const dated = node.created ? node : (_findNode(node.path) || node);
   tabs.push({
     path: node.path,
     name: node.name,
@@ -292,8 +295,8 @@ function openTab(node, activate = true) {
     viewMode: 'edit',
     scrollPos: 0,
     cursorPos: 0,
-    created: node.created,
-    modified: node.modified,
+    created: dated.created,
+    modified: dated.modified,
   });
   if (activate) return switchTab(tabs.length - 1);
 }

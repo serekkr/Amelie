@@ -21,6 +21,11 @@ try {
   await ev(`inkwell.writeNote('Work/nuova.md', '# nuova\\n')`); await ev(`refreshOpenNotesFromDisk(['Work/nuova.md'])`); await sleep(300); const cut = !/undici/.test(F());
   await ev(`openVersions(_findNode('Work/nuova.md'))`); await sleep(500); await ev(`document.getElementById('versions-restore').click()`); await sleep(1200); const d1 = await d();
   check('restoring a version: the text is back, the created date stays', cut && d0 === d1 && /03\/11\/2026/.test(d1) && /undici/.test(F()), [d0, d1, cut, F()]);
+  // A new note, written in five minutes later: "created" stays, "edited" moves.
+  await ev(`createNewNote('Work')`); await sleep(900); const c0 = await d();
+  await ev(`(() => { const now = Date.now; Date.now = () => now() + 300000; editor.value = 'ciao'; getActiveTab().isDirty = true; })()`); await ev(`saveCurrentNote()`); await sleep(500);
+  const c1 = await d(), e1 = await ev(`document.getElementById('meta-edited-line').textContent`);
+  check('a new note keeps its created date while it is written', /\d{2}:\d{2}/.test(c0) && c0 === c1 && e1 !== c1, [c0, c1, e1]);
   const pdf = '%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>';
   const p = `[document.getElementById('pdf-meta-created').textContent, document.getElementById('pdf-meta-edited').textContent].join()`;
   const p0 = await ev(`(async () => { const r = await inkwell.saveAttachment('pdf/nuovo.pdf', new TextEncoder().encode(${JSON.stringify(pdf)})); const nm = r?.name || 'pdf/nuovo.pdf'; openPdfFile({ name: 'nuovo.pdf', path: 'attachments/' + nm, attachmentName: nm }, true); await new Promise((r) => setTimeout(r, 30)); return ${p}; })()`);
