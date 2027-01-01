@@ -43,7 +43,7 @@ And on Android:
 - **PDF** — viewer, editor and text search, on scanned pages too (Linux; read on your computer, Italian and English)
 - **Draw** — sketches and diagrams (Excalidraw)
 - **Media** — audio and video player
-- **Sync & backup** to your own remote shares — **Samba**, Samba over **VPN** (WireGuard / OpenVPN), **NFS** (a folder your system has already mounted, Linux) or **WebDAV** (Nextcloud…)
+- **Sync & backup** to your own remote shares — **Samba**, Samba over **VPN** (WireGuard / OpenVPN), **NFS** (Linux: a folder your system has already mounted; Android: directly) or **WebDAV** (Nextcloud…)
 - **Encryption** — the whole vault, AES-256-GCM + Argon2id
 - **Import** from Obsidian · 11 themes · 7 languages · custom shortcuts
 
