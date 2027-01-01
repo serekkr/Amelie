@@ -28,6 +28,7 @@ await until(`return typeof openSettings==='function' && !!state.config`); await 
 
 await open();
 check('the destination is called Remote share', await ev(`return document.querySelector('#remote-kind-seg [data-remote="samba"]').textContent`) === 'Remote share');
+{ const r = await ev(`return ['cfg-smb-ip','cfg-smb-user','cfg-smb-share','cfg-smb-pass'].map(i=>{const b=$(i).getBoundingClientRect();return [Math.round(b.left),Math.round(b.width)]})`); check('user name under the server, password under the share, same size', String(r[0]) === String(r[1]) && String(r[2]) === String(r[3]), r); }
 check('it opens on Samba, with the saved server', await vis('cfg-smb-ip') && !await vis('cfg-nfs-dir') && await ev(`return $('cfg-smb-ip').value`) === (EMPTY ? '' : '10.9.9.9'));
 const g1 = await geo(); await shot('1-samba'); await pick('nfs'); const g2 = await geo(); await shot('2-nfs');
 check('NFS shows its folder and hides what is Samba only', await vis('cfg-nfs-dir') && !await vis('cfg-smb-ip') && !await vis('cfg-smb-share') && !await vis('cfg-smb-user') && !await vis('cfg-smb-pass'));

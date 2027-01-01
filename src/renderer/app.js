@@ -16181,7 +16181,7 @@ async function paintNfs() {
   const block = $('remote-samba-block'), note = $('nfs-note'); if (!block || !note || !window.inkwell?.nfs) return;
   const btn = document.querySelector('#remote-kind-seg [data-remote="samba"]');
   if (btn) btn.textContent = window.i18n.t('sync.remote_share');
-  const w = $('share-type-wrap'); if (w) w.style.display = '';
+  const w = $('share-type-wrap'); if (w) { w.style.display = ''; $('remote-samba-block').classList.add('has-share-type'); }
   $('cfg-share-type')._darkSync?.();
   const nfs = shareIsNfs(); block.classList.toggle('share-nfs', nfs);
   for (const id of ['remote-vpn-wizard']) { const el = $(id); if (el) el.inert = nfs; }
