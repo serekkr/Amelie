@@ -12887,14 +12887,7 @@ function setupSettings() {
       try { state.config = await window.inkwell.readConfig(); } catch (_) {}
       wizardState.wgConfig = null;   // else the next settings save re-persists it
       // BOTH flags off in the UI too (config already cleared by the removal).
-      if ($('cfg-vpn-enabled'))    $('cfg-vpn-enabled').checked    = false;
-      if ($('cfg-twoway-enabled')) $('cfg-twoway-enabled').checked = false;
-    if ($('cfg-tw-webdav-enabled')) $('cfg-tw-webdav-enabled').checked = false;
-    if ($('cfg-tw-samba-enabled'))  $('cfg-tw-samba-enabled').checked  = false;
-    if ($('cfg-tw-lan-enabled'))    $('cfg-tw-lan-enabled').checked    = false;
-      if ($('cfg-tw-webdav-enabled')) $('cfg-tw-webdav-enabled').checked = false;
-      if ($('cfg-tw-samba-enabled'))  $('cfg-tw-samba-enabled').checked  = false;
-      if ($('cfg-tw-lan-enabled'))    $('cfg-tw-lan-enabled').checked    = false;
+      vpnSwitchesOff();
       // Reset the in-form fields.
       ['cfg-smb-ip','cfg-smb-share','cfg-smb-path','cfg-smb-user','cfg-smb-pass'].forEach(id => { const el = $(id); if (el) el.value = ''; });
       const wgConf = $('cfg-wg-conf'); if (wgConf) wgConf.value = '';
@@ -12987,11 +12980,7 @@ function setupSettings() {
     // (main does the same in the config) — re-enabled after testing the new
     // connection. Prevents auto-activating a credential-less VPN (OS secrets
     // dialog) and killing transfers on the old tunnel.
-    if ($('cfg-vpn-enabled'))    $('cfg-vpn-enabled').checked    = false;
-    if ($('cfg-twoway-enabled')) $('cfg-twoway-enabled').checked = false;
-    if ($('cfg-tw-webdav-enabled')) $('cfg-tw-webdav-enabled').checked = false;
-    if ($('cfg-tw-samba-enabled'))  $('cfg-tw-samba-enabled').checked  = false;
-    if ($('cfg-tw-lan-enabled'))    $('cfg-tw-lan-enabled').checked    = false;
+    vpnSwitchesOff();
     // A fresh import means reconfiguring → the Samba form must be visible.
     setSmbPanelsVisible(true);
     updateVpnModeWarn();
@@ -14160,14 +14149,7 @@ function setupSettings() {
       wizardState.wgConfig = null;   // else the next settings save re-persists it
       // BOTH flags off in the UI too (config already cleared by the removal) —
       // otherwise the next settings save would re-enable them.
-      if ($('cfg-vpn-enabled'))    $('cfg-vpn-enabled').checked    = false;
-      if ($('cfg-twoway-enabled')) $('cfg-twoway-enabled').checked = false;
-    if ($('cfg-tw-webdav-enabled')) $('cfg-tw-webdav-enabled').checked = false;
-    if ($('cfg-tw-samba-enabled'))  $('cfg-tw-samba-enabled').checked  = false;
-    if ($('cfg-tw-lan-enabled'))    $('cfg-tw-lan-enabled').checked    = false;
-      if ($('cfg-tw-webdav-enabled')) $('cfg-tw-webdav-enabled').checked = false;
-      if ($('cfg-tw-samba-enabled'))  $('cfg-tw-samba-enabled').checked  = false;
-      if ($('cfg-tw-lan-enabled'))    $('cfg-tw-lan-enabled').checked    = false;
+      vpnSwitchesOff();
       ['tw-smb-ip','tw-smb-share','tw-smb-path','tw-smb-user','tw-smb-pass'].forEach(id => { const el = $(id); if (el) el.value = ''; });
       // Reset the WG import affordance (the .conf was fully removed).
       _twHasSavedConf = false;
@@ -14430,11 +14412,7 @@ async function _removeWgCompletely() {
     ].forEach(id => { const el = $(id); if (el) el.textContent = '—'; });
     const dl = $('wg-drop-label'); if (dl) dl.innerHTML = window.i18n.t('sync.wg_drop_label');
     const tdl = $('tw-wg-drop-label'); if (tdl) tdl.innerHTML = window.i18n.t('sync.wg_drop_label');
-    if ($('cfg-vpn-enabled'))    $('cfg-vpn-enabled').checked    = false;
-    if ($('cfg-twoway-enabled')) $('cfg-twoway-enabled').checked = false;
-    if ($('cfg-tw-webdav-enabled')) $('cfg-tw-webdav-enabled').checked = false;
-    if ($('cfg-tw-samba-enabled'))  $('cfg-tw-samba-enabled').checked  = false;
-    if ($('cfg-tw-lan-enabled'))    $('cfg-tw-lan-enabled').checked    = false;
+    vpnSwitchesOff();
     _twHasSavedConf = false;
     // OpenVPN side (the removal deletes the .ovpn + NM connection too): drop the
     // pending content, clear credentials and show the drop zones again.
@@ -15294,9 +15272,19 @@ async function updateVpnConfiguredBadge() {
   if (lock) setVpnType(lock === 'WireGuard' ? 'wireguard' : 'openvpn');
 }
 
+// The VPN is gone or has just been replaced: what went through it goes off. A sync over WebDAV
+// or NFS does not use it and stays as it is (main does the same: syncNeedsNoVpn).
+function vpnSwitchesOff() {
+  const off = (id) => { const e = $(id); if (e) e.checked = false; }, on = (id) => !!$(id)?.checked;
+  off('cfg-vpn-enabled'); off('cfg-tw-samba-enabled');
+  if (state.config?.sync?.twoway?.smbLan?.kind !== 'nfs') off('cfg-tw-lan-enabled');
+  const m = $('cfg-twoway-enabled'); if (m) m.checked = on('cfg-tw-webdav-enabled') || on('cfg-tw-lan-enabled');
+}
+
 function setVpnType(t) {
   _vpnType = (t === 'openvpn') ? 'openvpn' : 'wireguard';
-  document.querySelectorAll('.vpn-type-btn').forEach(b => b.classList.toggle('active', b.dataset.vpn === _vpnType));
+  // [data-vpn]: the destination buttons share the class, and lost their highlight here.
+  document.querySelectorAll('.vpn-type-btn[data-vpn]').forEach(b => b.classList.toggle('active', b.dataset.vpn === _vpnType));
   // The OpenVPN credentials panel (#ovpn-step) is NOT shown from here: it must appear ONLY when an
   // OpenVPN is really loaded (ovpnExists), which updateWgConfiguredView decides. Tying it to the
   // saved _vpnType made the creds + a second drop show on open with no VPN (serekkr, 9.png, 21/10).
@@ -15919,11 +15907,7 @@ function closeSettings() {
     state._vpnStaged = false;
     wizardState.wgConfig = null;
     resetVpnWizardUi();
-    if ($('cfg-vpn-enabled'))    $('cfg-vpn-enabled').checked    = false;
-    if ($('cfg-twoway-enabled')) $('cfg-twoway-enabled').checked = false;
-    if ($('cfg-tw-webdav-enabled')) $('cfg-tw-webdav-enabled').checked = false;
-    if ($('cfg-tw-samba-enabled'))  $('cfg-tw-samba-enabled').checked  = false;
-    if ($('cfg-tw-lan-enabled'))    $('cfg-tw-lan-enabled').checked    = false;
+    vpnSwitchesOff();
     window.inkwell.wg.removeSyncConnection().then(async () => {
       try { state.config = await window.inkwell.readConfig(); } catch (_) {}
       updateVpnConfiguredBadge();

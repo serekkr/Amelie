@@ -5625,6 +5625,10 @@ ipcMain.handle('themes:delete', async (_, id) => {
  * no tested credentials yet, and NetworkManager would pop the OS "provide
  * secrets" dialog (and kill any transfer running on the old tunnel). The user
  * re-enables the flag after testing the new connection. */
+// A sync over WebDAV or NFS never goes through the VPN: importing, dropping or removing one
+// used to switch it off all the same, without a word (01/01/2027).
+const syncNeedsNoVpn = (tw) => tw?.transport === 'webdav' || (tw?.transport === 'samba' && tw.smbLan?.kind === 'nfs');
+
 function disableVpnFlagsAfterImport() {
   try {
     let vaultCfg = {};
@@ -5635,8 +5639,8 @@ function disableVpnFlagsAfterImport() {
     // fresh import starts a fresh setup (nothing pre-populated from the past).
     if (s.vpn)    s.vpn    = { enabled: false };
     if (s.samba)  delete s.samba;
-    if (s.twoway) { s.twoway.enabled = false; delete s.twoway.smb; }
-    s.enabled = !!(s.webdav?.enabled || s.local?.enabled);
+    if (s.twoway) { s.twoway.enabled = !!s.twoway.enabled && syncNeedsNoVpn(s.twoway); delete s.twoway.smb; }
+    s.enabled = !!(s.webdav?.enabled || s.local?.enabled || s.twoway?.enabled || (s.sambaLan?.enabled && s.sambaLan.kind === 'nfs'));
     writeConfig(vaultCfg);
     if (syncManager) syncManager.reloadConfig(vaultCfg);   // flag off → tunnel down
   } catch (_) {}
@@ -5785,7 +5789,7 @@ ipcMain.handle('wg:removeConf', async () => {
       // and drop its connection too (same shared link — the Sync view must not
       // keep showing a "configured" summary for a removed connection).
       if (vaultCfg.sync.twoway) {
-        vaultCfg.sync.twoway.enabled = false;
+        vaultCfg.sync.twoway.enabled = !!vaultCfg.sync.twoway.enabled && syncNeedsNoVpn(vaultCfg.sync.twoway);
         vaultCfg.sync.twoway.useWireGuard = false;
         delete vaultCfg.sync.twoway.smb;
       }
@@ -6003,7 +6007,7 @@ ipcMain.handle('wg:removeSyncConnection', async () => {
       if (vaultCfg.sync.vpn) vaultCfg.sync.vpn = { enabled: false, ...(vaultCfg.sync.vpn.syncOnly ? { syncOnly: true } : {}) };   // the "only for sync" preference outlives the VPN
       if (vaultCfg.sync.samba) delete vaultCfg.sync.samba;
       if (vaultCfg.sync.twoway) {
-        vaultCfg.sync.twoway.enabled = false;
+        vaultCfg.sync.twoway.enabled = !!vaultCfg.sync.twoway.enabled && syncNeedsNoVpn(vaultCfg.sync.twoway);
         vaultCfg.sync.twoway.useWireGuard = false;
         delete vaultCfg.sync.twoway.smb;
       }
