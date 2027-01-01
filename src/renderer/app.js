@@ -17717,7 +17717,9 @@ function setupCanvas() {
     if (!iframe) return;
     iframe.style.display = 'none';
     void iframe.offsetHeight; // force layout flush
-    requestAnimationFrame(() => { iframe.style.display = 'block'; });
+    const show = () => { iframe.style.display = 'block'; };
+    requestAnimationFrame(show);
+    setTimeout(show, 150);   // a covered window draws no frames: the sheet stayed hidden
   }
 
   window.addEventListener('message', async (e) => {

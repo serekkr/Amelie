@@ -5542,9 +5542,16 @@
     }
   };
   var BlockWrapperTile = class _BlockWrapperTile extends CompositeTile {
-    constructor(dom, wrapper) {
+    constructor(dom, wrapper, partialTop) {
       super(dom);
       this.wrapper = wrapper;
+      this._attrs = partialTop ? combineAttrs(this.wrapper.attributes, { class: "cm-wrapper-partial-top" }) : this.wrapper.attributes;
+      this.flags |= 4;
+    }
+    // Called by the builder when a block gap covers the end of the
+    // wrapper
+    setPartialBottom() {
+      this._attrs = combineAttrs(this._attrs, { class: "cm-wrapper-partial-bottom" });
     }
     isBlock() {
       return true;
@@ -5555,13 +5562,10 @@
       return side < 0 ? this.children[0].covers(-1) : this.lastChild.covers(1);
     }
     get domAttrs() {
-      return this.wrapper.attributes;
+      return this._attrs;
     }
-    static of(wrapper, dom) {
-      let tile = new _BlockWrapperTile(dom || document.createElement(wrapper.tagName), wrapper);
-      if (!dom)
-        tile.flags |= 4;
-      return tile;
+    static of(wrapper, partialTop, dom) {
+      return new _BlockWrapperTile(dom || document.createElement(wrapper.tagName), wrapper, partialTop);
     }
   };
   var LineTile = class _LineTile extends CompositeTile {
@@ -5865,12 +5869,18 @@
       return this.parents.length ? this.parents[0].tile : this.tile;
     }
   };
-  var OpenWrapper = class {
+  var ActiveWrapper = class {
     constructor(from2, to, wrapper, rank) {
       this.from = from2;
       this.to = to;
       this.wrapper = wrapper;
       this.rank = rank;
+    }
+  };
+  var OpenWrapper = class {
+    constructor(tile, to) {
+      this.tile = tile;
+      this.to = to;
     }
   };
   var TileBuilder = class {
@@ -5882,8 +5892,10 @@
       this.lastBlock = null;
       this.afterWidget = null;
       this.pos = 0;
-      this.wrappers = [];
+      this.activeWrappers = [];
       this.wrapperPos = 0;
+      this.openWrappers = [];
+      this.lastGapEnd = 0;
     }
     addText(text, marks2, openStart, tile) {
       var _a2;
@@ -5970,7 +5982,14 @@
       this.afterWidget = null;
     }
     addBlockWidget(widget) {
-      this.getBlockPos().append(widget);
+      if (widget.widget instanceof BlockGapWidget) {
+        while (this.openWrappers.length)
+          this.openWrappers.pop().tile.setPartialBottom();
+        this.root.append(widget);
+        this.lastGapEnd = this.pos;
+      } else {
+        this.getBlockPos().append(widget);
+      }
       this.pos += widget.length;
       this.lastBlock = widget;
       this.endLine();
@@ -6043,39 +6062,47 @@
         this.curLine = this.afterWidget = null;
       }
     }
-    updateBlockWrappers() {
+    updateActiveWrappers() {
+      let active = this.activeWrappers;
       if (this.wrapperPos > this.pos + 1e4) {
         this.blockWrappers.goto(this.pos);
-        this.wrappers.length = 0;
+        active.length = 0;
       }
-      for (let i2 = this.wrappers.length - 1; i2 >= 0; i2--)
-        if (this.wrappers[i2].to < this.pos)
-          this.wrappers.splice(i2, 1);
+      for (let i2 = active.length - 1; i2 >= 0; i2--)
+        if (active[i2].to < this.pos)
+          active.splice(i2, 1);
       for (let cur = this.blockWrappers; cur.value && cur.from <= this.pos; cur.next())
         if (cur.to >= this.pos) {
           let rank = cur.rank * 102 + cur.value.rank;
-          let wrap = new OpenWrapper(cur.from, cur.to, cur.value, rank), i2 = this.wrappers.length;
-          while (i2 > 0 && (this.wrappers[i2 - 1].rank - wrap.rank || this.wrappers[i2 - 1].to - wrap.to) < 0)
+          let wrap = new ActiveWrapper(cur.from, cur.to, cur.value, rank), i2 = active.length;
+          while (i2 > 0 && (active[i2 - 1].rank - wrap.rank || active[i2 - 1].to - wrap.to) < 0)
             i2--;
-          this.wrappers.splice(i2, 0, wrap);
+          active.splice(i2, 0, wrap);
         }
       this.wrapperPos = this.pos;
     }
-    getBlockPos() {
-      var _a2;
-      this.updateBlockWrappers();
-      let parent = this.root;
-      for (let wrap of this.wrappers) {
-        let last2 = parent.lastChild;
-        if (wrap.from < this.pos && last2 instanceof BlockWrapperTile && last2.wrapper.eq(wrap.wrapper)) {
-          parent = last2;
+    updateOpenWrappers() {
+      while (this.openWrappers.length > this.activeWrappers.length)
+        this.openWrappers.pop();
+      let base2 = this.root;
+      for (let i2 = 0, matching = true; i2 < this.activeWrappers.length; i2++) {
+        let active = this.activeWrappers[i2], open = matching && i2 < this.openWrappers.length ? this.openWrappers[i2] : null;
+        if (open && open.to >= this.pos && open.tile.wrapper.eq(active.wrapper)) {
+          base2 = this.openWrappers[i2].tile;
         } else {
-          let tile = BlockWrapperTile.of(wrap.wrapper, (_a2 = this.cache.find(BlockWrapperTile, (t2) => t2.wrapper.eq(wrap.wrapper))) === null || _a2 === void 0 ? void 0 : _a2.dom);
-          parent.append(tile);
-          parent = tile;
+          let cached = this.cache.find(BlockWrapperTile, (t2) => t2.wrapper.eq(active.wrapper));
+          let tile = BlockWrapperTile.of(active.wrapper, active.from < this.lastGapEnd, cached === null || cached === void 0 ? void 0 : cached.dom);
+          this.openWrappers[i2] = new OpenWrapper(tile, active.to);
+          base2.append(tile);
+          base2 = tile;
+          matching = false;
         }
       }
-      return parent;
+      return base2;
+    }
+    getBlockPos() {
+      this.updateActiveWrappers();
+      return this.updateOpenWrappers();
     }
     blockPosCovered() {
       let last2 = this.lastBlock;
@@ -6525,6 +6552,34 @@
       return true;
     }
   }();
+  var BlockGapWidget = class extends WidgetType {
+    constructor(height) {
+      super();
+      this.height = height;
+    }
+    toDOM() {
+      let elt = document.createElement("div");
+      elt.className = "cm-gap";
+      this.updateDOM(elt);
+      return elt;
+    }
+    eq(other) {
+      return other.height == this.height;
+    }
+    updateDOM(elt) {
+      elt.style.height = this.height + "px";
+      return true;
+    }
+    get editable() {
+      return true;
+    }
+    get estimatedHeight() {
+      return this.height;
+    }
+    ignoreEvent() {
+      return false;
+    }
+  };
   var DocView = class {
     constructor(view) {
       this.view = view;
@@ -6638,7 +6693,7 @@
     }
     // Sync the DOM selection to this.state.selection
     updateSelection(mustRead = false, fromPointer = false) {
-      let { view } = this;
+      let { view } = this, main = view.state.selection.main;
       if (mustRead || !view.observer.selectionRange.focusNode)
         view.observer.readSelectionRange();
       let { dom } = this.tile;
@@ -6652,7 +6707,7 @@
       }
       let force = this.forceSelection;
       this.forceSelection = false;
-      let main = view.state.selection.main, anchor, head;
+      let anchor, head;
       if (main.empty) {
         head = anchor = this.inlineDOMNearPos(main.anchor, main.assoc || 1);
       } else {
@@ -6874,9 +6929,6 @@
       }
       return scan(tile, offset);
     }
-    // Returns an array of line heights in the given range, possibly
-    // prefixed by a negative number indicating the extra space above
-    // the line.
     measureVisibleLineHeights(viewport) {
       let result = [], { from: from2, to } = viewport;
       let contentWidth = this.view.contentDOM.clientWidth;
@@ -6926,6 +6978,9 @@
       let { tile } = this.tile.resolveBlock(pos, 1);
       return getComputedStyle(tile.dom).direction == "rtl" ? Direction.RTL : Direction.LTR;
     }
+    // Returns an array of line heights in the given range, possibly
+    // prefixed by a negative number indicating the extra space above
+    // the line.
     measureTextSize() {
       let lineMeasure = this.tile.blockTiles((tile) => {
         if (tile.isLine() && tile.children.length && tile.length <= 20) {
@@ -7160,34 +7215,6 @@
       });
     return touched;
   }
-  var BlockGapWidget = class extends WidgetType {
-    constructor(height) {
-      super();
-      this.height = height;
-    }
-    toDOM() {
-      let elt = document.createElement("div");
-      elt.className = "cm-gap";
-      this.updateDOM(elt);
-      return elt;
-    }
-    eq(other) {
-      return other.height == this.height;
-    }
-    updateDOM(elt) {
-      elt.style.height = this.height + "px";
-      return true;
-    }
-    get editable() {
-      return true;
-    }
-    get estimatedHeight() {
-      return this.height;
-    }
-    ignoreEvent() {
-      return false;
-    }
-  };
   function groupAt(state, pos, bias = 1) {
     let categorize = state.charCategorizer(pos);
     let line = state.doc.lineAt(pos), linePos = pos - line.from;
@@ -7569,6 +7596,7 @@
       this.text = "";
       this.afterBreak = true;
       this.lineSeparator = view.state.facet(EditorState.lineSeparator);
+      this.top = view.contentDOM;
     }
     append(text) {
       this.text += text;
@@ -7589,9 +7617,8 @@
             if (tile && !tile.parent)
               break;
             this.findPointAtEnd(cur);
-            if (tile ? tile.breakAfter : isBlockElement(cur) && !isEmptyToEnd(cur, end)) {
+            if ((tile ? tile.breakAfter : isBlockElement(cur)) && !this.isAtDocEnd(cur))
               this.lineBreak();
-            }
           } else if (next == end) {
             break;
           } else {
@@ -7623,7 +7650,7 @@
                 break;
               cur = child;
               continue;
-            } else if (tile ? tile.breakAfter : isBlockElement(cur) && !isEmptyToEnd(cur, end)) {
+            } else if (tile ? tile.breakAfter : isBlockElement(cur) && !this.isAtDocEnd(cur)) {
               this.lineBreak();
             }
           }
@@ -7674,6 +7701,29 @@
         if (isText(node) ? point.node == node : node.contains(point.node))
           point.pos = this.text.length + (isAtEnd(node, point.node, point.offset) ? length : 0);
     }
+    isAtDocEnd(node) {
+      let widgets;
+      scan: for (let cur = node; ; ) {
+        let next = cur.nextSibling;
+        while (!next) {
+          let parent = cur.parentNode;
+          if (!parent || parent == this.top)
+            break scan;
+          cur = parent;
+          next = cur.nextSibling;
+        }
+        let tile = Tile.get(next);
+        if (!(tile === null || tile === void 0 ? void 0 : tile.isWidget()))
+          return false;
+        if (tile)
+          (widgets || (widgets = [])).push(tile);
+        cur = next;
+      }
+      return !(widgets && widgets.some((w) => {
+        var _a2;
+        return (_a2 = w.overrideDOMText) === null || _a2 === void 0 ? void 0 : _a2.length;
+      }));
+    }
   };
   function isAtEnd(parent, node, offset) {
     for (; ; ) {
@@ -7684,23 +7734,6 @@
       offset = domIndex(node) + 1;
       node = node.parentNode;
     }
-  }
-  function isEmptyToEnd(node, end) {
-    let widgets;
-    for (let cur = node.nextSibling; cur && node != end; cur = cur.nextSibling) {
-      let tile = Tile.get(node);
-      if (!(tile === null || tile === void 0 ? void 0 : tile.isWidget()))
-        return false;
-      if (tile)
-        (widgets || (widgets = [])).push(tile);
-    }
-    if (widgets)
-      for (let w of widgets) {
-        let override = w.overrideDOMText;
-        if (override === null || override === void 0 ? void 0 : override.length)
-          return false;
-      }
-    return true;
   }
   var DOMPoint = class {
     constructor(node, offset) {
@@ -7735,7 +7768,7 @@
         if ((browser.ios || browser.chrome) && head != anchor && Math.min(head, anchor) <= curSel.main.from && Math.max(head, anchor) >= curSel.main.to && (vp.from > 0 || vp.to < view.state.doc.length)) {
           let from2 = Math.min(head, anchor), to = Math.max(head, anchor);
           let offFrom = vp.from - from2, offTo = vp.to - to;
-          if ((offFrom == 0 || offFrom == 1 || from2 == 0) && (offTo == 0 || offTo == -1 || to == view.state.doc.length)) {
+          if ((offFrom == 0 || offFrom == 1 || from2 == 0) && (offTo == 0 || offTo == -1 || to == view.state.doc.length) && !(anchor == curSel.main.anchor && !curSel.main.empty)) {
             head = 0;
             anchor = view.state.doc.length;
           }
@@ -8008,6 +8041,7 @@
       this.draggedContent = null;
       this.androidSelection = -1;
       this.androidSelectionNeedsFlush = false;
+      this.contentOffset = null;
       this.handleEvent = this.handleEvent.bind(this);
       this.notifiedFocused = view.hasFocus;
       if (browser.safari)
@@ -8095,6 +8129,32 @@
       this.pendingIOSKey = void 0;
       return dispatchKey(this.view.contentDOM, key.key, key.keyCode, key.mods);
     }
+    offsetContentBy(offset, scroller) {
+      if (this.contentOffset)
+        this.contentOffset.offset += offset;
+      else
+        this.contentOffset = { offset, scroller, timeout: 0 };
+      this.view.scrollDOM.style.setProperty("--scroll-offset", -offset + "px");
+      this.scheduleContentOffsetClear();
+    }
+    scheduleContentOffsetClear() {
+      if (this.contentOffset) {
+        this.view.win.clearTimeout(this.contentOffset.timeout);
+        this.contentOffset.timeout = this.view.win.setTimeout(() => this.clearContentOffset(), 300);
+      }
+    }
+    clearContentOffset() {
+      let offset = this.contentOffset;
+      if (offset) {
+        this.contentOffset = null;
+        this.view.win.clearTimeout(offset.timeout);
+        this.view.scrollDOM.style.removeProperty("--scroll-offset");
+        if (offset.scroller)
+          offset.scroller.scrollTop += offset.offset;
+        else
+          this.view.win.scrollBy(0, offset.offset);
+      }
+    }
     ignoreDuringComposition(event) {
       if (!/^key/.test(event.type) || event.synthetic)
         return false;
@@ -8123,13 +8183,8 @@
     destroy() {
       if (this.mouseSelection)
         this.mouseSelection.destroy();
-    }
-    selectionchange() {
-      if (this.androidSelection > -1)
-        this.scheduleAndroidSelectionEnd();
-    }
-    startAndroidSelection() {
-      this.scheduleAndroidSelectionEnd();
+      if (this.contentOffset)
+        this.view.win.clearTimeout(this.contentOffset.timeout);
     }
     scheduleAndroidSelectionEnd() {
       this.view.win.clearTimeout(this.androidSelection);
@@ -8393,8 +8448,11 @@
     let iState = view.inputState;
     iState.lastScrollTop = view.scrollDOM.scrollTop;
     iState.lastScrollLeft = view.scrollDOM.scrollLeft;
-    if (browser.ios && !iState.touchActive)
-      iState.lastIOSMomentumScroll = Date.now();
+    if (browser.ios) {
+      if (!iState.touchActive)
+        iState.lastIOSMomentumScroll = Date.now();
+      view.inputState.scheduleContentOffsetClear();
+    }
   };
   observers.wheel = observers.mousewheel = (view) => {
     view.inputState.lastWheelEvent = Date.now();
@@ -8420,8 +8478,6 @@
   };
   observers.touchend = observers.touchcancel = (view, e) => {
     view.inputState.touchActive = false;
-    if (browser.chrome && browser.android && e.type == "touchcancel")
-      view.inputState.startAndroidSelection();
   };
   handlers.mousedown = (view, event) => {
     view.observer.flush();
@@ -8435,10 +8491,10 @@
     }
     if (!style && event.button == 0)
       style = basicMouseSelection(view, event);
+    let { hasFocus } = view;
     if (style) {
-      let mustFocus = !view.hasFocus;
-      view.inputState.startMouseSelection(new MouseSelection(view, event, style, mustFocus));
-      if (mustFocus)
+      view.inputState.startMouseSelection(new MouseSelection(view, event, style, !hasFocus));
+      if (!hasFocus)
         view.observer.ignore(() => {
           focusPreventScroll(view.contentDOM);
           let active = view.root.activeElement;
@@ -8451,6 +8507,8 @@
         return mouseSel.dragging === false;
       }
     } else {
+      if (!hasFocus && event.button == 2 && !view.state.selection.main.empty)
+        view.focus();
       view.inputState.setSelectionOrigin("select.pointer");
     }
     return false;
@@ -8854,22 +8912,13 @@
     }
   };
   var MeasuredHeights = class {
-    constructor(from2, heights, gaps) {
+    constructor(from2, heights) {
       this.from = from2;
       this.heights = heights;
-      this.gaps = gaps;
       this.index = 0;
     }
     get more() {
       return this.index < this.heights.length;
-    }
-    hasGap(from2, to) {
-      if (this.gaps) {
-        for (let g of this.gaps)
-          if (g.from < to && g.to > from2)
-            return true;
-      }
-      return false;
     }
   };
   var BlockInfo = class _BlockInfo {
@@ -9113,13 +9162,9 @@
       }
     }
     updateHeight(oracle, offset = 0, force = false, measured) {
-      let estimate = force || this.outdated;
       if (measured && measured.from <= offset && measured.more) {
         this.setMeasuredHeight(measured);
-        if (measured.hasGap(offset, offset + this.length))
-          estimate = true;
-      }
-      if (estimate) {
+      } else if (force || this.outdated) {
         this.spaceAbove = 0;
         this.setHeight(Math.max(this.widgetHeight, oracle.heightForLine(this.length - this.collapsed)) + this.breaks * oracle.lineHeight);
       }
@@ -9784,8 +9829,7 @@
         clearHeightChangeFlag();
         for (let vp of this.viewports) {
           let heights = vp.from == this.viewport.from ? lineHeights : view.docView.measureVisibleLineHeights(vp);
-          let wrapGaps = this.lineGaps.length && this.heightOracle.lineWrapping ? this.lineGaps : null;
-          this.heightMap = (refresh ? HeightMap.empty().applyChanges(this.stateDeco, Text.empty, this.heightOracle, [new ChangedRange(0, 0, 0, view.state.doc.length)]) : this.heightMap).updateHeight(oracle, 0, refresh, new MeasuredHeights(vp.from, heights, wrapGaps));
+          this.heightMap = (refresh ? HeightMap.empty().applyChanges(this.stateDeco, Text.empty, this.heightOracle, [new ChangedRange(0, 0, 0, view.state.doc.length)]) : this.heightMap).updateHeight(oracle, 0, refresh, new MeasuredHeights(vp.from, heights));
         }
         if (heightChangeFlag)
           result |= 2;
@@ -9802,7 +9846,7 @@
       if (this.lineGaps.length || this.viewport.to - this.viewport.from > 2e3 << 1)
         this.updateLineGaps(this.ensureLineGaps(refresh ? [] : this.lineGaps, view));
       result |= this.computeVisibleRanges();
-      if (this.mustEnforceCursorAssoc) {
+      if (this.mustEnforceCursorAssoc && this.view.hasFocus) {
         this.mustEnforceCursorAssoc = false;
         view.docView.enforceCursorAssoc();
       }
@@ -9903,7 +9947,7 @@
             if (lineStart > from2)
               to = lineStart;
           }
-          let size = this.gapSize(line, from2, to, structure);
+          let size = this.gapSize(line, from2, to, structure, current);
           let displaySize = wrapping || size < 2e6 ? size : 2e6;
           gap = new LineGap(from2, to, size, displaySize);
         }
@@ -9967,10 +10011,16 @@
       }
       return gaps;
     }
-    gapSize(line, from2, to, structure) {
+    gapSize(line, from2, to, structure, current) {
       let fraction = findFraction(structure, to) - findFraction(structure, from2);
       if (this.heightOracle.lineWrapping) {
-        return line.height * fraction;
+        let { height, length } = line;
+        for (let gap of current)
+          if (gap.from >= line.from && gap.to <= line.to) {
+            height -= gap.size;
+            length -= gap.to - gap.from;
+          }
+        return height / length * line.length * fraction;
       } else {
         return structure.total * this.heightOracle.charWidth * fraction;
       }
@@ -10209,7 +10259,11 @@
       overflowX: "auto",
       position: "relative",
       zIndex: 0,
-      overflowAnchor: "none"
+      overflowAnchor: "none",
+      "--scroll-offset": "",
+      "& > *": {
+        transform: "translateY(var(--scroll-offset))"
+      }
     },
     ".cm-content": {
       margin: 0,
@@ -10241,6 +10295,14 @@
     ".cm-line": {
       display: "block",
       padding: "0 2px 0 6px"
+    },
+    ".cm-wrapper-partial-top": {
+      borderTopWidth: "0 !important",
+      paddingTop: "0 !important"
+    },
+    ".cm-wrapper-partial-bottom": {
+      borderBottomWidth: "0 !important",
+      paddingBottom: "0 !important"
     },
     ".cm-layer": {
       userSelect: "none",
@@ -10289,7 +10351,8 @@
     },
     ".cm-selectionHandle": {
       backgroundColor: "currentColor",
-      width: "1.5px"
+      width: "1.5px",
+      display: "none"
     },
     ".cm-selectionHandle-start::before, .cm-selectionHandle-end::before": {
       content: '""',
@@ -10306,6 +10369,9 @@
       position: "absolute"
     },
     "&.cm-focused > .cm-scroller > .cm-cursorLayer .cm-cursor": {
+      display: "block"
+    },
+    "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionHandle": {
       display: "block"
     },
     ".cm-iso": {
@@ -10530,6 +10596,7 @@
       this.onResize = this.onResize.bind(this);
       this.onPrint = this.onPrint.bind(this);
       this.onScroll = this.onScroll.bind(this);
+      this.onScrollEnd = this.onScrollEnd.bind(this);
       if (window.matchMedia)
         this.printQuery = window.matchMedia("print");
       if (typeof ResizeObserver == "function") {
@@ -10573,6 +10640,10 @@
         this.view.requestMeasure(this.editContext.measureReq);
       this.onScrollChanged(e);
     }
+    onScrollEnd(e) {
+      if (browser.ios)
+        this.view.inputState.clearContentOffset();
+    }
     onResize() {
       if (this.resizeTimeout < 0)
         this.resizeTimeout = setTimeout(() => {
@@ -10600,7 +10671,6 @@
     }
     onSelectionChange(event) {
       let wasChanged = this.selectionChanged;
-      this.view.inputState.selectionchange();
       if (!this.readSelectionRange() || this.delayedAndroidKey)
         return;
       let { view } = this, sel = this.selectionRange;
@@ -10665,10 +10735,14 @@
       if (i2 < this.scrollTargets.length && !changed)
         changed = this.scrollTargets.slice(0, i2);
       if (changed) {
-        for (let dom of this.scrollTargets)
+        for (let dom of this.scrollTargets) {
           dom.removeEventListener("scroll", this.onScroll);
-        for (let dom of this.scrollTargets = changed)
+          dom.removeEventListener("scrollend", this.onScrollEnd);
+        }
+        for (let dom of this.scrollTargets = changed) {
           dom.addEventListener("scroll", this.onScroll);
+          dom.addEventListener("scrollend", this.onScrollEnd);
+        }
       }
     }
     ignore(f) {
@@ -10813,6 +10887,8 @@
         return false;
       }
       let startState = this.view.state;
+      if (browser.android && browser.chrome && !domChange.domChanged && domChange.newSel && !domChange.newSel.main.eq(startState.selection.main) && (domChange.newSel.main.from == startState.selection.main.from || domChange.newSel.main.to == startState.selection.main.to))
+        this.view.inputState.scheduleAndroidSelectionEnd();
       let handled = applyDOMChange(this.view, domChange);
       if (this.view.state == startState && (domChange.domChanged || selChange))
         this.view.update([]);
@@ -10854,10 +10930,12 @@
       } else
         win.addEventListener("beforeprint", this.onPrint);
       win.addEventListener("scroll", this.onScroll);
+      win.addEventListener("scrollend", this.onScrollEnd);
       win.document.addEventListener("selectionchange", this.onSelectionChange);
     }
     removeWindowListeners(win) {
       win.removeEventListener("scroll", this.onScroll);
+      win.removeEventListener("scrollend", this.onScrollEnd);
       win.removeEventListener("resize", this.onResize);
       if (this.printQuery) {
         if (this.printQuery.removeEventListener)
@@ -10881,8 +10959,10 @@
       (_a2 = this.intersection) === null || _a2 === void 0 ? void 0 : _a2.disconnect();
       (_b = this.gapIntersection) === null || _b === void 0 ? void 0 : _b.disconnect();
       (_c = this.resizeScroll) === null || _c === void 0 ? void 0 : _c.disconnect();
-      for (let dom of this.scrollTargets)
+      for (let dom of this.scrollTargets) {
         dom.removeEventListener("scroll", this.onScroll);
+        dom.removeEventListener("scrollend", this.onScrollEnd);
+      }
       this.removeWindowListeners(this.win);
       clearTimeout(this.parentCheck);
       clearTimeout(this.resizeTimeout);
@@ -11355,6 +11435,7 @@
     [`dispatch`](https://codemirror.net/6/docs/ref/#view.EditorView.dispatch) instead.)
     */
     setState(newState) {
+      var _a2;
       if (this.updateState != 0)
         throw new Error("Calls to EditorView.setState are not allowed while an update is in progress");
       if (this.destroyed) {
@@ -11366,6 +11447,7 @@
       try {
         for (let plugin of this.plugins)
           plugin.destroy(this);
+        this.measureRequests = [];
         this.viewState = new ViewState(this, newState);
         this.plugins = newState.facet(viewPlugin).map((spec) => new PluginInstance(spec));
         this.pluginMap.clear();
@@ -11374,6 +11456,8 @@
         this.docView.destroy();
         this.docView = new DocView(this);
         this.inputState.ensureHandlers(this.plugins);
+        (_a2 = this.inputState.mouseSelection) === null || _a2 === void 0 ? void 0 : _a2.destroy();
+        this.inputState.draggedContent = null;
         this.mountStyles();
         this.updateAttrs();
         this.bidiCache = [];
@@ -11451,7 +11535,7 @@
           if (scrollAnchorHeight < 0) {
             if (isScrolledToBottom(scroll || this.win)) {
               scrollAnchorPos = -1;
-              scrollAnchorHeight = this.viewState.heightMap.height / this.viewState.scaleY;
+              scrollAnchorHeight = this.viewState.heightMap.height;
             } else {
               let block = this.viewState.scrollAnchorAt(scrollOffset);
               scrollAnchorPos = block.from;
@@ -11515,14 +11599,23 @@
               } else {
                 let newAnchorHeight = scrollAnchorPos < 0 ? this.viewState.heightMap.height : this.viewState.lineBlockAt(scrollAnchorPos).top;
                 let diff2 = newAnchorHeight / this.viewState.scaleY - scrollAnchorHeight / scrollScale;
-                if ((diff2 > 1 || diff2 < -1) && !(browser.ios && this.inputState.lastIOSMomentumScroll > Date.now() - 100) && (scroll == this.scrollDOM || this.hasFocus || Math.max(this.inputState.lastWheelEvent, this.inputState.lastTouchTime) > Date.now() - 100)) {
+                if ((diff2 > 1 || diff2 < -1) && (scroll == this.scrollDOM || this.hasFocus || Math.max(this.inputState.lastWheelEvent, this.inputState.lastTouchTime) > Date.now() - 100)) {
                   scrollOffset = scrollOffset + diff2;
-                  if (!scroll)
-                    this.win.scrollBy(0, diff2);
-                  else if (scrollAnchorPos < 0)
-                    scroll.scrollTop = scroll.scrollHeight;
-                  else
-                    scroll.scrollTop += diff2;
+                  if (browser.ios && this.inputState.lastIOSMomentumScroll > Date.now() - 100) {
+                    this.inputState.offsetContentBy(diff2, scroll);
+                  } else {
+                    if (scrollAnchorPos < 0) {
+                      if (!scroll)
+                        this.win.scrollTo(0, 1e9);
+                      else
+                        scroll.scrollTop = scroll.scrollHeight;
+                    } else {
+                      if (!scroll)
+                        this.win.scrollBy(0, diff2);
+                      else
+                        scroll.scrollTop += diff2;
+                    }
+                  }
                   scrollAnchorHeight = -1;
                   continue;
                 }

@@ -3684,7 +3684,7 @@ class SyncManager {
     }
   }
 
-  // Directory holding the BUNDLED rsync (the binary + its shared libs), shipped
+  // Directory holding the BUNDLED rsync (one file, needs only the C library), shipped
   // via electron-builder `extraResources` → <resources>/rsync. In dev it lives in
   // the repo at vendor/rsync. Returns null if not present.
   _bundledRsyncDir() {

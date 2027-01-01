@@ -14,7 +14,7 @@ GO=""
 if command -v go >/dev/null 2>&1; then
   GO="go"
 else
-  GOVER="go1.25.12"
+  GOVER="go1.27.5"
   CACHE="${TMPDIR:-/tmp}/amelie-go-toolchain"
   if [ ! -x "$CACHE/go/bin/go" ]; then
     echo "Go non trovato — scarico $GOVER (portabile, solo per il build)…"
