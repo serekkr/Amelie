@@ -1619,7 +1619,8 @@ function _onCmChange() {
   // 'input' event, which never fires under CM — drive it from the CM change instead.
   // Only while CM has focus, so a programmatic reload/setValue can't pop the list.
   try { if (_cmHandle && _cmHandle.hasFocus()) checkNoteLinkTrigger(); } catch (_) {}
-  if (typeof _cmLog === 'function' && _cmHandle) _cmLog('typed caret=' + _cmHandle.getSelection().from + ' scroll=' + Math.round(_cmHandle.getScrollTop()));
+  // Only with the log on: reading the scroll position here forced a layout at every key (01/01/2027).
+  if (_cmDebug && _cmHandle) _cmLog('typed caret=' + _cmHandle.getSelection().from + ' scroll=' + Math.round(_cmHandle.getScrollTop()));
   // Debounced, LIGHT only: word count. (Preview/split re-render and tab.content
   // materialization were O(document) and caused multi-second stalls on big pastes;
   // they aren't needed while editing in CM — autosave reads editor.value directly.)
@@ -13133,6 +13134,7 @@ function setupSettings() {
     }
     return false;
   };
+  followSwitch('cfg-sync-on', 'bksec-sync'); followSwitch('cfg-backup-remote-on', 'bksec-backup');
   $('cfg-backup-remote-on')?.addEventListener('change', () => _oneRemoteGuard('cfg-backup-remote-on'), true);
   $('cfg-sync-on')?.addEventListener('change', () => _oneRemoteGuard('cfg-sync-on'), true);
   // Gate: the Samba destination can't be switched on until its write test passed
@@ -16380,6 +16382,16 @@ function adoptRunningDestinationsOnce() {
 }
 // The switches are never locked (08/12/2026, second decision): keep them clickable and
 // repaint the dots, which go grey for an untested destination.
+// A card whose switch is off shows only its name and the switch (.sec-off). The switch is flipped
+// by hand and by code in several places (load, change of destination, clear): both are caught here.
+function followSwitch(id, cardId) {
+  const el = $(id), card = $(cardId); if (!el || !card) return;
+  const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked');
+  const paint = () => card.classList.toggle('sec-off', !own.get.call(el));
+  Object.defineProperty(el, 'checked', { configurable: true, get() { return own.get.call(el); }, set(v) { own.set.call(el, v); paint(); } });
+  el.addEventListener('input', paint); el.addEventListener('change', paint); paint();
+}
+
 function updateToggleLocks() {
   ['cfg-backup-remote-on', 'cfg-sync-on'].forEach(id => {
     const el = $(id); if (!el) return; el.disabled = false;

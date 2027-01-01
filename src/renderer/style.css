@@ -2869,18 +2869,18 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
    with a line between them — the heading already separates the two (serekkr, 07/12/2026). */
 #wstep-4 { margin-top: 0; padding-top: 0; border-top: none; }
 /* "Copie-conflitto" only matters while two-way sync is ON: show it only when the sync
-   toggle is checked (serekkr, 07/12/2026). Pure CSS on purpose — cfg-sync-on is set from
-   code in several places (load, destination switch, clear config) and :checked follows
-   all of them, the user's click included, with no JS to keep in step. */
-#bksec-sync:not(:has(#cfg-sync-on:checked)) #conflict-copies-row { display: none; }
+   toggle is checked (serekkr, 07/12/2026). .sec-off is kept by followSwitch() in app.js. NOT
+   :has(:checked), as it was: with it the browser restyled the whole page at every key typed
+   in a note, 30 ms each on the phone (01/01/2027). */
+#bksec-sync.sec-off #conflict-copies-row { display: none; }
 /* Sync or Backup switched off: only its name and its switch (serekkr 01/01/2027: "si devono
    vedere solo i toggle… se non sono attive possono fare confusione"). The card shrinks too,
    so the one beside it, when on, does not leave an empty box here. */
-#bksec-sync:not(:has(#cfg-sync-on:checked)) :is(#ssb-sync > :not(:first-child), #cfg-sync-folder),
-#bksec-backup:not(:has(#cfg-backup-remote-on:checked)) :is(#ssb-backup > :not(:first-child), #cfg-backup-folder) { display: none !important; }
-#bksec-sync:not(:has(#cfg-sync-on:checked)), #bksec-backup:not(:has(#cfg-backup-remote-on:checked)) { align-self: start; }
-#bksec-sync:not(:has(#cfg-sync-on:checked)) #ssb-sync > :first-child > :first-child,
-#bksec-backup:not(:has(#cfg-backup-remote-on:checked)) #ssb-backup > :first-child > :first-child { margin-bottom: 0 !important; }
+#bksec-sync.sec-off :is(#ssb-sync > :not(:first-child), #cfg-sync-folder),
+#bksec-backup.sec-off :is(#ssb-backup > :not(:first-child), #cfg-backup-folder) { display: none !important; }
+#bksec-sync.sec-off, #bksec-backup.sec-off { align-self: start; }
+#bksec-sync.sec-off #ssb-sync > :first-child > :first-child,
+#bksec-backup.sec-off #ssb-backup > :first-child > :first-child { margin-bottom: 0 !important; }
 .wstep-title {
   display: flex; align-items: center; gap: 9px;
   font-size: 12px; font-weight: 400; font-style: normal; font-family: var(--ui-font);
