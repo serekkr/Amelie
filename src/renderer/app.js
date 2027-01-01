@@ -768,7 +768,7 @@ function _renderTabPop() {
     const i = _tabInfo(tab), row = document.createElement('div');
     row.className = 'tab-row' + (tab === tabs[activeTabIdx] ? ' active' : '') + (k === _tabPopSel ? ' sel' : '') + (tab.isDirty ? ' unsaved' : '');
     const txt = document.createElement('div'); txt.className = 'tab-row-txt';
-    const nm = document.createElement('div'); nm.className = 'tab-row-name'; nm.textContent = i.name; nm.title = i.name; txt.append(nm);
+    const nm = document.createElement('div'); nm.className = 'tab-row-name'; nm.textContent = i.name; txt.append(nm);
     if (i.folder) { const f = document.createElement('div'); f.className = 'tab-row-folder'; f.textContent = i.folder; txt.append(f); }
     row.append(txt);
     if (i.ext) { const b = document.createElement('span'); b.className = 'tree-ext tab-ext'; b.textContent = i.ext; row.append(b); }
@@ -778,6 +778,10 @@ function _renderTabPop() {
     row.addEventListener('click', () => { hideTabPop(); switchTab(tabs.indexOf(tab)); });
     box.append(row);
   });
+  // The full name under the mouse only where the row cuts it: elsewhere it said again what is
+  // already readable, over the next row (serekkr 02/01/2027).
+  const cut = [...box.querySelectorAll('.tab-row-name, .tab-row-folder')].filter((e) => e.scrollWidth > e.clientWidth);
+  for (const e of cut) e.title = e.textContent;
   if (!found.length) { const n = document.createElement('div'); n.className = 'tab-row-none'; n.textContent = window.i18n.t('tab.none'); box.append(n); }
   box.scrollTop = at;
 }

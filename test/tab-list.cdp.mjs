@@ -35,6 +35,9 @@ try {
   await click(q('#tab-more-btn')); check('a click opens the list, ready to type', await shown('tab-list-pop') && await ev(`document.activeElement.id`) === 'tab-list-q'); await shot('tl1');
   let r = await rows(); check('every tab, full name and folder', r.length === total && r.some((x) => x[0] === 'Production servers 00' && x[1] === 'Work / Northwind'), r.slice(0, 3));
   check('two notes with one name are told apart', new Set(r.filter((x) => x[0] === 'Doppione').map((x) => x[1])).size === 2);
+  { const tip = `[...document.querySelectorAll('.tab-row-name, .tab-row-folder')].map((e) => [e.scrollWidth > e.clientWidth, e.title || e.getAttribute('data-tip') || '', e.textContent])`; const t0 = await js(tip);
+    check('a name that can be read whole has no tooltip', t0.length > 20 && t0.every((x) => x[0] || !x[1]), t0.filter((x) => !x[0] && x[1]).slice(0, 3));
+    const old = await ev(`(() => { const t = tabs[1]; const o = t.name; t.name = 'Un nome di nota davvero molto lungo che nella riga non entra tutto intero'; _renderTabPop(); return o; })()`); const t1 = (await js(tip)).filter((x) => x[0]); check('a cut one shows it whole', t1.length >= 1 && t1.every((x) => x[1] === x[2]), t1); await ev(`tabs[1].name = ${JSON.stringify(old)}; _renderTabPop();`); }
   check('the list stays inside the window', await ev(`(() => { const b = ${q('#tab-list-pop')}.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; })()`));
   await send('Input.insertText', { text: 'backup' }); await sleep(250); r = await rows(); check('typing narrows it', r.length === 5 && r.every((x) => /Backup/.test(x[0])), r); await shot('tl2');
   await key('ArrowDown'); await key('Enter'); await sleep(400); check('arrow + Enter goes there and closes the list', /Backup plan 06/.test(await active()) && !await shown('tab-list-pop'), await active());
