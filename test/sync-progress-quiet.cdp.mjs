@@ -127,7 +127,7 @@ await session(9451, async (ev) => {
     await ev(`(_busyToast('lavoro…'), 1)`); await sleep(300);
     let b = await ev(boxes); check(`${op}: pressed → one box`, one(b), JSON.stringify(b));
     await ev(send({ op, phase: 'transfer', done: 1, total: 2, action: 'upload', file: 'notes/a.md', manual: true })); await sleep(300);
-    b = await ev(boxes); check(`${op}: files moving → only the progress line`, one(b) && /1\/2/.test(b[1]), JSON.stringify(b));
+    b = await ev(boxes); check(`${op}: files moving → the same small box says so`, one(b) && /1\/2/.test(b[0]), JSON.stringify(b));
     await ev(send({ op, final: true, total: 2 })); await ev(`(_askedRuns--, showToast('esito'), 1)`); await sleep(300);
     b = await ev(boxes); check(`${op}: finished → only the result`, one(b) && b[0] === 'esito', JSON.stringify(b));
     await ev(`hideToast()`); await sleep(300);

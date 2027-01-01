@@ -5187,12 +5187,17 @@ function showConfirmModal(message, list = '') {
 // not flash it, so "reading the server" only appears if it takes over a second,
 // and a run that moved nothing ends silently.
 let _syncProgressTimer = null, _syncProgressOp = null;
-// One box at a time for a sync or backup started from the toolbar (serekkr 01/01/2027: "non ha
-// senso averne 2 una sopra l'altra"). "Syncing…" gives way to this line as soon as it shows, and
-// this line leaves without its "done": the toast with the result says it.
+// A sync or backup started from the toolbar has ONE box, the small one, and only its words change:
+// "Syncing…", the files going by, the result. This line used to come up with it, then in its
+// place, and either way one box was seen over another (serekkr 01/01/2027).
 let _askedRuns = 0;
-function _busyToast(msg) { _askedRuns++; showToast(msg); $('amelie-toast').dataset.busy = '1'; }
+function _busyToast(msg) {
+  _askedRuns++;
+  clearTimeout(_syncProgressTimer); $('sync-progress').style.display = 'none'; _syncProgressOp = null;
+  showToast(msg, 0); $('amelie-toast').dataset.busy = '1';
+}
 function _busyOver() { setTimeout(() => { _askedRuns--; }, 3000); }   // the pass's last event can come after its answer
+function _busyHide() { if ($('amelie-toast')?.dataset.busy) hideToast(); }   // no result to show: the bell has it
 function renderSyncProgress(p) {
   const box = $('sync-progress');
   if (!box || !p) return;
@@ -5205,6 +5210,7 @@ function renderSyncProgress(p) {
   // every change of this panel; it is a no-op while no toast is up.
   const reflowToast = () => { try { const t = $('amelie-toast'); if (t && t.classList.contains('shown')) _toastPlace(t); } catch (_) {} };
   const show = (text, file, frac, cls) => {
+    if (_askedRuns) { const b = $('amelie-toast'); if (b && (b.dataset.busy || !b.classList.contains('shown'))) { showToast(text, 0); b.dataset.busy = '1'; } return; }
     clearTimeout(_syncProgressTimer); _syncProgressTimer = null;
     box.className = cls || '';
     $('sync-progress-text').textContent = text;
@@ -5213,7 +5219,6 @@ function renderSyncProgress(p) {
     $('sync-progress-file').textContent = file ? '\u200E' + file + '\u200E' : '';
     $('sync-progress-fill').style.width = frac == null ? '' : Math.round(frac * 100) + '%';
     box.style.display = 'flex';
-    if ($('amelie-toast')?.dataset.busy) hideToast();
     reflowToast();
   };
   const hide = (afterMs) => {
@@ -5222,13 +5227,15 @@ function renderSyncProgress(p) {
   };
   const head = p.op === 'backup' ? t('sync.progress_backup') : t('sync.progress_sync');
   if (p.final) {
+    if (_askedRuns) return;   // the button's own answer follows
     if (p.op !== _syncProgressOp && box.style.display === 'none') return;   // nothing was shown
-    if (p.error || !p.total || _askedRuns) { hide(0); return; }
+    if (p.error || !p.total) { hide(0); return; }
     show(t(p.op === 'backup' ? 'sync.progress_done_backup' : 'sync.progress_done_sync'), '', 1, 'done');
     hide(2500);
     return;
   }
-  _syncProgressOp = p.op;
+  if (!_askedRuns) _syncProgressOp = p.op;
+  if (_askedRuns && p.phase === 'listing') return;   // "Syncing…" is up already
   if (p.phase === 'listing') {
     // Reading the server is shown only for a sync you asked for, and only if it is
     // still at it a second later. The automatic pass every 30 s reads a thousand
@@ -17080,7 +17087,7 @@ function setupSync() {
     const dot = $('backup-status');
     if (dot) dot.className = 'sync-syncing';
     _busyToast(window.i18n.t('toast.backup_running'));
-    let result; try { result = await window.inkwell.triggerBackup(); } finally { _busyOver(); }
+    let result; try { result = await window.inkwell.triggerBackup(); } catch (e) { _busyHide(); throw e; } finally { _busyOver(); }
     if (result && result.empty) {
       // Empty vault: nothing was written, and it is not a failure either.
       if (dot) dot.className = 'sync-idle';
@@ -17108,6 +17115,7 @@ function setupSync() {
       showToast(window.i18n.t('toast.no_backup_format'));
     } else {
       // No red flash on the icon — logSyncEventNotif files the failure in the bell.
+      _busyHide();
       if (dot) dot.className = 'sync-idle';
     }
     if (dot) setTimeout(() => dot.className = 'sync-idle', 4000);
@@ -17116,7 +17124,7 @@ function setupSync() {
   $('btn-sync').addEventListener('click', async () => {
     syncStatusDot.className = 'sync-syncing';
     _busyToast(window.i18n.t('toast.syncing'));
-    let result; try { result = await window.inkwell.triggerTwoway(); } finally { _busyOver(); }
+    let result; try { result = await window.inkwell.triggerTwoway(); } catch (e) { _busyHide(); throw e; } finally { _busyOver(); }
     await loadTree(); // Refresh tree after sync
     if (result.empty) {
       syncStatusDot.className = 'sync-idle';
@@ -17130,6 +17138,7 @@ function setupSync() {
       showToast(_fmtSyncResult(r2), 6000);
     } else {
       // No error flash on the icon — logSyncEventNotif files the failure in the bell.
+      _busyHide();
       syncStatusDot.className = 'sync-idle';
     }
     setTimeout(() => syncStatusDot.className = 'sync-idle', 4000);
