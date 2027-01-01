@@ -1570,6 +1570,11 @@ kbd {
    letters, and three of them in a row stay legible on their own, so the patch now
    costs more than it buys. If a future default font has a cramped backtick, this is
    the trick — one glyph, applied to BOTH editing layers so the advance matches. */
+/* Unlock field, still empty: the five sample stars stay in the middle, and the caret stands BEFORE
+   them (centred text put it among them, serekkr 01/01/2027). 2.5 = half of five stars, each one
+   --star wide plus its 3px of letter-spacing. Typed text is centred as before. */
+#unlock-pass { --star: .6em; }
+#unlock-pass:placeholder-shown { text-align: left !important; text-indent: 0 !important; padding-left: calc(50% - 2.5 * (var(--star) + 3px)) !important; padding-right: 0 !important; }
 /* AmelieMask: every glyph is an asterisk. Applied to the unlock passphrase
    field so the typed password shows as *** (the user wants stars, not the OS
    bullets). The field stays type=text so .value keeps the real text; the eye
