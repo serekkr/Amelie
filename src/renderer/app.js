@@ -16603,7 +16603,7 @@ async function _saveSettingsNow() {
 // Human-readable two-way sync result: "✓ Sincronizzato — 105 file inviati, 0
 // ricevuti" (with up/down counts). Falls back to a plain OK when no counts.
 // One line for what a sync moved, the same on Linux and Android (serekkr 09/12/2026):
-// "↑0 up · ↓11 dl · ✗3 del · ⚠1 conflitto", short and alike in every language so that it stays
+// "↑0 up · ↓11 down · ✗3 del · ⚠1 conflitto", short and alike in every language so that it stays
 // on one line (serekkr 01/01/2027). Uploaded and downloaded
 // always show, even at 0; removed and conflicts only when there are some.
 function _syncCountsLine(up, down, del, conflict) {
@@ -21365,6 +21365,9 @@ function showToast(msg, duration = 2800) {
   } else {
     _toastPlace(toast);
   }
+  // In the sidebar a message a few pixels too long is set a touch tighter, to stay on one line.
+  toast.classList.remove('tight');
+  if (toast.classList.contains('in-sidebar') && toast.clientHeight > 40) toast.classList.add('tight');
   requestAnimationFrame(() => toast.classList.add('shown'));
   clearTimeout(toast._t);
   // duration <= 0 (or non-finite) → sticky: stays until replaced or hideToast().

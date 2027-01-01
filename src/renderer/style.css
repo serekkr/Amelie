@@ -2270,6 +2270,7 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
   white-space: normal; overflow-wrap: anywhere; text-align: left;
 }
 #amelie-toast.in-sidebar.shown { transform: translateY(0); }
+#amelie-toast.in-sidebar.tight { padding-left: 9px; padding-right: 9px; font-size: 12px; }
 /* Over the tree it lifts off the rows with a soft dark halo at its edges only.
    (v1.0.113 faded the whole bottom of the sidebar to black behind it: "troppo
    brutto" — rejected 2026-09-30.) */
