@@ -1,4 +1,4 @@
-// "Open in terminal": a real shell, in the folder of the note, in a panel under the notes.
+// "Open terminal": a real shell, in the folder of the note, in a panel under the notes.
 // Drives the real app: the real menu, real keys, a real shell. Also checks that the page
 // showing the notes has no way to type into that shell.
 //
