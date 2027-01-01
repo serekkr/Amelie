@@ -16603,7 +16603,8 @@ async function _saveSettingsNow() {
 // Human-readable two-way sync result: "✓ Sincronizzato — 105 file inviati, 0
 // ricevuti" (with up/down counts). Falls back to a plain OK when no counts.
 // One line for what a sync moved, the same on Linux and Android (serekkr 09/12/2026):
-// "↑0 caricati · ↓11 scaricati · ✗3 eliminati · ⚠1 conflitto". Uploaded and downloaded
+// "↑0 up · ↓11 dl · ✗3 del · ⚠1 conflitto", short and alike in every language so that it stays
+// on one line (serekkr 01/01/2027). Uploaded and downloaded
 // always show, even at 0; removed and conflicts only when there are some.
 function _syncCountsLine(up, down, del, conflict) {
   const t = window.i18n.t;
@@ -16620,7 +16621,7 @@ function _fmtSyncResult(r) {
   if (up === null && dn === null) return '✓ ' + window.i18n.t('toast.sync_ok');
   // A conflict or a removal is never hidden behind "no changes".
   if (!up && !dn && !del && !cf) return '✓ ' + window.i18n.t('toast.sync_nochange');
-  return '✓ ' + window.i18n.t('toast.sync_done') + ' · ' + _syncCountsLine(up, dn, del, cf);
+  return '✓ ' + (del || cf ? '' : window.i18n.t('sync.progress_sync') + ' · ') + _syncCountsLine(up, dn, del, cf);   // one line: no room for the word as well
 }
 
 // Mirrors updateWgConfiguredView (Backup) but for the Sync tab. Shows the

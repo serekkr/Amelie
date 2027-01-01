@@ -89,6 +89,10 @@ await session(9451, async (ev) => {
   await sleep(3200);
   check('a new automatic pass does not keep the "done" line up', (await ev(shown)) === false, await ev(text));
 
+  // Every message on one line, in every language, at the sidebar's usual width.
+  const two = await ev(`(() => { const bad = []; for (const l of ['it','en','de','es','fr','pl','ro']) { window.i18n.applyLanguage(l); const T = window.i18n.t;
+    for (const m of [_fmtSyncResult({ uploaded: 300, downloaded: 120, deleted: 12 }), _fmtSyncResult({ uploaded: 0, downloaded: 0 }), T('toast.syncing'), T('toast.backup_running'), '↑ ' + T('sync.progress_sync') + ' 187/301 · ' + T('sync.progress_left', { n: 114 })]) { showToast(m); const b = document.getElementById('amelie-toast'); if (b.clientHeight > 40) bad.push([l, m, b.clientHeight, b.clientWidth]); } } window.i18n.applyLanguage('en'); hideToast(); return bad; })()`);
+  check('the messages stay on one line in the 7 languages', Array.isArray(two) && !two.length, JSON.stringify(two)); await sleep(400);
   check('there is no second box', (await ev(`document.getElementById('sync-progress') === null`)) === true);
   // Another message is left to finish; the count comes back with the next file.
   await ev(`showToast('altro', 900)`); await sleep(100); await ev(send({ op: 'twoway', phase: 'transfer', done: 1, total: 3, action: 'download', file: 'notes/x.md' }));
