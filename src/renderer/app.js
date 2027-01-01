@@ -821,7 +821,6 @@ function setupTabPop() {
     else return;
     e.preventDefault(); e.stopPropagation();
   });
-  $('tab-list-others').addEventListener('click', () => { hideTabPop(); closeOtherTabs(tabs[activeTabIdx]); });
   // The wheel over the strip runs along it.
   // By whole tabs; a touchpad's small steps add up until they make one.
   let run = 0;
