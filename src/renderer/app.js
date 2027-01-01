@@ -718,14 +718,16 @@ let _tabFirst = 0;      // the first tab in view, when they do not all fit
 let _tabW = 0;          // width of each tab then, in whole pixels; 0 = they all fit
 const TAB_MIN_W = 120;   // min-width of .note-tab
 /** When the tabs do not all fit, the strip shows WHOLE tabs only (one was cut down to its "…",
-    serekkr 31/12/2026) and keeps #tab-drag-space free: tabs are no-drag, so a full strip
-    left nothing to move the window by. */
+    serekkr 31/12/2026). `tabs-end`: they reach the end of the strip. The window is moved by
+    the room in #titlebar-actions: tabs are no-drag. */
 function updateTabMore() {
   const list = $('tab-list'), btn = $('tab-more-btn'), bar = $('tab-bar');
   if (!list || !btn || !bar) return;
   btn.style.display = 'none';   // measured without the button, or it would flicker on the edge
   bar.classList.remove('tabs-full'); list.style.width = '';
-  if (list.scrollWidth <= list.clientWidth + 1) { _tabW = _tabFirst = 0; hideTabPop(); return; }
+  const fits = list.scrollWidth <= list.clientWidth + 1, last = list.lastElementChild;
+  bar.classList.toggle('tabs-end', !fits || (!!last && last.getBoundingClientRect().right > list.getBoundingClientRect().right - 8));
+  if (fits) { _tabW = _tabFirst = 0; hideTabPop(); return; }
   btn.style.display = ''; $('tab-more-n').textContent = tabs.length;
   const room = list.clientWidth, k = Math.max(1, Math.floor(room / TAB_MIN_W));
   _tabW = Math.max(TAB_MIN_W, Math.floor(room / k));

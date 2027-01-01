@@ -44,7 +44,8 @@ xtest.fake_input(d, X.ButtonRelease, 1); d.sync(); time.sleep(.12)`, String(Math
     }
     for (const [k, i] of [['the end', 23], ['the start', 0]]) {
       await ev(`switchTab(${i})`); await sleep(250); const g = await geo();
-      check(`${w}px, at ${k}: the space after the tabs drags the window`, g.gap[2] >= 40 && await heard((g.gap[0] + g.gap[1]) / 2, 19) === false, g.gap);
+      check(`${w}px, at ${k}: the room before the window buttons drags the window`, g.gear[1] - 24 > g.gear[0] && await heard(g.gear[1] - 24, 19) === false, g.gear);
+      check(`${w}px, at ${k}: no hole between the tabs and their number`, await ev(`document.getElementById('tab-more-btn').getBoundingClientRect().left - document.getElementById('tab-list').getBoundingClientRect().right`) <= 20, g.gap);
       check(`${w}px, at ${k}: so does the band by the gear, and the tabs still take clicks`, await heard(g.gear[0] + 3, 19) === false && await heard(g.vis[0][0] + 30, 19) === true, g.gear);
     }
   }
@@ -54,10 +55,13 @@ xtest.fake_input(d, X.ButtonRelease, 1); d.sync(); time.sleep(.12)`, String(Math
   const first = g.vis[0]; await ev(`renderTabBar()`); g = await geo(); check('redrawing does not move them', g.vis[0][0] === first[0] && g.cut === 0, [first, g.vis[0]]);
   if (process.env.SHOTS) fs.writeFileSync(`${process.env.SHOTS}/tabdrag.png`, Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
   // tabs that fill the strip without overflowing: their edge used to touch the divider before the +
-  const edge = []; for (let k = 12; k > 3; k--) { await ev(`(async () => { while (tabs.length > ${k}) await closeTab(tabs.length - 1); })()`); await sleep(120);
-    edge.push(await ev(`[tabs.length, document.querySelector('#tab-bar .titlebar-sep').getBoundingClientRect().left - Math.min(document.getElementById('tab-list').getBoundingClientRect().right, document.getElementById('tab-list').lastChild.getBoundingClientRect().right)].map(Math.round)`));
+  const edge = []; for (let k = 12; k > 2; k--) { await ev(`(async () => { while (tabs.length > ${k}) await closeTab(tabs.length - 1); })()`); await sleep(120);
+    edge.push(await ev(`(() => { const s = document.querySelector('#tab-bar .titlebar-sep'), L = document.getElementById('tab-list').getBoundingClientRect(); return [tabs.length, Math.round(s.getBoundingClientRect().left - Math.min(L.right, document.getElementById('tab-list').lastChild.getBoundingClientRect().right)), getComputedStyle(s).visibility]; })()`));
     if (k === 5 && process.env.SHOTS) fs.writeFileSync(`${process.env.SHOTS}/cinque.png`, Buffer.from((await send('Page.captureScreenshot')).data, 'base64')); }
-  check('from 12 tabs down to 4: always free bar between the last tab and the divider', edge.every((e) => e[1] >= 40), edge);
+  check('from 12 tabs down to 3: never two lines side by side before the +', edge.every((e) => e[2] === 'hidden' ? e[1] < 9 : e[1] >= 8) && new Set(edge.map((e) => e[2])).size === 2, edge);
+  { const sep = () => ev(`getComputedStyle(document.querySelector('#tab-bar .titlebar-sep')).visibility`), wide = await sep(); await ev(`window.resizeTo(900, 720)`); await sleep(500); const small = await sep(); await ev(`window.resizeTo(1310, 860)`); await sleep(500);
+    check('making the window smaller and larger again keeps that right', wide === 'visible' && small === 'hidden' && await sep() === 'visible', [wide, small]); }
+  g = await geo(); check('with few tabs the same room drags', await heard(g.gear[1] - 24, 19) === false, g.gear);
   await ev(`(async () => { while (tabs.length > 3) await closeTab(tabs.length - 1); })()`); await sleep(300);
   g = await ev(`(() => { const l = document.getElementById('tab-list').getBoundingClientRect(), e = document.getElementById('tab-list').lastChild.getBoundingClientRect(); return [e.width, e.right, l.right]; })()`);
   check('few tabs: 200px each again, and the empty stretch drags', Math.round(g[0]) === 200 && await heard((g[1] + g[2]) / 2, 19) === false, g);

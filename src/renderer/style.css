@@ -667,6 +667,9 @@ html.is-mac #titlebar { padding-left: 72px; }
   display: flex; align-items: center; gap: 6px; padding: 0 8px;
   -webkit-app-region: drag;
 }
+/* Room to grab the window by, always there: tabs are no-drag, so a full strip leaves none. It
+   stands before the window buttons: after the tabs it looked like a hole (serekkr 01/01/2027). */
+html:not([data-amelie-platform="android"]) #titlebar-actions { padding-right: 48px; }
 #titlebar-actions button { -webkit-app-region: no-drag; }
 /* Hairline flanking the new-tab +, one on each side: same 1px line the editor toolbar
    uses, so the title bar doesn't invent a look of its own. Both sides are alike — the left
@@ -3380,19 +3383,18 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
   scrollbar-width: none; flex: 1 1 auto; min-width: 0;
   -webkit-app-region: drag;
 }
-/* Always there, however many tabs: tabs are no-drag, so this is what the window is moved by.
-   It also keeps the last tab's edge off the divider before the +: with tabs that filled the
-   strip exactly, the two lines touched and read as one broken one (serekkr 01/01/2027). */
 /* No longer COMPETES for width: with `flex: 1 1 0` it split the bar evenly with
    the tab strip, so three tabs were squeezed to 206px while 280px of bar sat
    empty beside them. The tabs get the room first; what they leave over stays
    inside #tab-list, which is itself a drag region, so the window can still be
    moved by the empty stretch after the last tab. */
 #tab-drag-space {
-  flex: 0 0 48px; align-self: stretch;
+  flex: 0 1 0; align-self: stretch;
   -webkit-app-region: drag;
 }
-html[data-amelie-platform="android"] #tab-drag-space { flex: 0 1 0; }
+/* Tabs that reach the end of the strip: the last one's own edge is the divider. With both, the
+   two lines stood side by side and read as one broken one (serekkr 01/01/2027). */
+#tab-bar.tabs-end .titlebar-sep { visibility: hidden; }
 #tab-list::-webkit-scrollbar { display: none; }
 /* More tabs than fit: a whole number of them, and the rest of the bar stays free to drag the
    window by (updateTabMore sets both widths). */
