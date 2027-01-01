@@ -60,6 +60,8 @@ function _editorIsOf(tab) {
 function _editorLoading(on) {
   try { if (_cmHandle && _cmHandle.setLoading) _cmHandle.setLoading(!!on); } catch (_) {}
 }
+// May the editor's text be written to this path? Never to a drawing or an attachment.
+const _isNoteText = (path) => !path || !/^attachments\/|\.draw$/i.test(path);
 // Writes of the same note go out one after the other, so an older text can never land
 // on top of a newer one.
 const _noteWrites = new Map();
@@ -73,7 +75,7 @@ function _writeNoteInOrder(path, text) {
 // note on screen, so they stayed in memory until you came back — and were lost if the app
 // was closed first.
 async function _saveLeftTab(tab) {
-  if (!tab || tab.type || !tab.path || !tab.isDirty || !tab.content) return;
+  if (!tab || tab.type || !tab.path || !tab.isDirty || !tab.content || !_isNoteText(tab.path)) return;
   const path = tab.path, text = tab.content;
   try { await _writeNoteInOrder(path, text); } catch (_) { return; }   // still unsaved, still marked so
   for (const t of tabs) {
@@ -97,6 +99,7 @@ function _saveNotesNow() {
   for (const t of tabs) if (!t.type && t.path && t.isDirty && t !== getActiveTab() && t.content) out.set(t.path, t);
   const on = getActiveTab(); if (on && !on.type && on.path && on.isDirty) out.set(on.path, on);
   for (const [path, t] of out) {
+    if (!_isNoteText(path)) continue;
     const text = _editorIsOf(t) ? editor.value : t.content;
     if (typeof text === 'string' && (text || _editorIsOf(t)) && window.inkwell.writeNoteNow(path, text)) t.isDirty = false;
   }
@@ -414,6 +417,7 @@ async function switchTab(idx) {
   const tab = tabs[idx];
   if (!tab) return;
   _tabMRUTouch(tab);   // record this activation for close-returns-to-previous
+  renderTabBar();      // at once: a big note takes over half a second to load, and the strip stood still until then
 
   // Close the TOC/index when this navigation leaves the note it was built for —
   // a different note, or any special view (draw/pdf). A same-note
@@ -583,7 +587,9 @@ async function switchTab(idx) {
     // The reading view still holds the note you are leaving, under the new title.
     _previewRenderToken++;
     previewContent.innerHTML = '';
-    const _read = await window.inkwell.readNote(_path).catch(() => '');
+    // The strip gets its frame before the note, which may hold the page for half a second.
+    const _frame = new Promise((ok) => { requestAnimationFrame(() => setTimeout(ok, 0)); setTimeout(ok, 60); });
+    const [_read] = await Promise.all([window.inkwell.readNote(_path).catch(() => ''), _frame]);
     // Another tab was clicked while this note was being read: the editor is no longer
     // ours. Carrying on put THIS note's text under the OTHER tab's title, and the next
     // edit there would have saved it into that file (16/12/2026: search, click a result,
@@ -4869,6 +4875,8 @@ async function saveCurrentNote() {
   // shadowing the real edited PDF (serekkr, 04/11/2026). Never save onto a non-note tab.
   if (tab.type === 'code') return saveCodeTab(tab);
   if (tab.type && tab.type !== 'note') { tab.isDirty = false; return; }
+  // Nor onto a drawing or an attachment that some route opened as a note.
+  if (!_isNoteText(tab.path)) { tab.isDirty = false; return; }
 
   // New blank tab — use the typed title or prompt for one
   if (!tab.path) {
@@ -11206,8 +11214,11 @@ function setupContextMenu() {
   });
 
   $('ctx-open-new-tab').addEventListener('click', () => {
-    if (_isCodeNode(state.contextTarget)) openCodeFile(state.contextTarget);
-    else if (state.contextTarget) {
+    const target = state.contextTarget;
+    // Only a note may become a note tab. A PDF, a photo, a recording or a drawing opened as the
+    // text of a note: an empty page, and in a drawing what you typed went into its file (01/01/2027).
+    if (target && (_isCodeNode(target) || isAttachNode(target) || (target.type && target.type !== 'note') || !/\.md$/i.test(target.path || ''))) openTab(target);
+    else if (target) {
       // Already open → go to that tab: a second one of the same note only filled the strip
       // (serekkr 01/01/2027).
       const at = tabs.findIndex(t => t.path === state.contextTarget.path && !t.type);
