@@ -1296,7 +1296,7 @@ class SyncManager {
       // name them. "Backup completed" alone is ambiguous when more than one
       // destination exists: a run that only wrote the local folder looked exactly
       // like one that also reached the share.
-      meta.dests = SyncManager._writtenDests(results);
+      meta.dests = SyncManager._writtenDests(results).map(d => (d === 'samba' && this._sambaConfig()?.kind === 'nfs' ? 'nfs' : d));
       this._setStatus('ok', null, meta);
       return { success: true, results, lastSync: this.lastSync, remade: reason === 'missing' || undefined };
     } catch (e) {
@@ -1324,7 +1324,7 @@ class SyncManager {
   _backupDestSignature(cfg) {
     const s = (cfg && cfg.sync) || {};
     const l = s.local || {}, w = s.webdav || {}, v = s.vpn || {}, sa = s.samba || {};
-    const sl = s.sambaLan || {};
+    const sl = SyncManager._asShare(s.sambaLan) || {};
     const smb = v.smb || {};
     const fmt = (d) => [d.folder !== false, !!d.archive, !!d.archiveOnly];
     return JSON.stringify([
@@ -1348,7 +1348,7 @@ class SyncManager {
     const out = [];
     const fmt = (d) => `folder=${d.folder !== false}:archive=${!!d.archive}:only=${!!d.archiveOnly}`;
     const l = s.local || {}, w = s.webdav || {}, v = s.vpn || {}, sa = s.samba || {};
-    const sl = s.sambaLan || {};
+    const sl = SyncManager._asShare(s.sambaLan) || {};
     if (l.enabled) out.push(`local|${l.path || ''}|${fmt(l)}`);
     if (w.enabled) out.push(`webdav|${w.url || ''}|${w.remotePath || ''}|${fmt(w)}`);
     if (sl.enabled) out.push(`samba|${sl.host || sl.ip || ''}|${sl.share || ''}|${sl.remoteSubPath || ''}|${fmt(sl)}`);
@@ -1451,7 +1451,7 @@ class SyncManager {
       this._recordTwowayState();   // so the next start knows if one is overdue
       // Name where it synced, as a backup names what it wrote to. One remote at a
       // time here, so it is whichever transport the two-way is set to use.
-      meta.dests = [this.config.sync?.twoway?.transport === 'webdav' ? 'webdav' : 'samba'];
+      meta.dests = [this.config.sync?.twoway?.transport === 'webdav' ? 'webdav' : this._twowaySambaCandidate()?.kind === 'nfs' ? 'nfs' : 'samba'];
       // Nothing moved either way: say so, as a backup that found nothing to copy
       // does ("…skipped because nothing changed"). An automatic pass says it once
       // per quiet stretch, like the backup's skip, so an idle vault does not file
@@ -1653,6 +1653,15 @@ class SyncManager {
     return out;
   }
 
+  /**
+   * A remote share saved as NFS is a folder the system has mounted; everything that works on
+   * a Samba share works on it through _smb. Its folder stands in for the share's name, so
+   * each folder keeps its own sync memory. The Samba fields beside it stay as they were.
+   */
+  static _asShare(o) {
+    return o && o.kind === 'nfs' ? { ...o, host: 'nfs', ip: 'nfs', share: o.nfsDir || '', username: '', password: '' } : o;
+  }
+
   _sambaConfig() {
     const s = this.config.sync || {};
     // Samba destination WITHOUT a VPN (own settings section): the share is on a
@@ -1661,7 +1670,7 @@ class SyncManager {
     // keeps ensureVpnTunnel from bringing a tunnel up on its behalf. Checked
     // FIRST: only one remote destination can be enabled at a time.
     if (s.sambaLan && s.sambaLan.enabled) {
-      const r = { ...s.sambaLan, useWireGuard: false };
+      const r = { ...SyncManager._asShare(s.sambaLan), useWireGuard: false };
       r.host = r.host || r.ip;
       r.ip   = r.ip   || r.host;
       r.password = this._decSecret(r.password);
@@ -1707,7 +1716,9 @@ class SyncManager {
     const tw = s.twoway || {};
     // The Samba (LAN) method keeps its OWN share (twoway.smbLan) so it and the
     // VPN method can point at different servers. Everything else is unchanged.
-    return (SyncManager._twowayTransport(tw) === 'samba' && tw.smbLan && (tw.smbLan.host || tw.smbLan.ip) ? tw.smbLan : null)
+    const lan = SyncManager._twowayTransport(tw) === 'samba' ? SyncManager._asShare(tw.smbLan) : null;
+    if (lan && lan.kind === 'nfs') return lan;      // never another share in its place
+    return (lan && (lan.host || lan.ip) ? lan : null)
       || tw.smb
       || (s.samba && (s.samba.host || s.samba.ip) ? s.samba : null)
       || (s.vpn && s.vpn.smb ? { ...s.vpn.smb, host: s.vpn.smb.ip || s.vpn.peerIp, ip: s.vpn.smb.ip || s.vpn.peerIp } : null);
@@ -1732,6 +1743,7 @@ class SyncManager {
       username:      cand.username,
       password:      this._decSecret(cand.password),
       remoteSubPath: cand.remoteSubPath || cand.path || '',
+      ...(cand.kind === 'nfs' ? { kind: 'nfs', nfsDir: cand.nfsDir } : {}),
     };
   }
 
@@ -1889,6 +1901,7 @@ class SyncManager {
   /** Run the helper with a subcommand. Credentials injected via env (not argv).
    * Returns stdout. Throws on failure (stderr in the message). */
   async _smb(cfg, args, opts = {}) {
+    if (cfg.kind === 'nfs') return require('./nfsShare').run(cfg.nfsDir, args);   // same commands, same answers
     const bin = this._smbHelperBin();
     if (!bin) throw new Error('amelie-smb (SMB helper) non disponibile');
     const { execFile } = require('child_process');
@@ -1944,7 +1957,7 @@ class SyncManager {
    */
   /** A fault that can pass by itself: server/share not reachable (see the texts below). */
   static _isNetworkFault(msg) {
-    return /Server irraggiungibile|can't connect|timed out|non raggiungibile|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|ECONNRESET|socket hang up|fetch failed|network timeout/i.test(String(msg || ''));
+    return /NFS folder not connected|Server irraggiungibile|can't connect|timed out|non raggiungibile|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|ECONNRESET|socket hang up|fetch failed|network timeout/i.test(String(msg || ''));
   }
 
   static _webdavFailureText(e) {
@@ -3652,6 +3665,7 @@ class SyncManager {
         if (item.isDirectory()) {
           walk(absPath, relPath);
         } else {
+          if (item.name.endsWith('.amelie-tmp')) continue;              // a file still being written
           if (SyncManager._SENSITIVE_NAMES.has(item.name)) continue;   // never sync/back up credential files
           results.push({ relPath: prefix ? `${prefix}/${relPath}` : relPath, absPath });
         }

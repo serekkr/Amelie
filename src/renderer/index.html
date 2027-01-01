@@ -759,14 +759,25 @@
                   <input type="checkbox" id="cfg-remote-vpn" style="display:none" />
 
                   <!-- Samba server (shared connection) -->
-                  <div class="field-group two-col">
-                    <div><label data-i18n="sync.smb_ip">Indirizzo server</label><input type="text" id="cfg-smb-ip" autocomplete="off" /></div>
-                    <div><label data-i18n="sync.smb_share_name">Nome share</label><input type="text" id="cfg-smb-share" /></div>
+                  <!-- Remote share: Samba, or NFS when the app offers it (Linux) -->
+                  <div class="field-group two-col" id="share-row">
+                    <div id="share-type-wrap" style="display:none"><label data-i18n="sync.share_type">Tipo</label>
+                      <select id="cfg-share-type" class="export-select"><option value="">Samba</option><option value="nfs">NFS</option></select></div>
+                    <div class="nfs-only"><label data-i18n="sync.nfs_dir">Cartella NFS collegata</label>
+                      <div class="path-input-row">
+                        <input type="text" id="cfg-nfs-dir" autocomplete="off" spellcheck="false" placeholder="/mnt/nas" />
+                        <button type="button" class="path-browse-btn" id="btn-browse-nfs" title="Sfoglia…" data-i18n-title="sync.browse" aria-label="Sfoglia cartella">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                        </button>
+                      </div></div>
+                    <div class="smb-only"><label data-i18n="sync.smb_ip">Indirizzo server</label><input type="text" id="cfg-smb-ip" autocomplete="off" /></div>
+                    <div class="smb-only"><label data-i18n="sync.smb_share_name">Nome share</label><input type="text" id="cfg-smb-share" /></div>
                   </div>
+                  <div id="share-login"><div id="nfs-note" class="nfs-only"></div>
                   <div class="field-group two-col" style="margin-top:10px">
                     <div><label data-i18n="sync.username">Username</label><input type="text" id="cfg-smb-user" autocomplete="off" /></div>
                     <div><label data-i18n="sync.password">Password</label><div style="position:relative"><input type="text" id="cfg-smb-pass" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;padding-right:32px;-webkit-text-security:disc" /><button type="button" id="cfg-smb-pass-eye" class="pass-eye" tabindex="-1" title="Mostra/nascondi" aria-label="Mostra/nascondi" data-i18n-title="common.show_hide" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);padding:4px;display:flex;align-items:center;line-height:0"></button></div></div>
-                  </div>
+                  </div></div>
                   <!-- Backup folder mirror (hidden): fed from the Backup section's folder. -->
                   <input type="hidden" id="cfg-smb-path" />
 

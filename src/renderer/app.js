@@ -22,7 +22,8 @@ function translateMainError(msg) {
        .replace(new RegExp('wrong username or password on ' + H, 'g'), (m, host) => t('err.smb_bad_login', { host }))
        .replace(new RegExp('access denied on ' + H, 'g'), (m, host) => t('err.smb_access_denied', { host }))
        .replace(new RegExp('no space left on the share on ' + H, 'g'), (m, host) => t('err.smb_disk_full', { host }))
-       .replace(new RegExp('unknown error on ' + H, 'g'), (m, host) => t('err.smb_unknown', { host }));
+       .replace(new RegExp('unknown error on ' + H, 'g'), (m, host) => t('err.smb_unknown', { host }))
+       .replace(/NFS folder not connected: ([^\n]*?)(?= — |$)/g, (m, dir) => t('err.nfs_not_connected', { dir }));
   for (const [src, key] of MAIN_ERROR_TEXTS) if (s.includes(src)) s = s.split(src).join(t(key));
   // "EACCES: permission denied, open '/x'" → "Permission denied: '/x'";
   // "connect ETIMEDOUT 1.2.3.4:445" → "Timed out: 1.2.3.4:445".
@@ -13058,6 +13059,7 @@ function setupSettings() {
   // in-place one — the VPN-over-Samba test when a VPN .conf is present, otherwise the direct
   // Samba test. The status lights still render in their existing place (serekkr, 23/10/2026).
   $('btn-sb-test-bottom')?.addEventListener('click', async () => {
+    if (shareIsNfs()) return runNfsTest();
     let confExists = false;
     try { const c = await window.inkwell.wg.getConf(); confExists = !!(c && (c.exists || c.ovpnExists)); } catch (_) {}
     if (confExists) { try { runConnectionTest(); return; } catch (_) {} }
@@ -13888,6 +13890,7 @@ function setupSettings() {
   attachDarkSelect('cfg-twoway-interval');
   attachDarkSelect('cfg-local-interval');
   attachDarkSelect('cfg-backup-keep');
+  attachDarkSelect('cfg-share-type');
   attachDarkSelect('versions-max');
 
 
@@ -14603,7 +14606,7 @@ async function updateWgConfiguredView(forceEdit = false) {
   if (runTestBtn) runTestBtn.classList.toggle('tc-disabled', !confExists);
   // Single test rule: with a VPN .conf present the VPN view carries the test, so
   // hide the direct Samba test below; without one, the direct test is the only test.
-  { const lan = $('remote-samba-lantest'); if (lan) lan.style.display = (currentRemoteKind() === 'samba' && !confExists) ? '' : 'none'; }
+  { const lan = $('remote-samba-lantest'); if (lan) lan.style.display = (currentRemoteKind() === 'samba' && !confExists && !shareIsNfs()) ? '' : 'none'; }
   // Top row now holds only the hidden type selector (badge + actions moved out):
   // keep it hidden so there's no empty strip above the drop zone (serekkr, 07/12/2026).
   { const tr = $('vpn-top-row'); if (tr) tr.style.display = 'none'; }
@@ -15036,7 +15039,7 @@ function updateActionNowButtons() {
   // saved connection and its own format flags.
   const sl = s.sambaLan;
   const sambaReady = !!sl?.enabled && ((sl.folder !== false) || !!sl.archive)
-    && !!((sl.host || sl.ip) && sl.share);
+    && shareUsable(sl);
   const anyBackup = !!(s.local?.enabled || s.webdav?.enabled || vpnReady || sambaReady);
   // Whole manual-backup block (label + hint + button) appears only with a backup.
   // Always SHOWN now, greyed out while off (serekkr 08/12/2026: the empty space looked broken;
@@ -15055,7 +15058,7 @@ function updateActionNowButtons() {
   // (which appears only after a passing test).
   const syncReady = !!s.twoway?.enabled && (
     (s.twoway?.transport === 'webdav' && !!s.twoway?.webdav?.url)
-    || (s.twoway?.transport !== 'webdav' && !!(s.twoway?.smb && (s.twoway.smb.ip || s.twoway.smb.host)))
+    || (s.twoway?.transport !== 'webdav' && shareUsable(s.twoway?.transport === 'samba' ? s.twoway.smbLan : s.twoway?.smb))
   );
   nowState('sync-now-block', 'btn-test-twoway', syncReady);
 }
@@ -15979,8 +15982,9 @@ function buildSyncConfig(form, prev) {
   const selKind = form.kind === 'webdav' ? 'webdav' : form.kind === 'local' ? 'local' : 'samba';
   const turningOnRemote = (selKind === 'webdav' || selKind === 'samba') && remoteOn;
   const keepOrOff = (prevEnabled) => turningOnRemote ? false : !!prevEnabled;
+  const lanServer = (form.shareType || form.nfsDir) ? { ...smbServer, kind: form.shareType || '', nfsDir: form.nfsDir || '' } : smbServer;
   const sambaLan = (selKind === 'samba' && !vpn)
-    ? { ...smbServer, remoteSubPath: form.backupFolder || '', useWireGuard: false,
+    ? { ...lanServer, remoteSubPath: form.backupFolder || '', useWireGuard: false,
         folder: false, archive: true, archiveOnly: true, keepLast, enabled: remoteOn }
     : { ...(pS.sambaLan || {}), enabled: selKind === 'samba' ? false : keepOrOff(pS.sambaLan && pS.sambaLan.enabled), keepLast };
   const vpnObj = (selKind === 'samba' && vpn)
@@ -16021,7 +16025,7 @@ function buildSyncConfig(form, prev) {
   const twSmb = (kind === 'samba' && vpn)
     ? { ...smbServer, remoteSubPath: form.syncFolder || '' } : (pS.twoway && pS.twoway.smb);
   const twSmbLan = (kind === 'samba' && !vpn)
-    ? { ...smbServer, remoteSubPath: form.syncFolder || '' } : (pS.twoway && pS.twoway.smbLan);
+    ? { ...lanServer, remoteSubPath: form.syncFolder || '' } : (pS.twoway && pS.twoway.smbLan);
   // Two-way is a SINGLE sync. Same preservation rule as the backup remotes: if the sync
   // toggle for the VIEWED method is off, don't clobber a sync that is active on a DIFFERENT
   // method — keep it, with its own transport/config. Turning sync ON for the viewed method
@@ -16097,7 +16101,10 @@ function buildFormFromConfig(cfg) {
   }
   // New model: for Samba the VPN is used iff a profile is loaded (wgConfig present),
   // not a manual flag. Keeps save/load/visibility consistent.
-  if (kind === 'samba') vpn = !!(s.vpn && s.vpn.wgConfig);
+  const lanOn = s.sambaLan && s.sambaLan.enabled, twLan = tw.enabled && tw.transport === 'samba';
+  const shareSrc = (!lanOn && twLan ? tw.smbLan : s.sambaLan) || tw.smbLan || {};
+  const shareType = shareSrc.kind === 'nfs' && !(s.vpn && s.vpn.enabled) && !(tw.enabled && tw.transport === 'vpn') ? 'nfs' : '';
+  if (kind === 'samba') vpn = !shareType && !!(s.vpn && s.vpn.wgConfig);
   const smbSrc = _pickSmbConn(s, vpn) || (vpn ? (s.vpn && s.vpn.smb) : s.sambaLan) || {};
   const smbIp = smbSrc.ip || smbSrc.host || (s.vpn && s.vpn.peerIp) || '';
   const wdSrc = (s.webdav && s.webdav.url) ? s.webdav : (tw.webdav || {});
@@ -16110,7 +16117,7 @@ function buildFormFromConfig(cfg) {
     : vpn ? ((tw.smb && tw.smb.remoteSubPath) || tw.subPath || '')
           : ((tw.smbLan && tw.smbLan.remoteSubPath) || tw.subPath || '');
   return {
-    kind, vpn,
+    kind, vpn, shareType, nfsDir: shareSrc.nfsDir || '',
     backupRemoteOn: !!(kind === 'webdav' ? (s.webdav && s.webdav.enabled)
       : vpn ? (s.vpn && s.vpn.enabled) : (s.sambaLan && s.sambaLan.enabled)),
     localOn: !!(s.local && s.local.enabled), syncOn: !!tw.enabled,
@@ -16139,9 +16146,11 @@ async function clearRemoteConfig() {
   // della destinazione, fastidiosi da ridigitare — meglio un click di conferma contro un
   // click accidentale. Non tocca le note.
   // Samba with a VPN loaded: say the VPN goes too (serekkr 08/12/2026).
-  const withVpn = kind === 'samba' && (remoteHasVpn() || state._vpnConfLoaded);
+  const withVpn = kind === 'samba' && !shareIsNfs() && (remoteHasVpn() || state._vpnConfLoaded);
   if (!(await showConfirmModal(window.i18n.t(withVpn ? 'sync.clear_config_confirm_vpn' : 'sync.clear_config_confirm')))) return;
-  if (kind === 'samba') {
+  if (kind === 'samba' && shareIsNfs()) {
+    const el = $('cfg-nfs-dir'); if (el) el.value = '';
+  } else if (kind === 'samba') {
     // The VPN's own "Remove" is no longer shown: Clear config takes the loaded VPN away too
     // (serekkr 08/12/2026).
     if (withVpn) { try { await _removeVpnOnly(); } catch (_) {} }
@@ -16162,6 +16171,45 @@ async function clearRemoteConfig() {
 }
 
 function currentRemoteKind() { const v = $('cfg-remote-kind')?.value; return v === 'webdav' ? 'webdav' : v === 'local' ? 'local' : 'samba'; }
+
+// Remote share = Samba or NFS. NFS only where the app can use it (Linux): elsewhere the type
+// is never shown and everything stays Samba.
+function shareUsable(c) { return !!c && (c.kind === 'nfs' ? !!c.nfsDir : !!((c.ip || c.host) && c.share)); }
+function shareIsNfs() { return !!window.inkwell?.nfs && $('cfg-share-type')?.value === 'nfs'; }
+let _nfsAsk = 0;
+async function paintNfs() {
+  const block = $('remote-samba-block'), note = $('nfs-note'); if (!block || !note || !window.inkwell?.nfs) return;
+  const btn = document.querySelector('#remote-kind-seg [data-remote="samba"]');
+  if (btn) btn.textContent = window.i18n.t('sync.remote_share');
+  const w = $('share-type-wrap'); if (w) w.style.display = '';
+  $('cfg-share-type')._darkSync?.();
+  const nfs = shareIsNfs(); block.classList.toggle('share-nfs', nfs);
+  for (const id of ['remote-vpn-wizard']) { const el = $(id); if (el) el.inert = nfs; }
+  document.querySelectorAll('#share-login > .two-col').forEach(el => { el.inert = nfs; });
+  if (!nfs) return;
+  const dir = $('cfg-nfs-dir').value.trim(), my = ++_nfsAsk;
+  const r = await window.inkwell.nfs.info(dir).catch(() => null); if (my !== _nfsAsk || !r) return;
+  if (r.mounts[0]) $('cfg-nfs-dir').placeholder = r.mounts[0];
+  note.className = 'nfs-only' + (dir && !r.source ? ' fail' : '');
+  note.textContent = window.i18n.t(!dir ? 'sync.nfs_hint' : r.source ? 'sync.nfs_source' : 'sync.nfs_none', { source: r.source });
+}
+async function runNfsTest() {
+  const note = $('nfs-note'), btn = $('btn-sb-test-bottom'), dir = $('cfg-nfs-dir').value.trim();
+  if (!dir) return paintNfs();
+  const my = ++_nfsAsk; btn.disabled = true; note.className = 'nfs-only'; note.textContent = window.i18n.t('sync.tw_testing');
+  let r; try {
+    for (const [purpose, id] of [['backup', 'cfg-backup-folder'], ['sync', 'cfg-sync-folder']]) {
+      const path = ($(id)?.value || '').trim(); if (purpose === 'sync' && !path) continue;
+      r = await window.inkwell.nfs.test({ dir, path, purpose }); if (!r.ok) break;
+    }
+  } catch (e) { r = { ok: false, error: e.message }; }
+  btn.disabled = false;
+  if (r.ok) markDestVerified('samba');
+  if (my !== _nfsAsk) return;      // the field changed meanwhile
+  note.className = 'nfs-only ' + (r.ok ? 'ok' : 'fail');
+  note.textContent = r.ok ? '✓ ' + window.i18n.t('sync.nfs_ok', { source: r.source, ms: r.ms })
+    : '✗ ' + (r.dkey ? window.i18n.t(r.dkey, r.params) : translateMainError(r.error));
+}
 
 // A VPN is "in use" for the Samba destination when a profile is loaded — in the
 // import wizard now, or already saved in the config. No manual flag: the app uses
@@ -16224,7 +16272,8 @@ function applyRemoteUiVisibility() {
   if (applyRemoteUiVisibility._lastKind !== kind) resetDestinationTestViews();
   applyRemoteUiVisibility._lastKind = kind;
   const local = kind === 'local';
-  const vpn = kind === 'samba' && remoteHasVpn();
+  const vpn = kind === 'samba' && remoteHasVpn() && !shareIsNfs();
+  try { paintNfs(); } catch (_) {}
   try { updateDestinationActiveIcons(); } catch (_) {}
   const show = (id, on) => { const el = $(id); if (el) el.style.display = on ? '' : 'none'; };
   document.querySelectorAll('#remote-kind-seg .vpn-type-btn').forEach(b =>
@@ -16298,6 +16347,7 @@ function populateUnifiedBackupUi(cfg) {
   setV('cfg-remote-kind', form.kind);
   setC('cfg-remote-vpn', form.vpn);
   setV('cfg-smb-ip', form.smbIp); setV('cfg-smb-share', form.smbShare);
+  setV('cfg-share-type', form.shareType); setV('cfg-nfs-dir', form.nfsDir);
   setV('cfg-smb-user', form.smbUser); setV('cfg-smb-pass', form.smbPass);
   setV('cfg-webdav-url', form.webdavUrl); setV('cfg-webdav-user', form.webdavUser); setV('cfg-webdav-pass', form.webdavPass);
   setV('cfg-backup-folder', (form.backupFolder || '').replace(/^\/+/, ''));
@@ -16322,11 +16372,13 @@ const DEST_FIELDS = {
   local:  ['cfg-local-path'],
   samba:  ['cfg-smb-ip', 'cfg-smb-share', 'cfg-smb-user', 'cfg-smb-pass'],
   webdav: ['cfg-webdav-url', 'cfg-webdav-user', 'cfg-webdav-pass'],
+  nfs:    ['cfg-nfs-dir'],
 };
 function _destSig(kind, src) {   // src: 'saved' (last Save) | 'typed' (the fields now)
+  if (kind === 'samba' && (src === 'saved' ? (state._connSaved || {})['cfg-share-type'] : $('cfg-share-type')?.value) === 'nfs') kind = 'nfs';
   const vals = (DEST_FIELDS[kind] || []).map(id => String(src === 'saved'
     ? ((state._connSaved || {})[id] ?? '') : ($(id)?.value ?? '')).trim());
-  if (!vals[0] || (kind !== 'local' && !vals[1])) return '';   // path / server+share / url+user needed
+  if (!vals[0] || (kind !== 'local' && kind !== 'nfs' && !vals[1])) return '';   // path / server+share / url+user needed
   let h = 0x811c9dc5; const str = kind + '\u0001' + vals.join('\u0001');
   for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(36);
@@ -16407,6 +16459,13 @@ function setupRemoteUi() {
   // the 4-box IP field writes cfg-smb-ip programmatically: catch its edits too
   document.querySelector('.ip-group[data-ip="cfg-smb-ip"]')?.addEventListener('input', () => setTimeout(updateConnSaveButtons, 0));
   $('btn-browse-local')?.addEventListener('click', () => setTimeout(updateConnSaveButtons, 400));
+  $('cfg-share-type')?.addEventListener('change', () => { applyRemoteUiVisibility(); updateConnSaveButtons(); });
+  $('cfg-nfs-dir')?.addEventListener('input', () => paintNfs());
+  $('btn-browse-nfs')?.addEventListener('click', async () => {
+    const el = $('cfg-nfs-dir'), dir = await window.inkwell.pickFolder(window.i18n.t('sync.nfs_dir'), el.value.trim() || el.placeholder);
+    if (dir) { el.value = dir; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
+  document.addEventListener('amelie:lang-changed', () => paintNfs());
   document.querySelectorAll('#remote-kind-seg .vpn-type-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const el = $('cfg-remote-kind'); if (el) el.value = btn.dataset.remote;
@@ -16442,7 +16501,7 @@ function setupRemoteUi() {
 // Settings…) still runs, but writes these fields as they were LAST SAVED; only the Save button
 // (saveSettings({ commitConn: true })) or Clear config / Remove commit what is typed.
 const CONN_FIELD_IDS = ['cfg-smb-ip', 'cfg-smb-share', 'cfg-smb-user', 'cfg-smb-pass',
-  'cfg-webdav-url', 'cfg-webdav-user', 'cfg-webdav-pass', 'cfg-local-path'];
+  'cfg-webdav-url', 'cfg-webdav-user', 'cfg-webdav-pass', 'cfg-local-path', 'cfg-share-type', 'cfg-nfs-dir'];
 let _connOverride = null;   // set only while saveSettings reads the form (synchronous part)
 function snapConnFields() {
   const o = {}; CONN_FIELD_IDS.forEach(id => { const el = $(id); if (el) o[id] = el.value; });
@@ -16488,7 +16547,8 @@ async function saveSettings(opts = {}) {
 
 async function _saveSettingsNow() {
   const kind = currentRemoteKind();
-  const vpnOn = kind === 'samba' && remoteHasVpn();   // VPN used only if a profile is loaded
+  const shareType = window.inkwell.nfs ? _formFieldValue('cfg-share-type') : '';
+  const vpnOn = kind === 'samba' && remoteHasVpn() && !shareType;   // VPN used only if a profile is loaded
   // Strip a leading slash so backup and sync paths are stored the same way
   // (amelie/backup, amelie/sync) — the slash was optional and only cosmetic
   // inconsistency (serekkr, 29/10/2026).
@@ -16509,6 +16569,7 @@ async function _saveSettingsNow() {
     syncOn: !isLocal && !!$('cfg-sync-on')?.checked,
     smbIp: val('cfg-smb-ip'), smbShare: val('cfg-smb-share'),
     smbUser: raw('cfg-smb-user'), smbPass: raw('cfg-smb-pass'),
+    shareType, nfsDir: val('cfg-nfs-dir'),
     webdavUrl: val('cfg-webdav-url'), webdavUser: raw('cfg-webdav-user'), webdavPass: raw('cfg-webdav-pass'),
     backupFolder, syncFolder,
     localPath: val('cfg-local-path'),
@@ -23832,7 +23893,7 @@ function _destNames(dests) {
   // it is named by where the files landed, the share: "Samba". The VPN is how it was
   // reached, not the destination. Samba and WebDAV are product names, identical in every
   // language, so they need no translation; only "Local" does.
-  const SHORT = { samba: 'Samba', webdav: 'WebDAV' };
+  const SHORT = { samba: 'Samba', nfs: 'NFS', webdav: 'WebDAV' };
   const k = { local: 'sync.local' };
   return dests.map(d => SHORT[d] || (k[d] ? window.i18n.t(k[d]) : d)).join(', ');
 }

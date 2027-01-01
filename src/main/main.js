@@ -5949,7 +5949,7 @@ ipcMain.handle('wg:testSmbWrite', async (_, smbConfig, purpose) => {
       // Same rule the other way round: only a backup destination that is ON.
       if (s.vpn?.enabled && s.vpn?.smb?.share) avoid = { ip: s.vpn.smb.ip, share: s.vpn.smb.share, path: s.vpn.smb.path || s.vpn.remotePath || '' };
       else if (s.samba?.enabled && s.samba?.share) avoid = { ip: s.samba.host, share: s.samba.share, path: s.samba.remoteSubPath || '' };
-      else if (s.sambaLan?.enabled && s.sambaLan?.share) avoid = { ip: s.sambaLan.ip || s.sambaLan.host, share: s.sambaLan.share, path: s.sambaLan.remoteSubPath || '' };
+      else if (s.sambaLan?.enabled && s.sambaLan.kind !== 'nfs' && s.sambaLan.share) avoid = { ip: s.sambaLan.ip || s.sambaLan.host, share: s.sambaLan.share, path: s.sambaLan.remoteSubPath || '' };
     }
   } catch (_) {}
   return await wgManager.testSmbWrite(smbConfig, { keepUp: vpnFlagWantsTunnelUp(), purpose, avoid });
@@ -6134,6 +6134,33 @@ ipcMain.handle('sync:testLocalPath', async (_, localPath) => {
     // inside is the right outcome, not a reason to insist.
     for (const dir of [...made].reverse()) { try { fs.rmdirSync(dir); } catch (_) {} }
   }
+});
+
+// NFS: what the system has mounted (for the field's hint), and the connection test.
+ipcMain.handle('nfs:info', async (_, dir) => {
+  const nfs = require('../sync/nfsShare'), m = nfs.mountOf(dir);
+  return { source: m ? m.source : '', mounts: nfs.nfsMounts().map(x => x.mount) };
+});
+ipcMain.handle('nfs:test', async (_, { dir, path: sub, purpose } = {}) => {
+  const nfs = require('../sync/nfsShare');
+  const base = String(sub || '').replace(/^\/+|\/+$/g, ''), same = (x) => String(x || '').replace(/^\/+|\/+$/g, '').toLowerCase() === base.toLowerCase();
+  const local = path.join(path.dirname(CONFIG_FILE), '.amelie-nfstest');
+  const at = (n) => (base ? base + '/' : '') + n;
+  try {
+    const m = nfs.mountOf(dir), other = purpose === 'sync' ? 'BACKUP' : 'SYNC';
+    let s = {}; try { s = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')).sync || {}; } catch (_) {}
+    const used = purpose === 'sync' ? (s.sambaLan?.enabled && s.sambaLan) : (s.twoway?.enabled && s.twoway.transport === 'samba' && s.twoway.smbLan);
+    if (used && used.kind === 'nfs' && used.nfsDir === dir && same(used.remoteSubPath)) return { ok: false, dkey: 'sync.ts_conflict_cfg', params: { other } };
+    for (const f of purpose === 'sync' ? ['.amelie-backup', 'amelie-backup'] : ['.amelie-sync']) {
+      if (JSON.parse(await nfs.run(dir, ['stat', at(f)])).exists) return { ok: false, dkey: 'sync.ts_conflict_marker', params: { other } };
+    }
+    fs.writeFileSync(local, 'amelie-test', { mode: 0o600 });
+    const t0 = Date.now();
+    await nfs.run(dir, ['put', local, at('.amelie-test')]);
+    await nfs.run(dir, ['del', at('.amelie-test')]);
+    return { ok: true, source: (m || nfs.mountOf(dir) || {}).source || dir, ms: Date.now() - t0 };
+  } catch (e) { return { ok: false, error: e.message }; }
+  finally { try { fs.unlinkSync(local); } catch (_) {} }
 });
 
 // WebDAV connection test — done HERE in main (Node), NOT in the renderer. A

@@ -3174,6 +3174,19 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
 /* Switched in one go, no cross-fade (serekkr 10/12/2026: "non mi piace la transizione"). */
 #remote-kind-stack > .kind-off,
 #clear-remote-row.kind-off { visibility: hidden; pointer-events: none; }
+/* Remote share, Samba or NFS: the fields change, the boxes keep their room, so nothing moves. */
+#remote-samba-block .nfs-only, #remote-samba-block.share-nfs #share-row > .smb-only { display: none; }
+#remote-samba-block.share-nfs .nfs-only { display: flex; }
+#share-row > #share-type-wrap { flex: 0 0 104px; }
+#share-type-wrap .dark-select { flex: 1; display: flex; }
+#share-type-wrap .kc-sel-btn { height: auto; align-self: stretch; }
+#share-login { display: grid; }
+#share-login > * { grid-area: 1 / 1; }
+#nfs-note { align-items: center; margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+#nfs-note.ok { color: var(--green); }
+#nfs-note.fail { color: var(--red); }
+#remote-samba-block.share-nfs #share-login > .two-col,
+#remote-samba-block.share-nfs #remote-vpn-wizard { visibility: hidden; pointer-events: none; }
 #remote-kind-divider { flex: 1; align-self: flex-end; height: 36px; margin-bottom: 1px;
   background: linear-gradient(var(--border), var(--border)) center / 1px 100% no-repeat; }
 #remote-kind-seg .vpn-type-btn[data-remote],

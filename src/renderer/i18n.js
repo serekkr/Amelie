@@ -9,6 +9,14 @@
 const TRANSLATIONS = {
 
   it: {
+    'sync.remote_share': "Condivisione remota",
+    'sync.share_type': "Tipo",
+    'sync.nfs_dir': "Cartella NFS collegata",
+    'sync.nfs_hint': "Prima collega la condivisione NFS dal sistema, poi scegli qui la sua cartella.",
+    'sync.nfs_source': "Collegata a {source}",
+    'sync.nfs_none': "Questa cartella non è una condivisione NFS collegata.",
+    'sync.nfs_ok': "{source} · scrittura riuscita in {ms} ms",
+    'err.nfs_not_connected': "condivisione NFS non collegata: {dir}",
     // Titlebar
     'titlebar.sync':          'Sincronizza ora',
     'titlebar.graph':         'Graph view — note collegate per tag (Ctrl+M)',
@@ -215,7 +223,7 @@ const TRANSLATIONS = {
     'sync.samba_lan_desc':    'Share Samba raggiungibile direttamente sulla rete, senza VPN.',
     'sync.twoway_one_only': "Puoi attivare un solo metodo di sync alla volta: WebDAV, Samba oppure VPN.",
     'sync.backup_one_remote': "Nel backup puoi attivare un solo metodo remoto: WebDAV oppure VPN with Samba (Local può restare attivo).",
-    'sync.same_place': "Un solo metodo remoto alla volta: disattiva WebDAV o Samba prima di attivare l'altro (il backup Local resta sempre possibile).",
+    'sync.same_place': "Un solo metodo remoto alla volta: disattiva WebDAV o Condivisione remota prima di attivare l'altro (il backup Local resta sempre possibile).",
     'sync.note_kept_yours': 'La nota è cambiata sulla share, ma hai modifiche non salvate: restano le tue',
     'sync.remove_confirm': "Rimuovere questa configurazione?",
     'sync.webdav_twoway_hint':  'Usa una cartella DEDICATA (diversa da quella del backup). Note e allegati vengono sincronizzati a due vie con il server WebDAV.',
@@ -1196,6 +1204,14 @@ const TRANSLATIONS = {
   },
 
   en: {
+    'sync.remote_share': "Remote share",
+    'sync.share_type': "Type",
+    'sync.nfs_dir': "Connected NFS folder",
+    'sync.nfs_hint': "First connect the NFS share from your system, then choose its folder here.",
+    'sync.nfs_source': "Connected to {source}",
+    'sync.nfs_none': "This folder is not a connected NFS share.",
+    'sync.nfs_ok': "{source} · write test passed in {ms} ms",
+    'err.nfs_not_connected': "NFS share not connected: {dir}",
     // Titlebar
     'titlebar.sync':          'Sync now',
     'titlebar.graph':         'Graph view — notes linked by tags (Ctrl+M)',
@@ -1402,7 +1418,7 @@ const TRANSLATIONS = {
     'sync.samba_lan_desc':    'Samba share reachable directly on your network, without a VPN.',
     'sync.twoway_one_only': "You can enable only one sync method at a time: WebDAV, Samba or VPN.",
     'sync.backup_one_remote': "For backup you can enable only one remote method: WebDAV or VPN with Samba (Local can stay on).",
-    'sync.same_place': "One remote method at a time: turn WebDAV or Samba off before enabling the other (Local backup is always allowed).",
+    'sync.same_place': "One remote method at a time: turn WebDAV or Remote share off before enabling the other (Local backup is always allowed).",
     'sync.note_kept_yours': 'The note changed on the share, but you have unsaved edits: yours are kept',
     'sync.remove_confirm': "Remove this configuration?",
     'sync.webdav_twoway_hint':  'Use a DEDICATED folder (different from the backup one). Notes and attachments are two-way synced with the WebDAV server.',
@@ -2380,6 +2396,14 @@ const TRANSLATIONS = {
 
   // ── DE (translated from the EN catalog) ──
   de: {
+    'sync.remote_share': "Netzwerkfreigabe",
+    'sync.share_type': "Typ",
+    'sync.nfs_dir': "Eingehängter NFS-Ordner",
+    'sync.nfs_hint': "Binde die NFS-Freigabe zuerst im System ein und wähle dann hier ihren Ordner.",
+    'sync.nfs_source': "Verbunden mit {source}",
+    'sync.nfs_none': "Dieser Ordner ist keine eingehängte NFS-Freigabe.",
+    'sync.nfs_ok': "{source} · Schreibtest in {ms} ms bestanden",
+    'err.nfs_not_connected': "NFS-Freigabe nicht verbunden: {dir}",
     "toast.invalid_name_chars": "Sonderzeichen im Namen nicht erlaubt: / \\ ? % * : | \" < >",
     "toast.name_too_long": "Maximale Länge von {n} Zeichen erreicht",
     "sync.conflict_copies": "Konfliktkopien",
@@ -3458,6 +3482,14 @@ const TRANSLATIONS = {
 
   // ── ES (translated from the EN catalog) ──
   es: {
+    'sync.remote_share': "Recurso remoto",
+    'sync.share_type': "Tipo",
+    'sync.nfs_dir': "Carpeta NFS conectada",
+    'sync.nfs_hint': "Conecta primero el recurso NFS desde el sistema y elige aquí su carpeta.",
+    'sync.nfs_source': "Conectado a {source}",
+    'sync.nfs_none': "Esta carpeta no es un recurso NFS conectado.",
+    'sync.nfs_ok': "{source} · prueba de escritura superada en {ms} ms",
+    'err.nfs_not_connected': "recurso NFS no conectado: {dir}",
     "toast.invalid_name_chars": "Caracteres especiales no permitidos en el nombre: / \\ ? % * : | \" < >",
     "toast.name_too_long": "Se alcanzó la longitud máxima de {n} caracteres",
     "sync.conflict_copies": "Copias de conflicto",
@@ -4536,6 +4568,14 @@ const TRANSLATIONS = {
 
   // ── FR (translated from the EN catalog) ──
   fr: {
+    'sync.remote_share': "Partage distant",
+    'sync.share_type': "Type",
+    'sync.nfs_dir': "Dossier NFS connecté",
+    'sync.nfs_hint': "Connectez d’abord le partage NFS depuis le système, puis choisissez son dossier ici.",
+    'sync.nfs_source': "Connecté à {source}",
+    'sync.nfs_none': "Ce dossier n’est pas un partage NFS connecté.",
+    'sync.nfs_ok': "{source} · test d’écriture réussi en {ms} ms",
+    'err.nfs_not_connected': "partage NFS non connecté : {dir}",
     "toast.invalid_name_chars": "Caractères spéciaux non autorisés dans le nom : / \\ ? % * : | \" < >",
     "toast.name_too_long": "Longueur maximale de {n} caractères atteinte",
     "sync.conflict_copies": "Copies de conflit",
@@ -5611,6 +5651,14 @@ const TRANSLATIONS = {
 
   // ── PL (translated from the EN catalog) ──
   pl: {
+    'sync.remote_share': "Udział zdalny",
+    'sync.share_type': "Typ",
+    'sync.nfs_dir': "Podłączony folder NFS",
+    'sync.nfs_hint': "Najpierw podłącz udział NFS w systemie, a potem wybierz tutaj jego folder.",
+    'sync.nfs_source': "Połączono z {source}",
+    'sync.nfs_none': "Ten folder nie jest podłączonym udziałem NFS.",
+    'sync.nfs_ok': "{source} · test zapisu zakończony w {ms} ms",
+    'err.nfs_not_connected': "udział NFS niepodłączony: {dir}",
     "toast.invalid_name_chars": "Znaki specjalne niedozwolone w nazwie: / \\ ? % * : | \" < >",
     "toast.name_too_long": "Osiągnięto maksymalną długość {n} znaków",
     "sync.conflict_copies": "Kopie konfliktów",
@@ -6685,6 +6733,14 @@ const TRANSLATIONS = {
 
   // ── RO (translated from the EN catalog) ──
   ro: {
+    'sync.remote_share': "Partajare la distanță",
+    'sync.share_type': "Tip",
+    'sync.nfs_dir': "Folder NFS conectat",
+    'sync.nfs_hint': "Conectează mai întâi partajarea NFS din sistem, apoi alege aici folderul ei.",
+    'sync.nfs_source': "Conectat la {source}",
+    'sync.nfs_none': "Acest folder nu este o partajare NFS conectată.",
+    'sync.nfs_ok': "{source} · test de scriere reușit în {ms} ms",
+    'err.nfs_not_connected': "partajare NFS neconectată: {dir}",
     "toast.invalid_name_chars": "Caractere speciale nepermise în nume: / \\ ? % * : | \" < >",
     "toast.name_too_long": "A fost atinsă lungimea maximă de {n} caractere",
     "sync.conflict_copies": "Copii de conflict",

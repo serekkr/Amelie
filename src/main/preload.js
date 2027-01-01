@@ -200,6 +200,7 @@ if (_isTop) contextBridge.exposeInMainWorld('inkwell', {
   getNextBackup: (ov) => invoke('sync:nextBackup', ov || null),
   triggerBackup: () => invoke('sync:triggerBackup'),
   testLocalPath: (p) => invoke('sync:testLocalPath', p),
+  nfs: { info: (dir) => invoke('nfs:info', dir), test: (o) => invoke('nfs:test', o) },
   testWebdav: (cfg) => invoke('sync:testWebdav', cfg),
 
   // Window controls
