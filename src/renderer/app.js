@@ -173,6 +173,7 @@ function toggleViewMode() {
 // Each tab: { path, name, content, isDirty, viewMode, scrollPos, cursorPos }
 const tabs = [];
 let activeTabIdx = -1;
+let _tabDragged = null;  // ... and the tab itself: its place can change under the drag
 let _tabDragFrom = -1;   // index of the tab being dragged (reorder), -1 if none
 // Activation history (most-recently-active LAST), by tab object identity. Lets
 // closing the active tab return to the tab you were on BEFORE it — e.g. open a
@@ -828,6 +829,25 @@ function setupTabPop() {
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => requestAnimationFrame(updateTabMore)).observe($('tab-bar'));
 }
 
+// A click is a press and a release on the SAME element. The strip is redrawn by every save,
+// and one that fell in between took the pressed tab away: the click was lost, the old note
+// stayed open and the next words went into it (01/01/2027). So while the button is down on
+// the strip or on the list of tabs the redraw waits for the release. Dragging a tab as well.
+let _tabPress = false, _tabBarLate = false, _tabPressT = 0;
+const _tabPressSoon = () => { clearTimeout(_tabPressT); _tabPressT = setTimeout(_tabPressEnd, 0); };
+function _tabPressEnd() { clearTimeout(_tabPressT); _tabPress = false; if (_tabBarLate) { _tabBarLate = false; renderTabBar(); } }
+window.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return;
+  clearTimeout(_tabPressT);                      // a redraw owed to the click before must not land in this one
+  if (e.target.closest?.('#tab-list, #tab-list-pop')) _tabPress = true; else if (_tabPress || _tabBarLate) _tabPressEnd();
+}, true);
+window.addEventListener('click', () => { _tabPress = false; }, true);              // what the click does is drawn at once
+window.addEventListener('mouseup', () => { if (_tabPress || _tabBarLate) _tabPressSoon(); }, true);   // after the click
+window.addEventListener('mousemove', (e) => { if (_tabPress && !(e.buttons & 1)) _tabPressEnd(); }, true);        // released outside the window
+for (const k of ['dragend', 'blur']) window.addEventListener(k, _tabPressSoon);
+// Where this tab is NOW: others may have been closed since the strip was drawn.
+const _tabAt = (tab) => { const i = tabs.indexOf(tab); return i >= 0 ? i : tabs.findIndex((t) => t.path && t.path === tab.path && t.type === tab.type); };
+
 function renderTabBar() {
   saveSession();
   const list = $('tab-list');
@@ -852,6 +872,8 @@ function renderTabBar() {
   const STRIPLESS_VIEWS = ['todo'];
   const bar = $('tab-bar');
   if (bar) bar.classList.toggle('on-todo', !!(tabs[activeTabIdx] && STRIPLESS_VIEWS.includes(tabs[activeTabIdx].type)));
+  if (_tabPress) { _tabBarLate = true; return; }
+  _tabBarLate = false;
   list.innerHTML = '';
   tabs.forEach((tab, i) => {
     const el = document.createElement('div');
@@ -889,10 +911,10 @@ function renderTabBar() {
     close.className = 'tab-close';
     close.innerHTML = '✕';
     close.title = window.i18n.t('toolbar.close_tab');
-    close.addEventListener('click', e => closeTab(i, e));
+    close.addEventListener('click', e => { const k = _tabAt(tab); if (k >= 0) closeTab(k, e); else e.stopPropagation(); });
     el.appendChild(close);
 
-    el.addEventListener('click', () => switchTab(i));
+    el.addEventListener('click', () => { const k = _tabAt(tab); if (k >= 0) switchTab(k); });
     // Middle click to close
     el.addEventListener('mousedown', e => { if (e.button === 1) { e.preventDefault(); closeTab(i); } });
     // Right click → tab context menu (split view / close)
@@ -901,7 +923,7 @@ function renderTabBar() {
     // ── Drag to reorder tabs ──────────────────────────────────────────────────
     el.setAttribute('draggable', 'true');
     el.addEventListener('dragstart', e => {
-      _tabDragFrom = i;
+      _tabDragFrom = _tabAt(tab); _tabDragged = tab;
       e.dataTransfer.effectAllowed = 'move';
       try { e.dataTransfer.setData('text/plain', String(i)); } catch(_) {}
       el.classList.add('tab-dragging');
@@ -926,11 +948,11 @@ function renderTabBar() {
     el.addEventListener('drop', e => {
       e.preventDefault();
       el.classList.remove('tab-drop-before', 'tab-drop-after');
-      if (_tabDragFrom < 0 || _tabDragFrom === i) return;
+      const from = _tabDragFrom < 0 ? -1 : _tabAt(_tabDragged), to = _tabAt(tab);
+      if (from < 0 || to < 0 || from === to) return;
       const rect = el.getBoundingClientRect();
       const before = e.clientX < rect.left + rect.width / 2;
-      let target = before ? i : i + 1;
-      moveTab(_tabDragFrom, target);
+      moveTab(from, before ? to : to + 1);
     });
 
     list.appendChild(el);
