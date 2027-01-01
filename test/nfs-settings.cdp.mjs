@@ -36,7 +36,7 @@ check('nothing else moves when the type changes', JSON.stringify(g1) === JSON.st
 check('it says what to do, and suggests the mounted folder', /First connect/.test(await note()) && await ev(`return $('cfg-nfs-dir').placeholder`) === D, await note());
 await write('cfg-nfs-dir', `${H}/vault`); check('a folder that is not NFS is refused in words', await until(`return /not a connected NFS/.test($('nfs-note').textContent)`), await note());
 await click('#btn-sb-test-bottom'); check('and its test fails, naming the folder', await until(`return /NFS share not connected: .*vault/.test($('nfs-note').textContent)`), await note()); await shot('3-non-nfs');
-await write('cfg-nfs-dir', D); check('the right folder names its server', await until(`return $('nfs-note').textContent==='Connected to nas.casa:/volume1/note'`), await note());
+await write('cfg-nfs-dir', D); check('the right folder names its server, in grey: nothing was tested yet', await until(`return $('nfs-note').textContent==='NFS folder found: nas.casa:/volume1/note' && !/ok|fail/.test($('nfs-note').className)`), await note());
 await write('cfg-backup-folder', 'amelie/backup'); await write('cfg-sync-folder', 'amelie/sync');
 await click('#btn-sb-test-bottom'); check('the test writes on the share and cleans up', await until(`return /^✓ nas\\.casa.*ms/.test($('nfs-note').textContent)`) && !fs.readdirSync(D, { recursive: true }).some(f => /amelie-test/.test(f)), await note()); await shot('4-prova-ok');
 await click('#btn-save-remote'); await sleep(900);
