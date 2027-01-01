@@ -6199,6 +6199,7 @@ ipcMain.handle('sync:testWebdav', async (_, cfg = {}) => {
       if (s === 207 || s === 200) resolve({ ok: true, status: s });
       else if (s === 401 || s === 403) resolve({ ok: false, status: s, error: 'Autenticazione fallita' });
       else if (s === 404) resolve({ ok: false, status: s, missing: true, error: 'Cartella non trovata' });
+      else if (s >= 300 && s < 400) resolve({ ok: false, status: s, error: require('../sync/webdavClient').REDIRECT_TEXT });
       else resolve({ ok: false, status: s, error: 'Server irraggiungibile' });
     });
     req.on('timeout', () => { req.destroy(new Error('Timeout')); });

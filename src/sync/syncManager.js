@@ -913,19 +913,21 @@ class SyncManager {
     return u;
   }
 
+  _openWebdav(url, cfg) {
+    return require('./webdavClient').openWebdav(SyncManager._webdavBaseUrl(url, cfg.username), cfg, (v) => this._decSecret(v));
+  }
+
   _setupWebDAV() {
+    this._webdavSetupError = null;
     const cfg = this.config?.sync?.webdav;
     if (cfg?.enabled && cfg.url) {
       try {
-        const { createClient } = require('webdav');
-        this.webdavClient = createClient(SyncManager._webdavBaseUrl(cfg.url, cfg.username), {
-          username: cfg.username || '',
-          password: this._decSecret(cfg.password) || '',
-        });
+        this.webdavClient = this._openWebdav(cfg.url, cfg);
         console.log('[Sync] WebDAV client initialized:', cfg.url);
       } catch (e) {
         console.error('[Sync] WebDAV init failed:', e);
         this.webdavClient = null;
+        this._webdavSetupError = e;   // the backup reports it instead of skipping in silence
       }
     } else {
       this.webdavClient = null;
@@ -1050,8 +1052,7 @@ class SyncManager {
       const w = tw.webdav || {};
       const url = String(w.url || '').trim();
       if (!url) return null;
-      const { createClient } = require('webdav');
-      const client = createClient(SyncManager._webdavBaseUrl(url, w.username), { username: w.username || '', password: this._decSecret(w.password) || '' });
+      const client = this._openWebdav(url, w);
       const base = '/' + String(w.remotePath || 'amelie/sync').replace(/^\/+|\/+$/g, '');
       // Cheap first: one Depth:0 stat of the sync folder. Nextcloud (and most
       // servers) bubble any child change up into the folder's ETag, so an ETag
@@ -1754,7 +1755,7 @@ class SyncManager {
     const wantRemote = !target || target === 'remote';
     const results = { webdav: null, samba: null, local: null };
     // WebDAV sync
-    if (wantRemote && this.config.sync?.webdav?.enabled && this.webdavClient) {
+    if (wantRemote && this.config.sync?.webdav?.enabled && (this.webdavClient || this._webdavSetupError)) {
       const wcfg = this.config.sync.webdav;
       // A WebDAV failure is recorded as THIS destination's error (one short sentence,
       // see _webdavFailureText) instead of escaping: it used to abort the whole run,
@@ -1762,6 +1763,7 @@ class SyncManager {
       // "request to https://…/amelie-vault-….tar.gz failed, reason: connect
       // ECONNREFUSED …" line (serekkr 08/12/2026).
       try {
+        if (!this.webdavClient) throw this._webdavSetupError;
         // Folder sync unless "archive only" OR the folder snapshot is explicitly off.
         if (wcfg.folder !== false && !wcfg.archiveOnly) results.webdav = await this._syncWebDAV();
         if (wcfg.archive) results.webdavArchive = await this._archiveToWebDAV();
@@ -3167,11 +3169,10 @@ class SyncManager {
    * entirely in main over the `webdav` client (no CSP/CORS — see [[amelie-webdav-test]]).
    */
   async _twowayWebdav(wcfg) {
-    const { createClient } = require('webdav');
     const url = (wcfg.url || '').trim();
     if (!url) throw new Error('Two-way WebDAV: URL mancante');
     const base = '/' + String(wcfg.remotePath || 'amelie/sync').replace(/^\/+|\/+$/g, '');
-    const client = createClient(SyncManager._webdavBaseUrl(url, wcfg.username), { username: wcfg.username || '', password: this._decSecret(wcfg.password) || '' });
+    const client = this._openWebdav(url, wcfg);
     // Folders, all of them, before the first PUT: one flat MKCOL each, shallowest
     // level first, six at a time — never { recursive: true } from inside an upload.
     //
