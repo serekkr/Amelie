@@ -11207,14 +11207,15 @@ function setupContextMenu() {
   $('ctx-open-new-tab').addEventListener('click', () => {
     if (_isCodeNode(state.contextTarget)) openCodeFile(state.contextTarget);
     else if (state.contextTarget) {
-      // If the note is already open in another tab, start from ITS content
-      // (it may hold unsaved edits) — duplicate tabs stay in sync on switch.
-      const twin = tabs.find(t => t.path === state.contextTarget.path && !t.type);
+      // Already open → go to that tab: a second one of the same note only filled the strip
+      // (serekkr 01/01/2027).
+      const at = tabs.findIndex(t => t.path === state.contextTarget.path && !t.type);
+      if (at !== -1) { switchTab(at); menu.style.display = 'none'; return; }
       tabs.push({
         path: state.contextTarget.path,
         name: state.contextTarget.name,
-        content: twin ? twin.content : '',
-        isDirty: twin ? twin.isDirty : false,
+        content: '',
+        isDirty: false,
         viewMode: 'edit',
         scrollPos: 0,
         cursorPos: 0,

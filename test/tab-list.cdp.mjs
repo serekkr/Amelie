@@ -47,6 +47,13 @@ try {
   // Close the others with text not saved yet, in the tab that stays and in one that goes.
   const write = async (path, text) => { await ev(`switchTab(tabs.findIndex((t) => t.path === ${JSON.stringify(path)}))`); await ev(`setViewMode('edit')`); await sleep(300); await click(`[...document.querySelectorAll('#editor-container .cm-line')].find((l) => /testo/.test(l.textContent))`); await send('Input.insertText', { text }); await sleep(100); };
   const A = await js(`tabs.filter((t) => !t.type).map((t) => t.path).slice(0, 2)`); await write(A[0], 'UNO'); await write(A[1], 'DUE');
+  // "Open in a new tab" (A[1] is on screen with text not saved yet)
+  const menu = (path) => ev(`(async () => { state.contextTarget = flattenTree(state.notes).find((x) => x.path === ${JSON.stringify(path)}); document.getElementById('ctx-open-new-tab').click(); await new Promise(r => setTimeout(r, 400)); })()`);
+  { const was = await count(); await menu(A[0]); check('"open in a new tab" on an open note goes to its tab, no second one', await count() === was && await active() === A[0], [was, await count(), await active()]);
+    await menu(A[1]); check('and its unsaved text is still there', await active() === A[1] && /DUE/.test(await ev(`_cmHandle.view.state.doc.toString()`)) && await count() === was);
+    await ev(`closeTab(tabs.findIndex((t) => !t.type && ![${JSON.stringify(A[0])}, ${JSON.stringify(A[1])}].includes(t.path)))`); await sleep(300);
+    const gone = await ev(`flattenTree(state.notes).find((x) => /\\.md$/.test(x.path) && !tabs.some((t) => t.path === x.path)).path`); await menu(gone); check('a note not open still gets its own tab', await count() === was && await active() === gone, [was, await count(), gone]);
+    await ev(`switchTab(tabs.findIndex((t) => t.path === ${JSON.stringify(A[1])}))`); await sleep(300); }
   await click(q('#tab-more-btn')); await click(q('#tab-list-others')); await sleep(900);
   check('Close the others: only the one you are on is left', await count() === 1 && await active() === A[1], [await count(), await active()]);
   check('and nothing written is lost', /UNO/.test(fs.readFileSync(`${V}/${A[0]}`, 'utf8')) && /DUE/.test(fs.readFileSync(`${V}/${A[1]}`, 'utf8')), A.map((x) => fs.readFileSync(`${V}/${x}`, 'utf8')));
