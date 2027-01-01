@@ -8,8 +8,8 @@
 //
 // Feeds the real renderer the events SyncManager sends (sync:progress).
 //
-// The last two checks are about where the line SITS: a toast must never be drawn on
-// top of it.
+// All of it in the one small box (#amelie-toast): the bigger one under the tree is gone
+// (serekkr 01/01/2027).
 //
 //   run: npm run test:syncquiet     (uses xvfb-run when installed, else $DISPLAY)
 import fs from 'node:fs';
@@ -61,8 +61,8 @@ async function session(port, body) {
 }
 
 const send = (p) => `(renderSyncProgress(${JSON.stringify(p)}), 1)`;
-const shown = `getComputedStyle(document.getElementById('sync-progress')).display !== 'none'`;
-const text = `document.getElementById('sync-progress-text').textContent`;
+const shown = `!!document.getElementById('amelie-toast')?.classList.contains('shown')`;
+const text = `document.getElementById('amelie-toast')?.textContent`;
 
 await session(9451, async (ev) => {
   await ev(send({ op: 'twoway', phase: 'listing', manual: false }));
@@ -89,52 +89,23 @@ await session(9451, async (ev) => {
   await sleep(3200);
   check('a new automatic pass does not keep the "done" line up', (await ev(shown)) === false, await ev(text));
 
-  // ── The toast must not end up on top of this panel ─────────────────────────
-  // Pressing Sync shows the toast FIRST and the panel a moment later, underneath it:
-  // the toast had measured its place against a bottom that then moved, and the two
-  // overlapped by 36px for the whole pass (serekkr, 12/10/2026). Geometry, not a
-  // class: the question is literally whether one covers the other.
-  const geom = `(() => {
-    const t = document.getElementById('amelie-toast'), p = document.getElementById('sync-progress');
-    const tr = t ? t.getBoundingClientRect() : null;
-    const pr = p && getComputedStyle(p).display !== 'none' ? p.getBoundingClientRect() : null;
-    return { toastBottom: tr ? Math.round(tr.bottom) : null, panelTop: pr ? Math.round(pr.top) : null,
-             overlap: tr && pr ? Math.round(Math.max(0, Math.min(tr.bottom, pr.bottom) - Math.max(tr.top, pr.top))) : 0 };
-  })()`;
-  await ev(`showToast('Sincronizzazione…')`);
-  await sleep(400);
-  await ev(send({ op: 'twoway', phase: 'transfer', done: 1, total: 10, action: 'upload', file: 'notes/a.md', manual: true }));
-  await sleep(400);
-  {
-    const g = await ev(geom);
-    check('a toast already up moves clear when the panel appears under it',
-      !!g && g.overlap === 0 && g.toastBottom <= g.panelTop, JSON.stringify(g));
-  }
-  // The panel grows a second line when a file is named, and shrinks again: the toast
-  // has to follow that too, not just the first appearance.
-  await ev(send({ op: 'twoway', phase: 'running', manual: true }));
-  await sleep(300);
-  {
-    const g = await ev(geom);
-    check('and follows it when the panel changes height', !!g && g.overlap === 0 && g.toastBottom <= g.panelTop, JSON.stringify(g));
-  }
-  await ev(send({ op: 'twoway', final: true, total: 0 })); await ev(`hideToast()`); await sleep(400);
-
-  // ── Started from the toolbar: never two boxes (serekkr 01/01/2027) ─────────
-  const boxes = `[document.getElementById('amelie-toast').classList.contains('shown') ? document.getElementById('amelie-toast').textContent : '', ${shown} ? ${text} : '']`;
-  const one = (b) => b.filter(Boolean).length === 1;
+  check('there is no second box', (await ev(`document.getElementById('sync-progress') === null`)) === true);
+  // Another message is left to finish; the count comes back with the next file.
+  await ev(`showToast('altro', 900)`); await sleep(100); await ev(send({ op: 'twoway', phase: 'transfer', done: 1, total: 3, action: 'download', file: 'notes/x.md' }));
+  check('another message on screen is not overwritten', (await ev(text)) === 'altro', await ev(text)); await sleep(1400);
+  await ev(send({ op: 'twoway', phase: 'transfer', done: 2, total: 3, action: 'download', file: 'notes/y.md' })); await sleep(200);
+  check('and the count comes back with the next file', (await ev(shown)) && /2\/3/.test(await ev(text)), await ev(text));
+  await ev(send({ op: 'twoway', final: true, error: 'x' })); await sleep(300);
+  check('a pass that fails takes its words away', (await ev(shown)) === false, await ev(text));
+  // Started from the toolbar.
   for (const op of ['twoway', 'backup']) {
-    await ev(`(_busyToast('lavoro…'), 1)`); await sleep(300);
-    let b = await ev(boxes); check(`${op}: pressed → one box`, one(b), JSON.stringify(b));
-    await ev(send({ op, phase: 'transfer', done: 1, total: 2, action: 'upload', file: 'notes/a.md', manual: true })); await sleep(300);
-    b = await ev(boxes); check(`${op}: files moving → the same small box says so`, one(b) && /1\/2/.test(b[0]), JSON.stringify(b));
-    await ev(send({ op, final: true, total: 2 })); await ev(`(_askedRuns--, showToast('esito'), 1)`); await sleep(300);
-    b = await ev(boxes); check(`${op}: finished → only the result`, one(b) && b[0] === 'esito', JSON.stringify(b));
-    await ev(`hideToast()`); await sleep(300);
+    await ev(`(_busyToast('lavoro…'), 1)`); await sleep(200);
+    await ev(send({ op, phase: 'transfer', done: 1, total: 2, action: 'upload', file: 'notes/a.md', manual: true })); await sleep(200);
+    check(`${op}: files moving → the same box says so`, (await ev(shown)) && /1\/2/.test(await ev(text)), await ev(text));
+    await ev(`(_busyOver(), showToast('esito'), 1)`); await ev(send({ op, final: true, total: 2 })); await sleep(200);
+    check(`${op}: a late last event does not cover the result`, (await ev(text)) === 'esito', await ev(text));
+    await sleep(3200);
   }
-  await ev(send({ op: 'twoway', phase: 'transfer', done: 1, total: 2, action: 'download', file: 'notes/x.md' })); await ev(`showToast('altro')`);
-  await ev(send({ op: 'twoway', final: true, total: 2 })); await sleep(300);
-  { const b = await ev(boxes); check('an automatic one still says it is done, and another message stays', b[0] === 'altro' && !!b[1], JSON.stringify(b)); }
 });
 
 fs.rmSync(HOME, { recursive: true, force: true });

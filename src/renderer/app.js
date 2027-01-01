@@ -5180,82 +5180,44 @@ function showConfirmModal(message, list = '') {
   });
 }
 
-// The status line at the bottom of the sidebar: what the sync or backup is doing,
-// which file, how many are left. Asked for on 2026-09-29 after 1257 files came
-// down with no sign of it — photos first, notes minutes later, and nothing to say
-// the tree was only half there. The 30-second pass that finds nothing to do must
-// not flash it, so "reading the server" only appears if it takes over a second,
-// and a run that moved nothing ends silently.
-let _syncProgressTimer = null, _syncProgressOp = null;
-// A sync or backup started from the toolbar has ONE box, the small one, and only its words change:
-// "Syncing…", the files going by, the result. This line used to come up with it, then in its
-// place, and either way one box was seen over another (serekkr 01/01/2027).
-let _askedRuns = 0;
-function _busyToast(msg) {
-  _askedRuns++;
-  clearTimeout(_syncProgressTimer); $('sync-progress').style.display = 'none'; _syncProgressOp = null;
-  showToast(msg, 0); $('amelie-toast').dataset.busy = '1';
-}
+// What a sync or backup is doing, said in the ONE small box at the bottom left: "Syncing…", how
+// many files are left, the result. There was a second, bigger one under the tree; the two were
+// seen one over the other, so it is gone (serekkr 01/01/2027). An automatic pass says something
+// only when a file really moves (2026-09-29: every 30 s it lit up for nothing).
+let _syncProgressTimer = null;
+let _askedRuns = 0;            // started from the toolbar: the button's own answer ends them
+const BUSY_MAX_MS = 600000;    // never up for good, should the last event not come
+function _busySay(msg, ms = BUSY_MAX_MS) { showToast(msg, ms); $('amelie-toast').dataset.busy = '1'; }
+function _busyToast(msg) { _askedRuns++; clearTimeout(_syncProgressTimer); _busySay(msg); }
 function _busyOver() { setTimeout(() => { _askedRuns--; }, 3000); }   // the pass's last event can come after its answer
 function _busyHide() { if ($('amelie-toast')?.dataset.busy) hideToast(); }   // no result to show: the bell has it
 function renderSyncProgress(p) {
-  const box = $('sync-progress');
-  if (!box || !p) return;
+  if (!p) return;
   const t = window.i18n.t;
-  // A toast already on screen sits a fixed distance from the bottom, worked out when
-  // it was shown (_toastPlace). The panel appearing under it, or growing a file line,
-  // or going away, all move the floor it was measured against — and nothing told it:
-  // pressing Sync put "Sincronizzazione…" up first and the panel came up UNDER it, 36px
-  // of one over the other, for the whole pass (serekkr, 12/10/2026). Re-place it on
-  // every change of this panel; it is a no-op while no toast is up.
-  const reflowToast = () => { try { const t = $('amelie-toast'); if (t && t.classList.contains('shown')) _toastPlace(t); } catch (_) {} };
-  const show = (text, file, frac, cls) => {
-    if (_askedRuns) { const b = $('amelie-toast'); if (b && (b.dataset.busy || !b.classList.contains('shown'))) { showToast(text, 0); b.dataset.busy = '1'; } return; }
-    clearTimeout(_syncProgressTimer); _syncProgressTimer = null;
-    box.className = cls || '';
-    $('sync-progress-text').textContent = text;
-    // The path is shown right-aligned in an rtl box so a long one is cut at the START
-    // and the file name stays readable; the bidi marks keep its own order intact.
-    $('sync-progress-file').textContent = file ? '\u200E' + file + '\u200E' : '';
-    $('sync-progress-fill').style.width = frac == null ? '' : Math.round(frac * 100) + '%';
-    box.style.display = 'flex';
-    reflowToast();
-  };
-  const hide = (afterMs) => {
-    clearTimeout(_syncProgressTimer);
-    _syncProgressTimer = setTimeout(() => { box.style.display = 'none'; _syncProgressOp = null; reflowToast(); }, afterMs || 0);
-  };
+  // Another message on screen is left to finish: this one comes back with the next file.
+  const show = (text, ms) => { const b = $('amelie-toast'); if (!b || b.dataset.busy || !b.classList.contains('shown')) _busySay(text, ms); };
   const head = p.op === 'backup' ? t('sync.progress_backup') : t('sync.progress_sync');
   if (p.final) {
-    if (_askedRuns) return;   // the button's own answer follows
-    if (p.op !== _syncProgressOp && box.style.display === 'none') return;   // nothing was shown
-    if (p.error || !p.total) { hide(0); return; }
-    show(t(p.op === 'backup' ? 'sync.progress_done_backup' : 'sync.progress_done_sync'), '', 1, 'done');
-    hide(2500);
+    if (_askedRuns) return;
+    clearTimeout(_syncProgressTimer);
+    const b = $('amelie-toast'); if (!b?.dataset.busy || !b.classList.contains('shown')) return;   // nothing was shown
+    if (p.error || !p.total) hideToast();
+    else show(t(p.op === 'backup' ? 'sync.progress_done_backup' : 'sync.progress_done_sync'), 2500);
     return;
   }
-  if (!_askedRuns) _syncProgressOp = p.op;
-  if (_askedRuns && p.phase === 'listing') return;   // "Syncing…" is up already
   if (p.phase === 'listing') {
-    // Reading the server is shown only for a sync you asked for, and only if it is
-    // still at it a second later. The automatic pass every 30 s reads a thousand
-    // files on the share — some 15 s over the VPN — so it lit the line for half of
-    // every minute while nothing moved (2026-09-29). It shows up when a file does.
-    // (Returning before touching the timer: it may be the one fading out a
-    // "done" line, which would otherwise stay up for good.)
-    if (!p.manual) return;
+    // Only for a sync you asked for (Settings), and only if it takes over a second.
+    if (!p.manual || _askedRuns) return;
     clearTimeout(_syncProgressTimer);
-    _syncProgressTimer = setTimeout(() => show(head + ' · ' + t('sync.progress_listing'), '', null, 'indeterminate'), 1000);
-  } else if (p.phase === 'waiting') {
-    show(t('sync.progress_waiting', { n: p.total }), '', null, 'indeterminate');
-  } else if (p.phase === 'running') {
-    show(head + ' · ' + t('sync.progress_running'), '', null, 'indeterminate');
-  } else if (p.phase === 'transfer') {
+    _syncProgressTimer = setTimeout(() => show(head + ' · ' + t('sync.progress_listing')), 1000);
+    return;
+  }
+  clearTimeout(_syncProgressTimer);
+  if (p.phase === 'waiting') show(t('sync.progress_waiting', { n: p.total }));
+  else if (p.phase === 'running') show(head + ' · ' + t('sync.progress_running'));
+  else if (p.phase === 'transfer') {
     const arrow = { upload: '↑', download: '↓', 'delete-remote': '✕', 'delete-local': '✕', conflict: '⚠' }[p.action] || '•';
-    // The arrow rides on the count line: on the path line it would be the first
-    // thing the ellipsis cuts off a long path.
-    show(`${arrow} ${head} ${p.done}/${p.total} · ${t('sync.progress_left', { n: Math.max(0, p.total - p.done) })}`,
-      p.file || '', p.total ? p.done / p.total : null, '');
+    show(`${arrow} ${head} ${p.done}/${p.total} · ${t('sync.progress_left', { n: Math.max(0, p.total - p.done) })}`);
   }
 }
 
@@ -21375,9 +21337,7 @@ function _toastPlace(toast) {
     toast.style.left = ''; toast.style.width = ''; toast.style.bottom = '';
     return false;
   }
-  const sp = $('sync-progress');
-  const spH = sp && sp.style.display !== 'none' ? sp.getBoundingClientRect().height : 0;
-  const bottom = Math.max(0, window.innerHeight - r.bottom) + spH;
+  const bottom = Math.max(0, window.innerHeight - r.bottom);
   toast.classList.add('in-sidebar');
   toast.style.left = (r.left + 8) + 'px';
   toast.style.width = (r.width - 16) + 'px';
