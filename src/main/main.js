@@ -2483,15 +2483,14 @@ ipcMain.handle('vault:restoreFolder', async (_, rawDir, passphrase) => {
   return await _finalizeRestore(dir, passphrase, { move: false, restoredFrom: path.basename(dir) });
 });
 
-// ONE picker for the single "Restore" button: pick a .tar.gz FILE *or* a backup
-// FOLDER. Reports which one so the renderer routes to the right restore. (On
-// Linux a dialog can't offer both file + dir at once, so if the picked path is a
-// directory we treat it as a folder backup, else as a .tar.gz.)
-ipcMain.handle('vault:pickRestore', async () => {
+// The picker behind the "Restore" button: a .tar.gz FILE or a backup FOLDER. One window for both
+// does not exist on Linux and Windows (asked for both, it shows folders only and the archive
+// cannot be chosen), so the button asks which one first.
+ipcMain.handle('vault:pickRestore', async (_, what) => {
   const result = await dialog.showOpenDialog(mainWindow || undefined, {
     title: (_menuLabels && _menuLabels.dialogRestore) || 'Seleziona un backup: file .tar.gz o cartella',
-    properties: ['openFile', 'openDirectory'],
-    filters: [{ name: 'Backup Amelie', extensions: ['tar.gz', 'tgz', 'gz'] }, { name: (_menuLabels && _menuLabels.dialogAllFiles) || 'Tutti i file', extensions: ['*'] }],
+    ...(what === 'folder' ? { properties: ['openDirectory'] } : { properties: ['openFile'],
+      filters: [{ name: 'Backup Amelie', extensions: ['tar.gz', 'tgz', 'gz'] }, { name: (_menuLabels && _menuLabels.dialogAllFiles) || 'Tutti i file', extensions: ['*'] }] }),
   });
   if (result.canceled || !result.filePaths?.length) return { canceled: true };
   const pth = result.filePaths[0];
@@ -2770,9 +2769,9 @@ function buildTodoContent(text, due, alert, completed, created, remind) {
 }
 function parseTodoFile(raw, fallbackName) {
   let due = '', alert = '', remind = '', completed = '', created = '', text = raw || '';
-  const m = (raw || '').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const m = (raw || '').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n)?([\s\S]*)$/);
   if (m) {
-    for (const l of m[1].split('\n')) {
+    for (const l of m[1].split(/\r?\n/)) {
       const dm = l.match(/^due:\s*(.*)$/);        if (dm) due = dm[1].trim();
       const am = l.match(/^alert:\s*(.*)$/);       if (am) alert = am[1].trim();
       const rm = l.match(/^remind:\s*(.*)$/);      if (rm) remind = rm[1].trim();
@@ -2936,7 +2935,7 @@ ipcMain.handle('todo:archive', async (_, bucket, file) => {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     let raw = readTodoRaw(src);
     const stamp = `archived: ${new Date().toISOString()} ${bucket}`;
-    raw = /^---\n/.test(raw) ? raw.replace(/^---\n/, '---\n' + stamp + '\n') : `---\n${stamp}\n---\n` + raw;
+    raw = /^---\r?\n/.test(raw) ? raw.replace(/^---\r?\n/, '---\n' + stamp + '\n') : `---\n${stamp}\n---\n` + raw;
     const name = _archiveName(dir, file);
     writeTodoRaw(path.join(dir, name), raw);
     fs.unlinkSync(src);
@@ -3705,6 +3704,14 @@ ipcMain.handle('vault:unlock', async (_, passphrase) => await unlockWithPassphra
 
 // Try to unlock from the stored passphrase. Returns {ok:false, noKey:true}
 // when there is nothing stored (renderer then shows the manual overlay).
+// A sync can bring the header of an encrypted vault to a computer whose own settings say "not
+// encrypted". needed = that is the case; go = take it on and reload, which asks for the password.
+ipcMain.handle('vault:adoptEncryption', async (_, go) => {
+  const needed = !ENCRYPTION_KEY && !_REENCRYPT_KEY && !readAppConfig().encryption?.enabled && !!readVaultHeader();
+  if (needed && go && reconcileEncryptionFromHeader() && mainWindow) mainWindow.webContents.reload();
+  return { needed };
+});
+
 ipcMain.handle('vault:autoUnlock', async () => {
   const cfg = readAppConfig();
   if (!cfg.encryption?.enabled) return { ok: true, skipped: true };

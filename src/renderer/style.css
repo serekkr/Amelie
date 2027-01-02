@@ -2796,19 +2796,19 @@ html[data-view-width="readable"] #editor-pane.line-numbers #cm-mount .cm-scrolle
 .cp-swatch.cp-clear:hover { color: var(--red); border-color: var(--red); }
 
 /* Tab context menu — reuses the same look as #context-menu */
-#tab-context-menu, #bookmark-context-menu, #crumb-context-menu, #draw-context-menu {
+#tab-context-menu, #bookmark-context-menu, #crumb-context-menu, #draw-context-menu, #restore-menu {
   position: fixed; z-index: 2000;
   background: var(--bg-3); border: 1px solid var(--border-light);
   border-radius: var(--radius); padding: 4px;
   box-shadow: 0 8px 24px rgba(0,0,0,.5); min-width: 150px;
 }
-#tab-context-menu button, #bookmark-context-menu button, #crumb-context-menu button, #draw-context-menu button {
+#tab-context-menu button, #bookmark-context-menu button, #crumb-context-menu button, #draw-context-menu button, #restore-menu button {
   display: block; width: 100%; background: none; border: none;
   color: var(--text-1); font-family: var(--ui-font); font-size: 14px;
   padding: 7px 12px; text-align: left; cursor: pointer;
   border-radius: 3px; transition: background .1s, color .1s;
 }
-#tab-context-menu button:hover, #bookmark-context-menu button:hover, #crumb-context-menu button:hover, #draw-context-menu button:hover { background: var(--bg-4); color: var(--text-0); }
+#tab-context-menu button:hover, #bookmark-context-menu button:hover, #crumb-context-menu button:hover, #draw-context-menu button:hover, #restore-menu button:hover { background: var(--bg-4); color: var(--text-0); }
 #sort-menu {
   position: fixed; z-index: 2000;
   background: var(--bg-3); border: 1px solid var(--border-light);

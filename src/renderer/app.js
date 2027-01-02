@@ -618,7 +618,6 @@ async function switchTab(idx) {
   if (!_cmSameNote) editor.scrollTop = tab.scrollPos || 0;
 
   updateNoteMeta(tab);
-  try { updatePreview(); } catch(_) {}
   updateWordCount();
   statusPath.textContent = tab.path;
   setSavedState(!tab.isDirty);
@@ -626,6 +625,8 @@ async function switchTab(idx) {
   // from the reading view came up as a blank page with no caret (asked 2026-09-29).
   // Only this note: the remembered Edit/View choice is left as it is.
   if (state.viewMode !== 'edit' && !String(tab.content || '').replace(/^---\r?\n[\s\S]*?\r?\n---(\r?\n|$)/, '').trim()) state.viewMode = 'edit';
+  // The reading view is drawn by setViewMode. Drawing it here as well did the whole note twice.
+  if (state.viewMode === 'edit') { try { updatePreview(); } catch (_) {} }
   try { setViewMode(state.viewMode); } catch(_) {}
   loadFrontmatterPanel(tab);
   updateMetaRows(state.viewMode === 'edit');
@@ -2481,6 +2482,15 @@ function setupAudioRecording() {
 // "Disattiva GPU rendering" toggle. Persisted in settings.json (NOT localStorage)
 // because the main process reads it at startup — before app 'ready' — to call
 // app.disableHardwareAcceleration(). Takes effect only after a restart.
+// The Settings save themselves on the same `change`, and every save starts from state.config:
+// a switch written only to the file was wiped by the next one (02/01/2027). So it goes into
+// state.config first, before anything is awaited.
+async function _setStartupFlag(key, value) {
+  if (state.config) state.config[key] = value;
+  const c = (await window.inkwell.readConfig()) || {};
+  c[key] = value;
+  await window.inkwell.writeConfig(c);
+}
 function setupGpuToggle() {
   const tgl = document.getElementById('cfg-disable-gpu');
   if (!tgl) return;
@@ -2489,9 +2499,7 @@ function setupGpuToggle() {
   window.inkwell.readConfig().then(c => { tgl.checked = !(c && c.disableGpu); }).catch(() => { tgl.checked = true; });
   tgl.addEventListener('change', async () => {
     try {
-      const c = (await window.inkwell.readConfig()) || {};
-      c.disableGpu = !tgl.checked;
-      await window.inkwell.writeConfig(c);
+      await _setStartupFlag('disableGpu', !tgl.checked);
       showToast(window.i18n.t('settings.gpu_restart'));
     } catch (e) { console.error('GPU toggle save failed:', e); }
   });
@@ -2519,9 +2527,7 @@ function setupStartupFlagToggle(elId, key, invert) {
   window.inkwell.readConfig().then(c => { tgl.checked = read(c); }).catch(() => { tgl.checked = !!invert; });
   tgl.addEventListener('change', async () => {
     try {
-      const c = (await window.inkwell.readConfig()) || {};
-      c[key] = invert ? !tgl.checked : tgl.checked;
-      await window.inkwell.writeConfig(c);
+      await _setStartupFlag(key, invert ? !tgl.checked : tgl.checked);
       showToast(window.i18n.t('settings.gpu_restart'));
     } catch (e) { console.error(elId + ' save failed:', e); }
   });
@@ -4714,7 +4720,7 @@ async function navigateViewer(direction) {
 
 function parseFrontmatter(content) {
   const fm = { title: '', tags: '', source: '' };
-  const match = content.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n)?([\s\S]*)$/);
   if (!match) return { fm, body: content };
   const yaml = match[1]; const body = match[2];
   // A leading `---` is FRONTMATTER only when the block between the fences reads as YAML
@@ -4725,7 +4731,7 @@ function parseFrontmatter(content) {
   // line, because the top `---` rule and a `---` rule far below were read as a fence pair).
   const firstKey = yaml.split('\n').find(l => l.trim() !== '');
   if (!firstKey || !/^\s*[\w][\w.\-]*\s*:(\s|$)/.test(firstKey)) return { fm, body: content };
-  for (const line of yaml.split('\n')) {
+  for (const line of yaml.split(/\r?\n/)) {
     const m = line.match(/^(\w+):\s*(.*)$/);
     if (!m) continue;
     const [, key, val] = m;
@@ -13623,13 +13629,36 @@ function setupSettings() {
     }
   }
 
-  // ONE Restore button for both a .tar.gz file AND a backup folder: the picker
-  // reports which was chosen; route to the matching restore (both encrypted-aware).
+  // ONE Restore button for both a .tar.gz file AND a backup folder. The system's window picks
+  // files or folders, never both, so which one is asked first, in a small menu on the button.
+  const _askRestoreKind = (btn) => new Promise((ok) => {
+    document.getElementById('restore-menu')?.remove();
+    const m = document.createElement('div'); m.id = 'restore-menu'; m.setAttribute('role', 'menu');
+    const end = (v) => { m.remove(); document.removeEventListener('mousedown', out, true); document.removeEventListener('keydown', key, true); ok(v); };
+    const out = (e) => { if (!m.contains(e.target)) end(null); };
+    const key = (e) => {
+      const b = [...m.children], i = b.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(null); btn.focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); b[(i + 1) % b.length].focus(); }
+    };
+    for (const [v, k] of [['file', 'sync.restore_file'], ['folder', 'sync.restore_folder']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.dataset.v = v;
+      b.textContent = window.i18n.t(k); b.addEventListener('click', () => end(v)); m.appendChild(b);
+    }
+    document.body.appendChild(m);
+    const r = btn.getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+    m.style.top = Math.min(r.bottom + 4, innerHeight - m.offsetHeight - 8) + 'px';
+    m.firstChild.focus();
+    document.addEventListener('mousedown', out, true); document.addEventListener('keydown', key, true);
+  });
   $('btn-clear-remote')?.addEventListener('click', () => { clearRemoteConfig().catch(() => {}); });
   // Bottom "Modify" (VPN loaded) = the VPN's own "Modify configuration" (serekkr 08/12/2026).
   $('btn-clear-local')?.addEventListener('click', () => { clearRemoteConfig().catch(() => {}); });   // Local: same button, by "Test path"
   $('btn-restore-vault')?.addEventListener('click', async () => {
-    const pick = await window.inkwell.vault.pickRestore();
+    const what = await _askRestoreKind($('btn-restore-vault'));
+    if (!what) return;
+    const pick = await window.inkwell.vault.pickRestore(what);
     if (!pick || pick.canceled) return;
     const fn = pick.isDir
       ? (pass) => window.inkwell.vault.restoreFolder(pick.path, pass)
@@ -16064,6 +16093,7 @@ function buildSyncConfig(form, prev) {
     dailyTime: form.syncDailyTime || '',
   };
   return {
+    ...prev,   // what this form does not show (the startup switches): left out, every save wiped it
     autoSaveSeconds: form.autoSaveSeconds || 3,
     sync: {
       // Reflect the REAL enabled states (after preservation), not just the viewed toggles —
@@ -17177,6 +17207,7 @@ function setupSync() {
       const justSaved = (data.status === 'ok') ? (data.target || 'all') : null;
       updateBackupDestLines(data, justSaved);
     }
+    if (data.op === 'twoway' && data.status === 'ok') _adoptSyncedEncryption().catch((e) => console.error('[Sync] encrypted vault:', e));
     // A finished sync (automatic or manual) moves "Last sync: …" to now (serekkr 08/12/2026).
     if (data.op === 'twoway' && data.status === 'ok') { try { refreshBackupStatusLines(); } catch (_) {} }
     // Esito VISIBILE dei pass AUTOMATICI, sia backup che sync (serekkr 12/11/2026, "deve
@@ -20006,6 +20037,18 @@ function setupDrawContextMenu() {
 
 // ─── Vault & Security ────────────────────────────────────────────────────────
 
+// The sync brought an encrypted vault to a computer that did not know it was one: ask for the
+// password now. Until 02/01/2027 it was asked at the next start, and a note written before
+// that went to disk in clear.
+let _adopting = false;
+async function _adoptSyncedEncryption() {
+  const v = window.inkwell.vault;
+  if (_adopting || !v.adoptEncryption || _pdfDirty || _pdfFormDirty || _pdfPagesDirty) return;   // unsaved PDF: next pass
+  if (!(await v.adoptEncryption(false).catch(() => null))?.needed) return;
+  _adopting = true;
+  try { _saveNotesNow(); saveSession(); await v.adoptEncryption(true); } finally { _adopting = false; }
+}
+
 async function checkVaultLock() {
   const info = await window.inkwell.vault.getInfo().catch(() => null);
   if (!info) return;
@@ -22641,7 +22684,7 @@ async function renderTagsView() {
 
     // 1) Frontmatter "tags:" line.
     let body = content;
-    const m = content.match(/^---\n([\s\S]*?)\n---/);
+    const m = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
     if (m) {
       const tline = m[1].split('\n').find(l => /^tags\s*:/i.test(l));
       if (tline) tline.replace(/^tags\s*:/i, '').split(/[,\s]+/).forEach(add);
