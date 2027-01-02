@@ -12,6 +12,7 @@ const path = require('path');
 
 const GAP = 10 * 60 * 1000;
 const MAX_ONE = 5 * 1024 * 1024, MAX_ALL = 50 * 1024 * 1024;   // drawings can carry pictures
+const GONE = '.gone-';        // what clear() is throwing away; a stop halfway leaves it, the tidying takes it
 const NAME = /^(\d{13})-(\d{12,13})\.ver(\.enc)?$/;
 
 /**
@@ -113,6 +114,11 @@ function createVersions(deps) {
       try { fs.rmdirSync(dir); } catch (_) {}   // only goes when empty
     }
   }
+  function sweepGone() {
+    const root = deps.root(), dir = path.dirname(root), own = path.basename(root) + GONE;
+    let names = []; try { names = fs.readdirSync(dir); } catch (_) {}
+    for (const n of names) if (n.startsWith(own) && /^\d+$/.test(n.slice(own.length))) fs.promises.rm(path.join(dir, n), { recursive: true, force: true }).catch(() => {});
+  }
   const atOnce = (steps) => { for (const _ of steps); };
   // Ten milliseconds of work, then the app gets its turn. One job at a time.
   let queue = Promise.resolve();
@@ -177,8 +183,15 @@ function createVersions(deps) {
     convertInTurns(fromKey, toKey) { return inTurns('convert', () => converting(fromKey, toKey)); },
     /** Old ones out, empty folders too; any version left in clear in an encrypted vault is closed. */
     tidy() { quiet('tidy', () => atOnce(tidying())); },
-    tidyInTurns() { return inTurns('tidy', tidying); },
-    clear() { fs.rmSync(deps.root(), { recursive: true, force: true }); last.clear(); },
+    tidyInTurns() { sweepGone(); return inTurns('tidy', tidying); },
+    /** All of them. Put aside in one move, so they are gone at once, then thrown away off the main
+     *  thread: 12,000 deleted in one go held the window for 8 seconds (02/01/2027). */
+    async clear() {
+      const root = deps.root(), gone = `${root}${GONE}${Date.now()}`;
+      last.clear();
+      try { fs.renameSync(root, gone); } catch (e) { if (e.code === 'ENOENT') return; await fs.promises.rm(root, { recursive: true, force: true }); return; }
+      await fs.promises.rm(gone, { recursive: true, force: true, maxRetries: 3 });
+    },
     usage() {
       let count = 0, bytes = 0;
       walk(deps.root(), (dir) => { for (const e of entries(dir)) { count++; bytes += quiet('size', () => fs.statSync(path.join(dir, e.name)).size, 0); } });

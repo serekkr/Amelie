@@ -49,7 +49,8 @@ locked = true; const c0 = v.usage().count; clock += DAY; save('a.md', 'chiuso');
   check('5 per file: the newest 5 stay, a higher number takes nothing away', same && texts('g.md').join() === l0.slice(0, 5).join() && texts('a.md').join() === a0.slice(0, 5).join(), [texts('g.md'), texts('a.md')]);
   const oldest = v.list('g.md')[4], text = v.read('g.md', oldest.id); clock += MIN; v.beforeRestore('g.md'); check('restoring at the limit: the current text is kept too', texts('g.md').length === 5 && texts('g.md')[0] === 'g39c' && text === l0[4], texts('g.md')); max = 50; }
 
-{ const c = v.usage().count; clock += 400 * DAY; v.tidy(); check('they do not expire with time', c > 0 && v.usage().count === c); v.clear(); check('cleared: folders too', !fs.existsSync(V)); }
+{ const c = v.usage().count; clock += 400 * DAY; v.tidy(); check('they do not expire with time', c > 0 && v.usage().count === c); fs.mkdirSync(V + '.gone-123/x', { recursive: true }); fs.mkdirSync(V + '.gone-mio'); const p = v.clear(); check('cleared: folders too, at once', !fs.existsSync(V) && v.usage().count === 0); await p;
+  await v.tidyInTurns(); await new Promise((r) => setTimeout(r, 150)); check('nothing is left aside, not even what a stopped one left; nothing else is touched', fs.readdirSync(D).filter((f) => /gone/.test(f)).join() === '.amelie-versions.gone-mio', fs.readdirSync(D)); fs.rmdirSync(V + '.gone-mio'); await v.clear(); }
 fs.writeFileSync(V, 'not a folder'); let threw = false; try { save('a.md', 'x1'); v.beforeSync('a.md'); v.rename('a.md', 'q.md'); v.tidy(); } catch { threw = true; }
 check('a fault in here never reaches the save', !threw && fs.readFileSync(path.join(N, 'a.md'), 'utf8') === 'x1');
 let stop = false; try { v.beforeRestore('a.md'); } catch { stop = true; } check('but a restore stops if the current text cannot be kept', stop);

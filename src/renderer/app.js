@@ -6742,42 +6742,8 @@ function setupEditor() {
     const rawFiles = [...(e.dataTransfer?.files || [])];
     _videoNotice(rawFiles.map(f => f && f.name));
     const rawUris = (e.dataTransfer?.getData('text/uri-list') || '').split('\n').map(l => l.trim());
-    // NOTE-LIKE files dropped INTO the editor (.md/.markdown/.txt) → import as NOTES
-    // into the vault ROOT. We must handle them HERE (this handler runs in CM's capture
-    // phase precisely to beat CM's built-in drop, which would insert the file path as
-    // literal text). Only when the drop is notes-ONLY; if media is also present the
-    // media path below runs instead.
-    const noteFiles = rawFiles.filter(f => f && /\.(md|markdown|txt)$/i.test(f.name));
-    const anyMedia = rawFiles.some(f => f && _dragAllowed(f.name)) || rawUris.some(l => _dragAllowed(l));
-    if (noteFiles.length && !anyMedia) {
-      e.preventDefault(); e.stopImmediatePropagation();
-      // Collect existing note paths so an import NEVER overwrites a note with the same
-      // name — collisions get a "-1"/"-2" suffix instead (no silent data loss).
-      const existing = new Set();
-      try {
-        const flatten = (nodes) => { for (const n of nodes || []) { if (n.type === 'folder') flatten(n.children); else if (n.path) existing.add(n.path.toLowerCase()); } };
-        flatten(await window.inkwell.listNotes());
-      } catch (_) {}
-      const _freeName = (rel) => {
-        if (!existing.has(rel.toLowerCase())) { existing.add(rel.toLowerCase()); return rel; }
-        const dot = rel.lastIndexOf('.'), stem = dot >= 0 ? rel.slice(0, dot) : rel, ext = dot >= 0 ? rel.slice(dot) : '';
-        let i = 1, cand; do { cand = `${stem}-${i}${ext}`; i++; } while (existing.has(cand.toLowerCase()));
-        existing.add(cand.toLowerCase()); return cand;
-      };
-      let importedN = 0;
-      for (const f of noteFiles) {
-        try {
-          let rel = (f.name || 'nota').replace(/\.(markdown|txt)$/i, '.md');
-          if (!/\.md$/i.test(rel)) rel += '.md';
-          rel = rel.split('/').map(s => s.replace(/[\\?%*:|"<>]/g, '-')).filter(Boolean).join('/');
-          rel = _freeName(rel);
-          await window.inkwell.writeNote(rel, await f.text());   // no folder prefix → notes/ root
-          importedN++;
-        } catch (err) { console.error('Note import (editor drop) failed:', f.name, err); }
-      }
-      if (importedN) { try { await loadTree(); } catch (_) {} showToast(window.i18n.t(importedN === 1 ? 'toast.note_imported' : 'toast.notes_imported', { n: importedN })); }
-      return;
-    }
+    // Notes, drawings, folders and whatever is refused belong to the window's own handler
+    // (setupFileDrop), which has already seen this drop; only the media are taken here.
     // MEDIA-ONLY: keep just images/audio/video/PDF; drop the rest (the mediaRejected
     // toast below reports anything refused).
     const files = rawFiles.filter(f => f && _dragAllowed(f.name));
@@ -6788,17 +6754,13 @@ function setupEditor() {
     // filter rejected) → tell the user why it didn't attach.
     const mediaRejected = (rawFiles.length - files.length) > 0 || (rawUriPaths.length - uriPaths.length) > 0;
     if (!uriPaths.length && !files.length) {
-      // Note-like files (.md/.markdown/.txt/.draw) aren't attachments — let the drop
-      // BUBBLE to the window-level handler, which imports them as NOTES into the vault
-      // (root, or the folder dropped onto). Only warn for genuinely unsupported files
-      // (scripts, archives, docs…). Use the RAW uri list so the Linux uri-only path
-      // (no File objects) still recognises a dropped note.
-      const noteLike = [...rawFiles.map(f => f && f.name), ...rawUris].some(n => _isNoteLike(n));
-      if (droppedAny && !noteLike) { e.preventDefault(); e.stopImmediatePropagation(); showToast(window.i18n.t('attach.unsupported_format'), 4000); }
+      // No media: nothing to do here, but CodeMirror must not write the path in the text. A drag
+      // that carries only file:// addresses (Linux) reaches nobody else, so it is refused here.
+      if (droppedAny) { e.preventDefault(); e.stopImmediatePropagation(); if (!rawFiles.length) showToast(window.i18n.t('attach.unsupported_format'), 4000); }
       return;
     }
     e.preventDefault(); e.stopImmediatePropagation();
-    if (mediaRejected) showToast(window.i18n.t('attach.unsupported_format'), 4000);
+    if (mediaRejected && !rawFiles.length) showToast(window.i18n.t('attach.unsupported_format'), 4000);
     // Media dropped INTO the note is filed by type under attachments/ (unchanged), but in
     // the TREE it should land in the folder of the note you're viewing, not the vault root
     // (serekkr, 30/10/2026). Same home mechanism as a drop on a folder row: we collect the
@@ -21969,6 +21931,18 @@ function _homeAttachmentsInFolder(folderPath, attPaths) {
   renderTree();
 }
 
+// Names for notes coming in from outside: one already taken gets "-1", "-2"…, never replaced.
+async function _freeNoteNames() {
+  const taken = new Set();
+  const add = (nodes) => { for (const n of nodes || []) { if (n.type === 'folder') add(n.children); else if (n.path) taken.add(n.path.toLowerCase()); } };
+  add(await window.inkwell.listNotes());      // cannot be read → throws: better nothing in than something lost
+  return (rel) => {
+    const dot = rel.lastIndexOf('.'); let name = rel;
+    for (let i = 1; taken.has(name.toLowerCase()); i++) name = `${rel.slice(0, dot)}-${i}${rel.slice(dot)}`;
+    taken.add(name.toLowerCase()); return name;
+  };
+}
+
 function setupFileDrop() {
   // Always allow drops on the whole window (except during internal note/folder
   // drags). On Linux/Wayland, `dataTransfer.types` is sometimes empty during
@@ -21990,164 +21964,95 @@ function setupFileDrop() {
 
   window.addEventListener('drop', async e => {
     if (state.draggingNote || state.draggingFolder || state.draggingAttach || _todoDragFrom) return;
-    // Capture FileSystem entries synchronously (must happen before any await),
-    // so dropping a FOLDER of notes recurses into it and preserves subfolders.
-    const items = [...(e.dataTransfer?.items || [])];
-    const entries = items.map(it => (it.webkitGetAsEntry ? it.webkitGetAsEntry() : null)).filter(Boolean);
+    // Everything the event carries is read before any await: it is empty afterwards.
+    const entries = [...(e.dataTransfer?.items || [])].map(it => (it.webkitGetAsEntry ? it.webkitGetAsEntry() : null)).filter(Boolean);
     const flat = [...(e.dataTransfer?.files || [])];
+    if (!entries.length && !flat.length) return;
+    // This listener runs BEFORE the note's own (capture on the window). Over the text the media
+    // are the note's: it writes the link where they were let go. Taking them here as well stored
+    // them twice, and a note let go there replaced the one with the same name (02/01/2027).
+    const inNote = e.target === editor || !!(_cmActive && _cmHandle?.view?.contentDOM?.contains(e.target));
+    const inList = !!e.target?.closest?.('#sidebar');
+    const isMedia = (n) => isSupportedAttachmentName(n), isPdf = (n) => /\.pdf$/i.test(n || '');
+    e.preventDefault();
+    const baseFolder = _extDropTarget;       // the folder dropped onto ('' = vault root)
+    _clearExtDropTarget();
 
-    // One place for "it did not come in, and why". The loose-PDF branch below used to
-    // swallow this entirely — main refuses a file and all that was left was a console
-    // line nobody sees (serekkr, 13/10/2026: a PDF dragged onto the sidebar, nothing
-    // imported, nothing said). Every known reason keeps its own sentence; anything else
-    // still says something, with the name of the file that did not make it.
+    // One message for the whole drop: what came in, and by name what did not.
+    const said = [];
+    const say = (t) => { if (t && !said.includes(t)) { said.push(t); showToast(said.join(' · '), said.length > 1 ? 5000 : undefined); } };
     const _attachErrToast = (err, name) => {
       const m = err?.message || String(err || '');
-      if (/ATTACHMENT_TOO_LARGE/.test(m)) showToast(window.i18n.t('attach.too_large'));
-      else if (/Unsupported attachment type/.test(m)) showToast(window.i18n.t('attach.unsupported_format'));
-      else if (/ATTACHMENT_CONTENT_MISMATCH/.test(m)) showToast(window.i18n.t('attach.content_mismatch'));
-      else showToast(window.i18n.t('attach.import_failed', { name: name || '' }), 4000);
+      if (/ATTACHMENT_TOO_LARGE/.test(m)) say(window.i18n.t('attach.too_large'));
+      else if (/Unsupported attachment type/.test(m)) say(window.i18n.t('attach.unsupported_format'));
+      else if (/ATTACHMENT_CONTENT_MISMATCH/.test(m)) say(window.i18n.t('attach.content_mismatch'));
+      else say(window.i18n.t('attach.import_failed', { name: name || '' }));
     };
 
     // RELIABLE folder detection: webkitGetAsEntry is flaky for directories on Linux
     // (and Electron 32+ removed File.path), so resolve the real FS path via
     // webUtils.getPathForFile and let MAIN decide which are folders. A dropped FOLDER
     // → main-process vault import (reads from disk; notes + images + PDFs + embed
-    // rewriting). This is the primary path; the webkitGetAsEntry logic below is a fallback.
-    const _paths = flat.map(f => { try { return window.inkwell.getPathForFile ? window.inkwell.getPathForFile(f) : ''; } catch (_) { return ''; } }).filter(Boolean);
-    if (_paths.length) {
-      // Stop the browser's default open, but DON'T stopPropagation yet: a loose media
-      // file (audio/video/image/PDF) must still reach the editor's drop handler, which
-      // imports it into the open note. Only a FOLDER is fully owned here (main import).
-      e.preventDefault();
-      let folderPaths = [];
-      try { folderPaths = (await window.inkwell.vault.filterDirs(_paths)) || []; } catch (_) {}
-      if (folderPaths.length) {
-        e.stopPropagation();
-        const dest = _extDropTarget; _clearExtDropTarget();
-        const tot = { notes: 0, images: 0, pdfs: 0, media: 0, skipped: 0 };
-        showToast(window.i18n.t('toast.importing'));
-        for (const dir of folderPaths) {
-          try {
-            const r = await window.inkwell.vault.importObsidian(dir, dest);
-            if (r && r.ok) { tot.notes += r.notes || 0; tot.images += r.images || 0; tot.pdfs += r.pdfs || 0; tot.media += r.media || 0; tot.skipped += r.skipped || 0; }
-          } catch (err) { console.error('Obsidian import failed', dir, err); }
-        }
-        await loadTree();
-        showToast(`${window.i18n.t(tot.notes === 1 ? 'toast.note_imported' : 'toast.notes_imported', { n: tot.notes })} · ${tot.images} img · ${tot.pdfs} pdf`);
-        return;
+    // rewriting). The webkitGetAsEntry logic below is a fallback.
+    const pathOf = new Map(flat.map(f => { try { return [f, window.inkwell.getPathForFile?.(f) || '']; } catch (_) { return [f, '']; } }));
+    const _paths = [...pathOf.values()].filter(Boolean);
+    let folderPaths = [];
+    if (_paths.length) { try { folderPaths = (await window.inkwell.vault.filterDirs(_paths)) || []; } catch (_) {} }
+    if (folderPaths.length) {
+      const tot = { notes: 0, images: 0, pdfs: 0 };
+      showToast(window.i18n.t('toast.importing'));
+      for (const dir of folderPaths) {
+        try {
+          const r = await window.inkwell.vault.importObsidian(dir, baseFolder);
+          if (r && r.ok) { tot.notes += r.notes || 0; tot.images += r.images || 0; tot.pdfs += r.pdfs || 0; }
+        } catch (err) { console.error('Obsidian import failed', dir, err); }
       }
-      // ── Loose MEDIA (photo, video, audio) dropped OUTSIDE the editor ─────────
-      // The editor's own handler owns a drop on the text and stops propagation, so
-      // reaching here means the sidebar (or any other chrome). Images, video and audio
-      // were not in the importable list below, so such a drop was discarded in SILENCE:
-      // nothing stored, nothing in the tree, no message. They are stored as files of
-      // their own now and appear in the tree beside the notes.
-      //
-      // A PDF is deliberately NOT taken here — it already has a working path further
-      // down (imported and opened in a tab), and stealing it would change that.
-      // The error/size helpers used by the editor's handler are local to setupEditor(),
-      // so the checks are inlined rather than reached for across scopes.
-      const _isDroppedMedia = (name) => isSupportedAttachmentName(name) && !/\.pdf$/i.test(name || '');
+      await loadTree();
+      say(`${window.i18n.t(tot.notes === 1 ? 'toast.note_imported' : 'toast.notes_imported', { n: tot.notes })} · ${tot.images} img · ${tot.pdfs} pdf`);
+    }
+
+    // The loose files. `entries` too, not just dataTransfer.files: on Wayland a drop sometimes
+    // arrives with entries but an EMPTY files list (serekkr 10/11/2026, a PDF on the root that
+    // "didn't load, tried 2-3 times"). Hidden/dot segments (.trash/.git…) never come in.
+    const looseEntries = folderPaths.length ? entries.filter(en => !en.isDirectory) : entries;
+    const hasDir = looseEntries.some(en => en.isDirectory);
+    const gathered = (looseEntries.length ? await _gatherEntries(looseEntries)
+      : flat.filter(f => !folderPaths.includes(pathOf.get(f))).map(f => ({ file: f, rel: f.name })))
+      .filter(g => !g.rel.split('/').some(s => s.startsWith('.')));
+    const mdFiles   = gathered.filter(g => /\.(md|markdown|txt)$/i.test(g.rel));
+    const pdfFiles  = inNote ? [] : gathered.filter(g => isPdf(g.rel));
+    const drawFiles = gathered.filter(g => /\.draw$/i.test(g.rel));
+
+    // Loose photos, video and audio: files of their own in the tree, beside the notes.
+    const mediaFiles = inNote || hasDir ? [] : gathered.filter(g => isMedia(g.rel) && !isPdf(g.rel));
+    if (mediaFiles.length) {
       // An identical file already in the vault is reused by the importer (same bytes →
       // same copy), so the only honest way to tell "added" from "you already have this"
       // is whether the tree actually grew.
-      const _rootMediaCount = () => (state.notes || [])
-        .filter(n => ['image', 'video', 'audio', 'pdf'].includes(n.type)).length;
-      const _reportMedia = async (before, failed) => {
-        await loadTree();
-        const added = _rootMediaCount() - before;
-        if (added > 0) {
-          showToast(window.i18n.t(added === 1 ? 'toast.media_added' : 'toast.media_added_many', { n: added }));
-        } else if (!failed) {
-          showToast(window.i18n.t('toast.media_already_there'), 4000);
-        }
-      };
-      const mediaPaths = _paths.filter(_isDroppedMedia);
-      if (mediaPaths.length) {
-        e.stopPropagation();
-        const dest = _extDropTarget;            // the folder dropped onto ('' = vault root)
-        _clearExtDropTarget();
-        const before = _rootMediaCount();
-        let failed = 0;
-        const importedRel = [];                 // vault paths of what actually landed
-        for (const p of mediaPaths) {
-          try { const name = await window.inkwell.importAttachmentPath(p, _sidebarMediaTarget(p.split('/').pop())); if (name) importedRel.push('attachments/' + name); }
-          catch (err) { failed++; console.error('Sidebar media import failed:', p, err); _attachErrToast(err, p.split('/').pop()); }
-        }
-        await _reportMedia(before, failed);
-        if (dest) _homeAttachmentsInFolder(dest, importedRel);   // land it IN the folder it was dropped on
-        return;
-      }
-      // Not a folder → fall through to the loose-file logic below.
-    }
-
-    // Same media handling when the drag carried File objects but no usable path
-    // (getPathForFile can come back empty): store from the bytes instead. Kept outside
-    // the block above, which only runs when paths WERE resolved.
-    const _isDroppedMediaFile = (name) => isSupportedAttachmentName(name) && !/\.pdf$/i.test(name || '');
-    const mediaFiles = flat.filter(f => f && _isDroppedMediaFile(f.name) && f.size > 0);
-    const noteLikeInDrop = flat.some(f => f && /\.(md|markdown|txt|draw)$/i.test(f.name));
-    if (!_paths.length && !noteLikeInDrop && mediaFiles.length && !entries.some(en => en.isDirectory)) {
-      e.preventDefault(); e.stopPropagation();
-      const dest = _extDropTarget;            // the folder dropped onto ('' = vault root)
-      _clearExtDropTarget();
-      const _rootMediaCount = () => (state.notes || [])
-        .filter(n => ['image', 'video', 'audio', 'pdf'].includes(n.type)).length;
-      const before = _rootMediaCount();
+      const inTree = () => (state.notes || []).filter(n => ['image', 'video', 'audio', 'pdf'].includes(n.type)).length;
+      const before = inTree(), importedRel = [];
+      const byPath = _paths.filter(p => !folderPaths.includes(p) && isMedia(p) && !isPdf(p));
       let failed = 0;
-      const importedRel = [];
-      for (const file of mediaFiles) {
-        try {
-          const buf = await file.arrayBuffer();
-          const name = await window.inkwell.saveAttachment(_sidebarMediaTarget(file.name), new Uint8Array(buf));
-          if (name) importedRel.push('attachments/' + name);
-        } catch (err) {
-          failed++;
-          console.error('Sidebar media save failed:', file.name, err);
-          _attachErrToast(err, file.name);
-        }
+      const keep = (name) => { if (name) importedRel.push('attachments/' + name); };
+      if (byPath.length) for (const p of byPath) {
+        try { keep(await window.inkwell.importAttachmentPath(p, _sidebarMediaTarget(p.split('/').pop()))); }
+        catch (err) { failed++; console.error('Sidebar media import failed:', p, err); _attachErrToast(err, p.split('/').pop()); }
+      } else for (const { file } of mediaFiles.filter(g => g.file.size > 0)) {
+        // No usable path (getPathForFile can come back empty): store from the bytes.
+        try { keep(await window.inkwell.saveAttachment(_sidebarMediaTarget(file.name), new Uint8Array(await file.arrayBuffer()))); }
+        catch (err) { failed++; console.error('Sidebar media save failed:', file.name, err); _attachErrToast(err, file.name); }
       }
       await loadTree();
-      const added = _rootMediaCount() - before;
-      if (added > 0) {
-        showToast(window.i18n.t(added === 1 ? 'toast.media_added' : 'toast.media_added_many', { n: added }));
-      } else if (!failed) {
-        showToast(window.i18n.t('toast.media_already_there'), 4000);
-      }
-      if (dest) _homeAttachmentsInFolder(dest, importedRel);   // land it IN the folder it was dropped on
-      return;
+      const added = inTree() - before;
+      if (added > 0) say(window.i18n.t(added === 1 ? 'toast.media_added' : 'toast.media_added_many', { n: added }));
+      else if (!failed) say(window.i18n.t('toast.media_already_there'));
+      if (baseFolder) _homeAttachmentsInFolder(baseFolder, importedRel);   // land it IN the folder it was dropped on
     }
 
-    const hasDir = entries.some(en => en.isDirectory);
-    // Only notes (.md/.txt), PDFs and drawings (.draw) are imported into the
-    // vault — images, audio, video, scripts and everything else are DISCARDED.
-    // Own the drop only if there's a folder or an importable md/pdf/draw file.
-    // IMPORTANT: check `entries` too, not just `flat` (dataTransfer.files). On
-    // Wayland a drop sometimes arrives with `items`/`entries` populated but an EMPTY
-    // `files` list (and getPathForFile then returns nothing either) — in that case
-    // this guard used to return early and the PDF/note, which IS present in `entries`,
-    // was dropped in silence. That is the intermittent "dropped a PDF on the root, it
-    // didn't load, tried 2-3 times" (serekkr 10/11/2026).
-    const _importRe = /\.(md|markdown|txt|pdf|draw)$/i;
-    const entryImportable = entries.some(en => en.isDirectory || _importRe.test(en.name || ''));
-    if (!hasDir && !entryImportable && !flat.some(f => _importRe.test(f.name))) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    // Import INTO the folder that was highlighted under the cursor ('' = root).
-    const baseFolder = _extDropTarget;
-    _clearExtDropTarget();
-
-    // Drop anything inside a hidden/dot segment (.trash/.stversions/.git…) so
-    // a vault's service folders never get imported as notes/attachments.
-    const gathered = (entries.length ? await _gatherEntries(entries) : flat.map(f => ({ file: f, rel: f.name })))
-      .filter(g => !g.rel.split('/').some(s => s.startsWith('.')));
-    const mdFiles   = gathered.filter(g => /\.(md|markdown|txt)$/i.test(g.rel));
-    const pdfFiles  = gathered.filter(g => /\.pdf$/i.test(g.rel));
-    const drawFiles = gathered.filter(g => /\.draw$/i.test(g.rel));
+    const refused = hasDir ? [] : gathered.filter(g => !isMedia(g.rel) && !mdFiles.includes(g) && !drawFiles.includes(g)).map(g => g.rel);
+    if (refused.length && (inNote || inList)) say(window.i18n.t('toast.not_supported', { name: refused.slice(0, 3).join(', ') + (refused.length > 3 ? '…' : '') }));
     if (!mdFiles.length && !pdfFiles.length && !drawFiles.length) return;
+    const freeName = await _freeNoteNames();
 
     // ── Vault import: bring in referenced images/PDFs/media and rewrite
     // wiki embeds (![[file]]) + local links into Amelie's format, so attachments
@@ -22218,7 +22123,7 @@ function setupFileDrop() {
         let rel = g.rel.replace(/\.(markdown|txt)$/i, '.md');
         if (!/\.md$/i.test(rel)) rel += '.md';
         rel = rel.split('/').map(s => s.replace(/[\\?%*:|"<>]/g, '-')).filter(Boolean).join('/');
-        const dest = baseFolder ? `${baseFolder}/${rel}` : rel;
+        const dest = freeName(baseFolder ? `${baseFolder}/${rel}` : rel);
         await window.inkwell.writeNote(dest, content);
         imported++;
       } catch (err) { console.error('Import md failed:', g.rel, err); }
@@ -22226,7 +22131,7 @@ function setupFileDrop() {
 
     if (imported > 0) {
       await loadTree();
-      showToast(window.i18n.t(imported === 1 ? 'toast.note_imported' : 'toast.notes_imported', { n: imported }));
+      say(window.i18n.t(imported === 1 ? 'toast.note_imported' : 'toast.notes_imported', { n: imported }));
     }
 
     // Import .draw drawings (plain files in the tree), preserving folder structure.
@@ -22235,14 +22140,14 @@ function setupFileDrop() {
       try {
         const content = await g.file.text();
         const rel = g.rel.split('/').map(s => s.replace(/[\\?%*:|"<>]/g, '-')).filter(Boolean).join('/');
-        const dest = baseFolder ? `${baseFolder}/${rel}` : rel;
+        const dest = freeName(baseFolder ? `${baseFolder}/${rel}` : rel);
         await window.inkwell.writeNote(dest, content);
         drawImported++;
       } catch (err) { console.error('Import draw failed:', g.rel, err); }
     }
     if (drawImported > 0) {
       await loadTree();
-      showToast(window.i18n.t('toast.files_imported', { n: drawImported }));
+      say(window.i18n.t(drawImported === 1 ? 'toast.media_added' : 'toast.media_added_many', { n: drawImported }));
     }
 
     // Images/audio/video referenced by the notes ARE imported (above) and their
@@ -22258,7 +22163,7 @@ function setupFileDrop() {
       const file = g.file;
       // Reject >250 MB BEFORE reading the whole file into the renderer heap
       // (main also caps it, but only after the bytes already exist here).
-      if (file.size > 250 * 1024 * 1024) { showToast(window.i18n.t('attach.too_large')); continue; }
+      if (file.size > 250 * 1024 * 1024) { say(window.i18n.t('attach.too_large')); continue; }
       try {
         const buf = await file.arrayBuffer();
         const savedName = await window.inkwell.saveAttachment('pdf/' + file.name, new Uint8Array(buf));

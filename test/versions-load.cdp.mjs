@@ -77,7 +77,7 @@ try {
   check('a second one meanwhile is refused; a note written meanwhile is saved', JSON.stringify(d.r) === '["BUSY","BUSY",true]' && (get('nota.md') || '').includes('scritta intanto'), d); say('encryption off: ms / app stuck for', [d.ms, d.worst]);
   check('back in clear, none lost', count() >= info.count && count() <= info.count + 1 && names.length > 0 && !fs.readdirSync(VD, { recursive: true }).some((f) => f.endsWith('.enc')) && (await ev(`${V}.read('c9/n9.md', (await ${V}.list('c9/n9.md'))[50].id)`.replace(/^/, '(async () => ').replace(/$/, ')()'))).startsWith('testo 9 versione'), [count(), d.r]);
   const k = await during(`${V}.keep(10).then(() => 1)`); say('from 100 to 10: ms / app stuck for', [k.ms, k.worst]); check('from 100 to 10', k.worst < 400 && count() <= NOTES * 10 + 5 && count() >= NOTES * 10, count());
-  const c = await during(`${V}.clear().then(() => 1)`); say('delete all, ms', c.ms); check('all deleted, notes untouched', count.call ? !fs.existsSync(VD) && (get('c9/n9.md') || '').includes('nuovo 9') : false);
+  const c = await during(`${V}.clear().then(() => 1)`); say('delete all: ms / app stuck for', [c.ms, c.worst]); check('deleting them all does not hold the app', c.worst < 300, c); check('all deleted, notes untouched', count.call ? !fs.existsSync(VD) && (get('c9/n9.md') || '').includes('nuovo 9') : false);
   // The notes themselves are converted in one go, each one safe on disk before the next: that wait
   // is there without versions too, and the versions must not add to it.
   const e0 = await during(`window.inkwell.vault.enableEncryption('prova-prova-1').then((r) => r.ok)`), d0 = await during(`window.inkwell.vault.disableEncryption('prova-prova-1').then((r) => r.ok)`);

@@ -47,11 +47,12 @@ try {
     await ev(`{ const t = document.getElementById('${id}'); t.click(); }`); await sleep(900); check(`${id}: switched back`, !!cfg()[key] !== want, cfg());
   }
   // — restore
-  await main.ev(`{ const d = ${E}.dialog; globalThis.__ask = []; d.showOpenDialog = async (...a) => { const o = a.at(-1); __ask.push(o.properties.join()); return { canceled: true, filePaths: [] }; }; } void 0`);
+  await main.ev(`{ const d = ${E}.dialog; globalThis.__ask = []; d.showOpenDialog = async (...a) => { const o = a.at(-1); __ask.push(o.properties.join()); globalThis.__title = o.title; return { canceled: true, filePaths: [] }; }; } void 0`);
   await ev(`document.querySelector('.tab-btn[data-tab="sync"]').click()`); await sleep(300);
   for (const [v, want] of [['file', 'openFile'], ['folder', 'openDirectory']]) { await click('#btn-restore-vault'); const box = await ev(`(() => { const m = document.getElementById('restore-menu'), r = m?.getBoundingClientRect(); return !!r && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && document.elementFromPoint(r.x + 20, r.y + 15)?.closest('#restore-menu') === m; })()`);
     check(`Restore asks; the menu is on top and inside the window (${v})`, box === true, box); if (process.env.SHOT && v === 'file') fs.writeFileSync(process.env.SHOT, Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
-    await click(`#restore-menu [data-v="${v}"]`); await sleep(300); const ask = await main.ev('__ask.at(-1)'); check(`${v}: the system window is asked for ${want} alone`, ask === want && !(await ev(`!!document.getElementById('restore-menu')`)), ask); }
+    await click(`#restore-menu [data-v="${v}"]`); await sleep(300); const ask = await main.ev('__ask.at(-1)'); check(`${v}: the system window is asked for ${want} alone`, ask === want && !(await ev(`!!document.getElementById('restore-menu')`)), ask);
+    const title = await main.ev('__title'); check(`${v}: and its title says so`, v === 'file' ? /\.tar\.gz/.test(title) : !/tar/.test(title) && title.length > 3, title); }
   await click('#btn-restore-vault'); for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(200);
   check('Esc closes the menu alone, the Settings stay', await ev(`!document.getElementById('restore-menu') && getComputedStyle(document.getElementById('settings-modal')).display !== 'none'`) && await main.ev('__ask.length') === 2);
   // — an encrypted vault arrives with the sync

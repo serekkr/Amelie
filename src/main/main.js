@@ -1529,7 +1529,7 @@ ipcMain.handle('versions:keep', async (_, max) => {
   return true;
 });
 ipcMain.handle('versions:enable', async (_, on) => { const c = readAppConfig(); c.versions = !!on; writeAppConfig(c); return true; });
-ipcMain.handle('versions:clear', async () => { versions.clear(); return true; });
+ipcMain.handle('versions:clear', async () => { await versions.clear(); return true; });
 const _versionsTidy = setInterval(() => { if (NOTES_DIR) versions.tidyInTurns(); }, 6 * 60 * 60 * 1000); _versionsTidy.unref();
 setTimeout(() => { if (NOTES_DIR) versions.tidyInTurns(); }, 60 * 1000).unref();
 
@@ -1682,6 +1682,14 @@ let wgManager = new WireGuardManager();
 // plaintext, so syncing would leak them to the share. Pausing keeps the share
 // encrypted; sync resumes once encryption-at-rest is turned back on. Live signal:
 // _REENCRYPT_KEY held (can re-encrypt) AND ENCRYPTION_KEY null (not at-rest).
+// What the sync has to know about the encryption. closed = no key yet: not unlocked, or the vault has
+// just arrived encrypted. left = the header of an encryption switched off HERE: the server still has
+// it, and taking it back would switch the encryption on again by itself.
+const syncCrypto = {
+  closed: () => !ENCRYPTION_KEY && !_REENCRYPT_KEY,
+  left: (header, time) => { const l = readAppConfig().encryption?.left; return !!l && (header?.salt === l.salt || time <= l.at); },
+};
+
 function refreshSyncPlaintextFlag() {
   if (syncManager) syncManager._plaintextOpen = !!(_REENCRYPT_KEY && !ENCRYPTION_KEY);
 }
@@ -2055,7 +2063,7 @@ async function startMainApp() {
   try {
     if (!readAppConfig().encryption?.enabled) migrateImagesToImagesFolder(null);
   } catch (e) { console.error('[images] startup migration failed:', e.message); }
-  syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE); syncManager.beforeOverwrite = versionBeforeSync;
+  syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE); syncManager.beforeOverwrite = versionBeforeSync; syncManager.vaultCrypto = syncCrypto;
   syncManager.init();
   refreshSyncPlaintextFlag();
   createMainWindow();
@@ -2313,7 +2321,7 @@ ipcMain.handle('vault:changePath', async (_, rawPath) => {
   reconcileEncryptionFromHeader();
   try {
     const { SyncManager } = require('../sync/syncManager');
-    syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE); syncManager.beforeOverwrite = versionBeforeSync;
+    syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE); syncManager.beforeOverwrite = versionBeforeSync; syncManager.vaultCrypto = syncCrypto;
     syncManager.init();
   refreshSyncPlaintextFlag();
   } catch (_) {}
@@ -2397,7 +2405,7 @@ async function _finalizeRestore(srcDir, passphrase, { move = false, cleanup = nu
     }
     try {
       const { SyncManager } = require('../sync/syncManager');
-      syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE); syncManager.beforeOverwrite = versionBeforeSync;
+      syncManager = new SyncManager(NOTES_DIR, ATTACHMENTS_DIR, CONFIG_FILE); syncManager.beforeOverwrite = versionBeforeSync; syncManager.vaultCrypto = syncCrypto;
       syncManager.init();
       refreshSyncPlaintextFlag();
     } catch (_) {}
@@ -2488,7 +2496,7 @@ ipcMain.handle('vault:restoreFolder', async (_, rawDir, passphrase) => {
 // cannot be chosen), so the button asks which one first.
 ipcMain.handle('vault:pickRestore', async (_, what) => {
   const result = await dialog.showOpenDialog(mainWindow || undefined, {
-    title: (_menuLabels && _menuLabels.dialogRestore) || 'Seleziona un backup: file .tar.gz o cartella',
+    title: (_menuLabels && (what === 'folder' ? _menuLabels.dialogRestoreFolder : _menuLabels.dialogRestoreFile)) || 'Seleziona un backup',
     ...(what === 'folder' ? { properties: ['openDirectory'] } : { properties: ['openFile'],
       filters: [{ name: 'Backup Amelie', extensions: ['tar.gz', 'tgz', 'gz'] }, { name: (_menuLabels && _menuLabels.dialogAllFiles) || 'Tutti i file', extensions: ['*'] }] }),
   });
@@ -3322,7 +3330,7 @@ ipcMain.handle('vault:disableEncryption', oneEncryptionJob(async (_, passphrase)
   try { if (fs.existsSync(VERIFY_FILE)) fs.unlinkSync(VERIFY_FILE); } catch (_) {}
   try { if (VAULT_HEADER_FILE && fs.existsSync(VAULT_HEADER_FILE)) fs.unlinkSync(VAULT_HEADER_FILE); } catch (_) {}
   const cfg = readAppConfig();
-  cfg.encryption = { enabled: false };
+  cfg.encryption = { enabled: false, left: { salt: header?.salt || '', at: Date.now() } };   // see syncCrypto
   writeAppConfig(cfg);
   return { ok: true, converted: decReport?.converted ?? 0, failed: decReport?.failed?.length ?? 0 };
 }));
@@ -3690,6 +3698,8 @@ async function unlockWithPassphrase(passphrase) {
       try { purgeStalePlaintextNotes(key); } catch (_) {}     // remove stale plaintext leftovers (verified+reversible)
     }
     refreshSyncPlaintextFlag();   // pause sync if unlocked into plaintext-while-open mode
+    // A pass that stopped for this password goes now, not at the next round of the timer.
+    if (syncManager?._awaitingPassword) setTimeout(() => syncManager.runTwoway().catch(() => {}), 800);
     return { ok: true };
   } catch(_) {
     return { ok: false, error: 'Passphrase errata', code: 'WRONG_PASS' };

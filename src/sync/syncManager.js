@@ -1020,6 +1020,7 @@ class SyncManager {
     // a manual backup (_backupWaiting), which must not be queue-jumped by a
     // timer that comes round twice a minute.
     if (!tw?.enabled || this._plaintextOpen || this._backupWaiting || this._busy()) return;
+    if (this._awaitingPassword && this.vaultCrypto?.closed()) return;   // nothing may move yet: do not even ask the server
     const localSig = this._vaultSignature();
     let remoteSig;
     try { remoteSig = await this._twowayRemoteSignature(); }
@@ -1032,6 +1033,7 @@ class SyncManager {
     // arriving from the phone, while the pass ran used to be recorded as already synced
     // and then waited for some other change (16/12/2026). What the pass itself moved
     // costs one more pass at the next tick, which finds nothing to do and settles.
+    if (this._awaitingPassword) { this._twLocalSig = null; return; }   // it did not sync: once unlocked, the next tick does
     this._twLocalSig = localSig;
     this._twRemoteSig = remoteSig;
   }
@@ -1446,7 +1448,7 @@ class SyncManager {
       // The vault the server is known to match, for syncBeforeQuit(). Taken BEFORE the
       // pass, so an edit made while it ran still counts as unsent; a pass that wrote
       // here leaves it unknown.
-      this._twCleanSig = (twoway && (twoway.downloaded || twoway.deleted || twoway.conflicts)) ? null : sigBefore;
+      this._twCleanSig = (twoway && (twoway.awaitingPassword || twoway.downloaded || twoway.deleted || twoway.conflicts)) ? null : sigBefore;
       moved = (twoway && ((twoway.uploaded || 0) + (twoway.downloaded || 0) + (twoway.deleted || 0))) || 0;
       this.lastSync = new Date().toISOString();
       this._recordTwowayState();   // so the next start knows if one is overdue
@@ -2865,6 +2867,10 @@ class SyncManager {
     for (const f of local) localMap[f.rel] = fs.statSync(f.abs).mtimeMs;
     const TOL = 3000;
 
+    const held = await this._holdForPassword(local, Object.keys(remote), remote[SyncManager._HEADER],
+      (to) => this._smb(cfg, ['get', base + '/' + SyncManager._HEADER, to], { timeout: 60000 }));
+    if (held) return { method: 'smb-twoway', ...held };
+
     // SYNC STATE: smbclient's `put` stamps remote files with the UPLOAD time,
     // so after our own upload every remote file looks "newer" than the local
     // copy and the next sync would re-download the whole vault. The state file
@@ -3123,7 +3129,7 @@ class SyncManager {
         // Stamp local ≈ now so the freshly-uploaded remote copy isn't re-pulled next run.
         uploaded++; try { const t = Date.now() / 1000; fs.utimesSync(localHdr, t, t); } catch (_) {}
       } catch (_) {}
-    } else if (remoteHdrMtime && (!localHdrMtime || remoteHdrMtime > localHdrMtime + TOL)) {
+    } else if (remoteHdrMtime && localHdrMtime && remoteHdrMtime > localHdrMtime + TOL) {
       fs.mkdirSync(path.dirname(localHdr), { recursive: true });
       try {
         await this._smb(cfg, ['get', base + '/' + HDR, localHdr], { timeout: 60000 });
@@ -3249,6 +3255,10 @@ class SyncManager {
     const localMap = {};
     for (const f of local) localMap[f.rel] = fs.statSync(f.abs).mtimeMs;
     const TOL = 3000;
+
+    const held = await this._holdForPassword(local, Object.keys(remote), remote[SyncManager._HEADER],
+      async (to) => fs.writeFileSync(to, Buffer.from(await client.getFileContents(base + '/' + SyncManager._HEADER, { format: 'binary' }))));
+    if (held) return { method: 'webdav-twoway', ...held };
 
     const stateFile = path.join(os.homedir(), '.local', 'share', 'amelie', 'twoway-state.json');
     let allState = {};
@@ -3469,7 +3479,7 @@ class SyncManager {
     const remoteHdrMtime = (HDR in remote) ? remote[HDR] : 0;
     if (localHdrMtime && (!remoteHdrMtime || localHdrMtime > remoteHdrMtime + TOL)) {
       try { await client.putFileContents(base + '/' + HDR, fs.readFileSync(localHdr), { overwrite: true }); uploaded++; } catch (_) {}
-    } else if (remoteHdrMtime && (!localHdrMtime || remoteHdrMtime > localHdrMtime + TOL)) {
+    } else if (remoteHdrMtime && localHdrMtime && remoteHdrMtime > localHdrMtime + TOL) {
       try { fs.mkdirSync(path.dirname(localHdr), { recursive: true }); const buf = await client.getFileContents(base + '/' + HDR, { format: 'binary' }); fs.writeFileSync(localHdr, Buffer.from(buf)); const t = remoteHdrMtime / 1000; fs.utimesSync(localHdr, t, t); downloaded++; } catch (_) {}
     }
 
@@ -3527,8 +3537,15 @@ class SyncManager {
     // a 2nd PC adopts the wrapped DEK + salt. Lives at the base, never deleted.
     const localHdr = this._vaultHeaderPath();
     const remoteHdr = path.join(remoteBase, '.amelie-vault.json');
+    if (!opts.oneWay) {
+      const list = (dir, top) => this._getAllLocalFiles(dir, '').map(f => ({ rel: top + f.relPath, abs: f.absPath }));
+      let time; try { time = fs.statSync(remoteHdr).mtimeMs; } catch (_) {}
+      const held = await this._holdForPassword([...list(this.notesDir, 'notes/'), ...list(this.attachmentsDir, 'attachments/'), ...list(this.todoDir, 'todo/')],
+        [...list(remoteNotes, 'notes/'), ...list(remoteAttachments, 'attachments/'), ...list(remoteTodo, 'todo/')].map(f => f.rel), time, async (to) => fs.copyFileSync(remoteHdr, to));
+      if (held) return { method: 'held', ...held };
+    }
     this._copyFileNewer(localHdr, remoteHdr);
-    if (!opts.oneWay) this._copyFileNewer(remoteHdr, localHdr);
+    if (!opts.oneWay && fs.existsSync(localHdr)) this._copyFileNewer(remoteHdr, localHdr);
 
     // ── Strategy: LOCAL IS MASTER ─────────────────────────────────────────
     // The vault on disk is always the source of truth.
@@ -3621,6 +3638,40 @@ class SyncManager {
       }
     }
     return count;
+  }
+
+  static get _HEADER() { return '.amelie-vault.json'; }
+
+  /**
+   * An encrypted vault on the server and notes still in clear here: nothing may go up before the
+   * password is given and they are encrypted. The key header used to come down LAST, so the first
+   * pass of a second PC put its notes on the server as they were, and took them off at the next one.
+   *
+   * Returns what the pass must answer when it has to stop here, null when it may go on.
+   * `get(to)` writes the server's header in `to`; when that fails the pass fails, nothing sent.
+   */
+  async _holdForPassword(local, remoteRels, remoteTime, get) {
+    const hdr = this._vaultHeaderPath(), isEnc = (r) => /\.(enc|amd)$/.test(r);
+    const stop = (downloaded) => { this._awaitingPassword = true; return { uploaded: 0, downloaded, deleted: 0, conflicts: 0, awaitingPassword: true }; };
+    this._awaitingPassword = false;
+    if (fs.existsSync(hdr)) {
+      const clear = ({ rel }) => !isEnc(rel) && !path.posix.basename(rel).startsWith('.') && (/^(attachments|todo)\//.test(rel) || /\.(md|draw)$/.test(rel));
+      return this.vaultCrypto?.closed() && local.some(clear) ? stop(0) : null;
+    }
+    // A header beside notes in clear is what an encryption switched off elsewhere left behind.
+    if (!remoteTime || !remoteRels.some(r => this._isVaultRel(r) && isEnc(r))) return null;
+    const tmp = hdr + '.arriving';
+    try {
+      fs.mkdirSync(path.dirname(hdr), { recursive: true });
+      await get(tmp);
+      const header = JSON.parse(fs.readFileSync(tmp, 'utf8'));
+      // Switched off on this PC: the encrypted files still up there are about to be replaced.
+      if (this.vaultCrypto?.left(header, remoteTime) && !local.some(f => isEnc(f.rel))) return null;
+      fs.renameSync(tmp, hdr);
+      fs.utimesSync(hdr, remoteTime / 1000, remoteTime / 1000);
+    } finally { try { fs.unlinkSync(tmp); } catch (_) {} }
+    console.log('[Two-way] the vault on the server is encrypted: waiting for the password before sending anything');
+    return stop(1);
   }
 
   // Absolute path of the envelope vault header (.amelie-vault.json). It lives in
