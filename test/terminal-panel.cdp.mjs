@@ -80,6 +80,7 @@ try {
   check('the shell is in the folder of the note', await until(() => file('tty') && file('pwd') === DIR), file('pwd'));
   check('it is a real terminal', /^\/dev\/pts\//.test(file('tty')), file('tty'));
   const env = file('env');
+  check('the prompt keeps the last two folders only', /^PROMPT_DIRTRIM=2$/m.test(env));
   check('nothing of Electron in its environment', /^TERM=xterm-256color$/m.test(env) && !/^(ELECTRON_|APPDIR|APPIMAGE|AMELIE_TEST|CHROME_DESKTOP)/m.test(env), env.match(/^(ELECTRON_|APP|AMELIE_|CHROME_).*/gm));
   await type('printf "\\033[31mrosso\\033[0m perché ✓\\n"; seq 1 3');
   check('colours and accents show', await until(async () => /^rosso perché ✓$/m.test(await text())), await text());

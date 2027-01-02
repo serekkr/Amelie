@@ -79,7 +79,9 @@ function setupTerminal({ getWindow, resolveDir }) {
     try {
       const cwd = resolveDir(String((o && o.path) || ''));
       const shell = userShell(), frame = e.senderFrame, id = nextId++;
-      const p = loadPty().spawn(shell, [], { name: 'xterm-256color', cwd, env: shellEnv(),
+      const p = loadPty().spawn(shell, [], { name: 'xterm-256color', cwd,
+        // bash: the prompt keeps the last two folders (~/.../a/b), the panel is narrow. ~/.bashrc still wins.
+        env: { PROMPT_DIRTRIM: '2', ...shellEnv() },
         cols: size(o && o.cols, 80, 1000), rows: size(o && o.rows, 24, 1000) });
       const t = { p, pending: 0, paused: false };
       terms.set(id, t);
